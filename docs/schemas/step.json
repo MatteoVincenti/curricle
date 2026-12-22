@@ -1,0 +1,172 @@
+{
+  "type": "object",
+  "properties": {
+    "protocol": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "engine": {
+      "type": "string"
+    },
+    "rev": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0,
+      "description": "Revision of the state that this step belongs to."
+    },
+    "step": {
+      "type": "string",
+      "description": "`think`, `ask`, `approve`, `run`, `wait`, `blocked` or `done`."
+    },
+    "needs_person": {
+      "type": "boolean",
+      "description": "The person must answer before anything else happens."
+    },
+    "message": {
+      "type": "string"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Stable name of the reason, for `wait` and `blocked`."
+    },
+    "task": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TaskInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "argv": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Command to run, for `run` and `wait`."
+    }
+  },
+  "required": [
+    "protocol",
+    "engine",
+    "rev",
+    "step",
+    "needs_person",
+    "message"
+  ],
+  "description": "One step, as `next --json` prints it.",
+  "title": "Envelope",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "TaskInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "attempts": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "folder": {
+          "type": "string",
+          "description": "Folder of the task: a reviewer needs nothing else."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Files to read, in this order."
+        },
+        "packet": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The same files in one text, when they are short."
+        },
+        "answer": {
+          "type": "string",
+          "description": "Where the answer goes."
+        },
+        "schema": {
+          "type": "string",
+          "description": "JSON schema of the answer."
+        },
+        "submit": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "description": "Why the last answer was refused."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "attempt",
+        "attempts",
+        "folder",
+        "files",
+        "answer",
+        "schema",
+        "submit",
+        "issues"
+      ]
+    },
+    "Issue": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable identifier such as `quote_not_found`."
+        },
+        "path": {
+          "type": "string",
+          "description": "Where: `facts[2].quote`."
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message"
+      ],
+      "description": "A reason to refuse something, precise enough for an agent to correct it."
+    }
+  }
+}

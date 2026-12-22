@@ -1,0 +1,66 @@
+# Technologies and methods with their aliases. The first spelling is the canonical one.
+# `strict = true` names are ordinary words: they match only with this exact capitalisation.
+
+[languages]
+names = [
+  ["Rust"], ["Python"], ["Java"], ["JavaScript", "JS", "Javascript"], ["TypeScript", "TS", "Typescript"],
+  ["C++", "CPP"], ["C#", "CSharp"], ["Go", "Golang"], ["Ruby"], ["PHP"], ["Swift"], ["Kotlin"], ["Scala"],
+  ["Objective-C"], ["Perl"], ["Haskell"], ["Elixir"], ["Erlang"], ["Clojure"], ["Dart"], ["Lua"], ["MATLAB", "Matlab"],
+  ["Julia"], ["Fortran"], ["COBOL"], ["ABAP"], ["SQL"], ["PL/SQL"], ["T-SQL"], ["Bash"], ["PowerShell", "Powershell"],
+  ["HTML", "HTML5"], ["CSS", "CSS3"], ["Sass", "SCSS"], ["GraphQL"], ["Solidity"], ["Assembly"], ["VBA"],
+]
+
+[frameworks]
+names = [
+  ["React", "React.js", "ReactJS"], ["React Native"], ["Next.js", "NextJS"], ["Vue.js", "Vue", "VueJS"], ["Nuxt"],
+  ["Angular", "AngularJS"], ["Svelte"], ["Node.js", "NodeJS", "Node"], ["Express", "Express.js"], ["NestJS"], ["Deno"],
+  ["Django"], ["Flask"], ["FastAPI"], ["Spring", "Spring Boot"], ["Hibernate"], ["Rails", "Ruby on Rails"],
+  ["Laravel"], ["Symfony"], ["WordPress", "Wordpress"], ["Drupal"], ["Magento"], ["Shopify"], [".NET", "dotnet"],
+  ["ASP.NET"], ["Flutter"], ["SwiftUI"], ["jQuery"], ["Tailwind", "Tailwind CSS"], ["Bootstrap"], ["Electron"],
+  ["Tauri"], ["TensorFlow", "Tensorflow"], ["PyTorch", "Pytorch"], ["scikit-learn"], ["Keras"], ["pandas"], ["NumPy"],
+  ["Spark", "Apache Spark"], ["Hadoop"], ["Airflow", "Apache Airflow"], ["dbt"], ["LangChain"], ["Unity"], ["Unreal Engine"],
+]
+
+[data]
+names = [
+  ["PostgreSQL", "Postgres", "Postgresql"], ["MySQL", "Mysql"], ["MariaDB"], ["SQL Server", "MSSQL"], ["Oracle Database"],
+  ["SQLite"], ["MongoDB", "Mongo"], ["Redis"], ["Cassandra"], ["DynamoDB"], ["Elasticsearch", "ElasticSearch"],
+  ["OpenSearch"], ["Neo4j"], ["Kafka", "Apache Kafka"], ["RabbitMQ"], ["Snowflake"], ["BigQuery"], ["Redshift"],
+  ["Databricks"], ["ClickHouse"], ["Power BI", "PowerBI"], ["Tableau"], ["Looker"], ["Metabase"], ["Excel"], ["Qlik"],
+]
+
+[cloud]
+names = [
+  ["AWS", "Amazon Web Services"], ["Azure", "Microsoft Azure"], ["Google Cloud", "GCP"], ["Kubernetes", "K8s", "k8s"],
+  ["Docker"], ["Terraform"], ["Ansible"], ["Puppet"], ["Chef"], ["Helm"], ["Istio"], ["Jenkins"], ["GitHub Actions"],
+  ["GitLab CI", "GitLab CI/CD"], ["CircleCI"], ["Argo CD", "ArgoCD"], ["Prometheus"], ["Grafana"], ["Datadog"],
+  ["Splunk"], ["New Relic"], ["Sentry"], ["Nginx", "NGINX"], ["Apache"], ["Linux"], ["Unix"], ["Windows Server"],
+  ["VMware"], ["OpenShift"], ["Cloudflare"], ["Vercel"], ["Heroku"], ["Lambda", "AWS Lambda"], ["Serverless"],
+  ["EC2"], ["S3"], ["ECS"], ["EKS"], ["CloudFormation"], ["Pulumi"], ["Vault"],
+]
+
+[tools]
+names = [
+  ["Git"], ["GitHub", "Github"], ["GitLab", "Gitlab"], ["Bitbucket"], ["Jira", "JIRA"], ["Confluence"], ["Trello"],
+  ["Asana"], ["Notion"], ["Slack"], ["Figma"], ["Sketch"], ["Adobe XD"], ["Photoshop"], ["Illustrator"], ["InDesign"],
+  ["AutoCAD", "Autocad"], ["SolidWorks"], ["Revit"], ["SAP"], ["SAP S/4HANA", "S/4HANA"], ["Salesforce"], ["HubSpot", "Hubspot"],
+  ["Zendesk"], ["ServiceNow"], ["Google Analytics", "GA4"], ["Google Ads"], ["Mailchimp"], ["SEMrush"], ["Postman"],
+  ["Selenium"], ["Cypress"], ["Playwright"], ["Jest"], ["JUnit"], ["pytest"], ["Storybook"], ["Webpack"], ["Vite"],
+  ["Zucchetti"], ["TeamSystem"], ["Dynamics 365"], ["NetSuite"], ["Workday"], ["MuleSoft"],
+]
+
+[methods]
+names = [
+  ["CI/CD"], ["DevOps"], ["Agile"], ["Scrum"], ["Kanban"], ["SAFe"], ["TDD"], ["BDD"], ["DDD"], ["REST", "RESTful"], ["gRPC"],
+  ["SOAP"], ["OAuth", "OAuth2"], ["SAML"], ["OpenAPI", "Swagger"], ["ITIL"], ["PRINCE2"], ["PMP"], ["Six Sigma"], ["Lean"],
+  ["ISO 27001"], ["ISO 9001"], ["SOC 2"], ["PCI DSS"], ["HIPAA"], ["GDPR"], ["WCAG"], ["SEO"], ["SEM"], ["CRM"], ["ERP"],
+  ["ETL"], ["OKR", "OKRs"], ["KPI", "KPIs"], ["UX"], ["UI"], ["HACCP"], ["BIM"], ["IFRS"], ["Machine Learning", "machine learning", "ML"],
+  ["NLP"], ["LLM", "LLMs"], ["microservices", "microservizi"],
+]
+
+# Ordinary words that are names only when written exactly like this.
+[strict]
+names = ["Go", "Node", "Express", "Spring", "Rails", "Swift", "Ruby", "Rust", "Dart", "Spark", "Chef", "Puppet", "Helm", "Vault",
+  "Lambda", "Unity", "Sketch", "Excel", "Notion", "Slack", "Lean", "Assembly", "Apache", "Postman", "Cypress", "Jest", "Vue",
+  "React", "Flask", "Bootstrap", "Electron", "Express.js", "Perl", "Julia", "Agile", "Git", "Confluence", "Asana", "Looker", "Workday",
+  "Sentry", "Keras", "Java", "Python", "Mongo", "TS", "JS", "ML", "UI", "SEM", "REST", "SOAP", "SAFe", "Serverless", "Illustrator"]

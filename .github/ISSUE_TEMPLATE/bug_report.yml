@@ -1,0 +1,75 @@
+name: Bug report
+description: Something does not work as the documents or the help text say.
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Do not attach your resume, your documents or your `.career` folder. Reproduce the problem with an invented person, or with the files in `fixtures/`.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `curricle --version`.
+      placeholder: curricle 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - macOS, Apple silicon
+        - macOS, Intel
+        - Linux, x86-64
+        - Linux, arm64
+        - Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - Claude Code
+        - Codex
+        - Another one, named in the steps
+        - None, I ran the command myself
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands, from an empty folder.
+      placeholder: |
+        1. curricle init --lang en
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: The complete output, with the error code. Remove personal data.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: This is not a vulnerability. Those are reported in private.
+          required: true
+        - label: The text holds no real career data.
+          required: true

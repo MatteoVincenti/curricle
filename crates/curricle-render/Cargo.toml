@@ -1,0 +1,40 @@
+[package]
+name = "curricle-render"
+description = "Deterministic PDF and DOCX rendering for Curricle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme = "README.md"
+repository.workspace = true
+
+[features]
+# PNG pages for looking at a template. The shipped binary does not need them.
+preview = ["dep:typst-render"]
+
+[dependencies]
+curricle-core.workspace = true
+curricle-text.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+jiff.workspace = true
+typst = "=0.15.1"
+typst-layout = "=0.15.1"
+typst-pdf = "=0.15.1"
+typst-render = { version = "=0.15.1", optional = true }
+quick-xml = "0.43.0"
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+hayro-syntax = "0.10"
+hayro-interpret = "0.10"
+kurbo = "0.13"
+quick-xml = "0.43.0"
+sha2.workspace = true
+pdf-extract = "0.12.1"
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
+
+[lints]
+workspace = true

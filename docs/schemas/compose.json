@@ -1,0 +1,216 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "positioning": {
+      "type": "string",
+      "description": "One or two sentences for the person: what this version puts first, and why. Never printed."
+    },
+    "headline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LineDraft"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "A line under the name. Leave it out when the latest job title says enough.",
+      "default": null
+    },
+    "summary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LineDraft"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SkillGroup"
+      },
+      "default": []
+    },
+    "positions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PositionDraft"
+      },
+      "description": "Positions, degrees, projects and the rest, by entry. The engine groups and sorts them."
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LineDraft"
+      },
+      "description": "One line for each spoken language.",
+      "default": []
+    },
+    "titles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TitleDraft"
+      },
+      "description": "Translated titles, only for entries written in another language.",
+      "default": []
+    },
+    "omitted": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Omitted"
+      },
+      "description": "Entries left out. Every approved job must be either here or in `positions`.",
+      "default": []
+    },
+    "order": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SectionKind"
+      },
+      "description": "Order of the sections, when it differs from the usual one.",
+      "default": []
+    }
+  },
+  "required": [
+    "positioning",
+    "positions"
+  ],
+  "description": "What the agent hands in.",
+  "title": "ResumeDraft",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "LineDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Prose in the language of the resume. `{{years:all}}` and `{{years:e3}}` become whole years, counted by\nthe engine. Company names, job titles, dates and contacts do not belong here."
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiers of the facts that the sentence states."
+        }
+      },
+      "required": [
+        "text",
+        "facts"
+      ],
+      "description": "A sentence with the facts that it states."
+    },
+    "SkillGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SkillItem"
+          }
+        }
+      },
+      "required": [
+        "label",
+        "items"
+      ]
+    },
+    "SkillItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "type": "string",
+          "description": "The skill alone, without a degree."
+        },
+        "fact": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "fact"
+      ]
+    },
+    "PositionDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LineDraft"
+          },
+          "description": "Most relevant first. An old position may have none.",
+          "default": []
+        }
+      },
+      "required": [
+        "entry"
+      ]
+    },
+    "TitleDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title in the language of the resume, at the same rank as the original."
+        }
+      },
+      "required": [
+        "entry",
+        "title"
+      ]
+    },
+    "Omitted": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why the reader does not need it, for the person."
+        }
+      },
+      "required": [
+        "entry",
+        "reason"
+      ]
+    },
+    "SectionKind": {
+      "type": "string",
+      "enum": [
+        "summary",
+        "skills",
+        "experience",
+        "projects",
+        "education",
+        "certifications",
+        "languages",
+        "volunteering",
+        "publications",
+        "awards",
+        "other"
+      ]
+    }
+  }
+}

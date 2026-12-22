@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/QuestionDraft"
+      }
+    }
+  },
+  "required": [
+    "questions"
+  ],
+  "title": "InterviewAnswer",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "QuestionDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        },
+        "requirement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The requirement that it clarifies: `r3`.",
+          "default": null
+        },
+        "entry": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The entry that it is about: `e2`.",
+          "default": null
+        }
+      },
+      "required": [
+        "text",
+        "why"
+      ]
+    }
+  }
+}

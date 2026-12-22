@@ -1,0 +1,171 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "replace": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Replacement"
+      },
+      "description": "Lines to rewrite, by identifier.",
+      "default": []
+    },
+    "remove": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Lines to drop, by identifier.",
+      "default": []
+    },
+    "add": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PositionDraft"
+      },
+      "description": "New lines at the end of a position.",
+      "default": []
+    },
+    "skills": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/SkillGroup"
+      },
+      "description": "A new set of skill groups, when it changes.",
+      "default": null
+    },
+    "declined": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Declined"
+      },
+      "description": "Findings that you did not follow, and why.",
+      "default": []
+    }
+  },
+  "description": "Changes to a draft, so that a revision does not repeat the whole resume.",
+  "title": "Revision",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Replacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "line",
+        "text",
+        "facts"
+      ]
+    },
+    "PositionDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LineDraft"
+          },
+          "description": "Most relevant first. An old position may have none.",
+          "default": []
+        }
+      },
+      "required": [
+        "entry"
+      ]
+    },
+    "LineDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Prose in the language of the resume. `{{years:all}}` and `{{years:e3}}` become whole years, counted by\nthe engine. Company names, job titles, dates and contacts do not belong here."
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiers of the facts that the sentence states."
+        }
+      },
+      "required": [
+        "text",
+        "facts"
+      ],
+      "description": "A sentence with the facts that it states."
+    },
+    "SkillGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SkillItem"
+          }
+        }
+      },
+      "required": [
+        "label",
+        "items"
+      ]
+    },
+    "SkillItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "type": "string",
+          "description": "The skill alone, without a degree."
+        },
+        "fact": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "fact"
+      ]
+    },
+    "Declined": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "finding": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding",
+        "reason"
+      ]
+    }
+  }
+}

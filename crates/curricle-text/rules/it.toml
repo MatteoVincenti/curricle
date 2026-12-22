@@ -1,0 +1,447 @@
+# Italian rules. Same pattern conventions as en.toml.
+
+[[rule]]
+id = "empty-praise"
+name = "Autoelogio senza un fatto"
+why = "Chi legge sconta le qualità che l'autore si attribuisce da solo."
+hint = "Sostituiscilo con un fatto che mostra quella qualità."
+category = "claims"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = [
+  'spiccat[oaie] (?:dot[ei]|capacità|attitudin[ei]|senso|propensione)', '(?:ottim[oaie]|eccellent[ei]|buon[ei]|grand[ei]) (?:capacità|doti) (?:relazionali|comunicative|organizzative|interpersonali|analitiche|di leadership)',
+  'mi (?:ritengo|reputo|considero) (?:una persona|un[oa]? )', 'leader nat[oa]', 'precisione e affidabilità', 'serietà e puntualità',
+  'mentalità imprenditoriale', 'curios[oa] e proattiv[oa]',
+] }
+examples = ["Spiccate doti organizzative", "Ottime capacità relazionali", "Mi ritengo una persona precisa"]
+counterexamples = ["Organizzati i turni di reparto", "Tenuto il corso sulle capacità di ascolto"]
+false_positive = "Il titolo di un corso può contenere queste parole."
+source = "editorial"
+
+[[rule]]
+id = "cliche"
+name = "Frase fatta"
+why = "Compare in moltissimi curriculum e non dice nulla."
+hint = "Scrivi che cosa hai fatto, su che cosa e con quale dimensione."
+category = "wording"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = [
+  'orientat[oaie] (?:al|ai) risultat[oi]', "orientat[oaie] (?:agli obiettivi|all'obiettivo|al cliente)", 'team players?', 'spirito di squadra',
+  '(?:attitudine|predisposizione|capacità) (?:al|di) (?:lavoro di (?:gruppo|squadra)|lavorare (?:in|sotto) (?:team|squadra|gruppo|stress|pressione))',
+  'comprovata (?:e \w+ )?esperienza', 'solida esperienza', 'know[- ]how consolidato', 'contesto (?:dinamico|stimolante|giovane)(?: e \w+)?',
+  'giovane e dinamic[oa]', 'fortemente motivat[oaie]', 'voglia di mettermi in gioco', 'voglia di mettersi in gioco', 'in cerca di nuove sfide',
+  'alla ricerca di nuove sfide', 'realtà leader', 'forte orientamento al (?:cliente|risultato)', 'problem solving',
+] }
+examples = ["Persona orientata al risultato", "Comprovata esperienza nel settore", "Capacità di lavorare sotto stress"]
+counterexamples = ["Risultati orientati per data in archivio", "Sviluppata la programmazione dinamica per i percorsi"]
+false_positive = "Un annuncio o un titolo di corso può usare la stessa espressione."
+source = "editorial"
+
+[[rule]]
+id = "adjective-pile"
+name = "Aggettivi in fila"
+why = "Una catena di qualità suona come decorazione."
+hint = "Tienine al massimo uno e mostra il resto con i fatti."
+category = "wording"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "code", detector = "adjective-pile", words = [
+  "dinamico", "dinamica", "motivato", "motivata", "proattivo", "proattiva", "flessibile", "preciso", "precisa", "affidabile",
+  "creativo", "creativa", "curioso", "curiosa", "determinato", "determinata", "versatile", "puntuale", "organizzato",
+  "organizzata", "volenteroso", "volenterosa", "serio", "seria", "propositivo", "propositiva", "entusiasta", "ambizioso", "ambiziosa",
+] }
+threshold = 3
+examples = ["Dinamico, motivato e proattivo", "Persona precisa, puntuale, affidabile"]
+counterexamples = ["Persona precisa e puntuale", "Orario flessibile per i turni"]
+false_positive = "Anche tre qualità chieste da un annuncio restano una fila."
+source = "editorial"
+
+[[rule]]
+id = "buzzword"
+name = "Parola di moda"
+why = "Suona come gergo aziendale e nasconde il lavoro fatto."
+hint = "Nomina la cosa concreta."
+category = "wording"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = [
+  'a 360 (?:gradi|°)', 'a 360°', 'valore aggiunto', 'sinergi(?:a|e|co|ca)', 'game[- ]chang(?:er|ing)', 'soluzioni innovative',
+  'approccio olistico', 'proattiv(?:o|a|i|e|ità)', "visione d'insieme", 'multitasking',
+], except = ['imposta sul valore aggiunto'] }
+examples = ["Consulenza a 360 gradi", "Porto valore aggiunto al team"]
+counterexamples = ["Versata l'imposta sul valore aggiunto", "Ruotato il banco di 90 gradi"]
+false_positive = "Il termine fiscale valore aggiunto è tecnico."
+source = "editorial"
+
+[[rule]]
+id = "inflated-verb"
+name = "Verbo gonfiato"
+why = "Un verbo semplice dice lo stesso."
+hint = "Usa un verbo semplice come usare, guidare o mostrare."
+category = "wording"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", patterns = [
+  '(?:fare|facendo|fatto) leva su(?:l|i|gli)?', '(?:ho )?orchestrat[oaie]', 'orchestrando', 'avval(?:ersi|endomi|endosi|so|sa) (?:di|del|della)', 'capitanat[oaie]',
+], except = ['orchestrat[oaie] (?:i |le )?(?:container|pipeline|servizi)'] }
+examples = ["Facendo leva sui dati di vendita", "Orchestrato il rilancio del punto vendita"]
+counterexamples = ["Orchestrato i container su Kubernetes", "Usati i dati di vendita"]
+false_positive = "In informatica e in musica orchestrare è letterale."
+source = "editorial"
+
+[[rule]]
+id = "intensifier"
+name = "Rafforzativo vuoto"
+why = "L'avverbio loda senza informare."
+hint = "Toglilo o indica il risultato che lo dimostra."
+category = "wording"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", patterns = ['con (?:grande )?successo', 'efficacemente', 'brillantemente', '''all'avanguardia''', 'egregiamente'] }
+examples = ["Concluso con successo il progetto", "Laboratorio all’avanguardia"]
+counterexamples = ["Il successo della mostra", "Verificata l'efficacia del farmaco"]
+false_positive = "Raro."
+source = "editorial"
+
+[[rule]]
+id = "superlative"
+name = "Superlativo non dimostrato"
+why = "Non si può verificare e insospettisce."
+hint = "Indica il premio o la misura, oppure togli la pretesa."
+category = "claims"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = [
+  '(?:il|la|i|le) miglior[ei]? \w+', 'leader (?:di|del|nel) (?:settore|mercato)', 'eccellent[ei] (?:professionist[ai]|risultati|qualità)',
+  'di altissimo livello', 'senza (?:pari|eguali|rivali)', 'ai massimi livelli', "di prim'ordine", 'massima (?:professionalità|serietà)',
+] }
+examples = ["La migliore venditrice della zona", "Azienda leader del settore"]
+counterexamples = ["Gruppo di massimo 5 persone", "Migliorato il servizio al banco"]
+false_positive = "Un premio va citato con il suo nome."
+source = "editorial"
+
+[[rule]]
+id = "vague-impact"
+name = "Risultato senza oggetto"
+why = "Non si capisce che cosa sia cambiato."
+hint = "Scrivi che cosa è cambiato e, se lo sai, di quanto."
+category = "claims"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", unless_digit = true, patterns = [
+  '(?:ottenuti|raggiunti|conseguiti) (?:ottimi|grandi|importanti|significativi) risultati', '(?:apportato|generato|creato) valore',
+  '''(?:migliorat[oaie]|aumentat[oaie]|ottimizzat[oaie]) (?:(?:l'|la |le |i )?(?:efficienza|performance|produttività|processi|qualità))\s*(?:[.;!]|$)''',
+  'contributo (?:significativo|importante|determinante)',
+] }
+examples = ["Ottenuti ottimi risultati", "Migliorata l’efficienza."]
+counterexamples = ["Migliorata l'efficienza del carico da 40 a 25 minuti", "Consegnati i risultati degli esami"]
+false_positive = "La frase successiva può contenere il dettaglio."
+source = "editorial"
+
+[[rule]]
+id = "vague-quantity"
+name = "Quantità vaga"
+why = "Un numero, se lo sai, dice più di numerosi o vari."
+hint = "Scrivi il numero che conosci, oppure togli la parola."
+category = "claims"
+severity = "note"
+roles = ["summary", "bullet"]
+detection = { kind = "phrase", unless_digit = true, patterns = ['(?:numeros[ie]|molteplici|svariat[ie]) \w+', 'notevolmente', 'significativamente', 'considerevolmente'] }
+examples = ["Seguiti numerosi clienti", "Ridotti notevolmente i tempi"]
+counterexamples = ["Seguiti numerosi clienti, 40 in tutto", "Corsi diversi per adulti"]
+false_positive = "La cifra può essere riservata; non va inventata."
+source = "editorial"
+
+[[rule]]
+id = "participle-tail"
+name = "Coda al gerundio"
+why = "Afferma un effetto che nulla dimostra."
+hint = "Fermati prima della virgola, o scrivi l'effetto misurato."
+category = "structure"
+severity = "warning"
+roles = ["summary", "bullet", "other"]
+detection = { kind = "phrase", raw = true, unless_digit = true, patterns = [''',\s+(?:garantendo|assicurando|consentendo|permettendo|favorendo|contribuendo (?:a|al|alla)|migliorando|dimostrando|ottimizzando)\b'''] }
+examples = ["Riorganizzato il magazzino, garantendo efficienza", "Seguito il reparto, favorendo la collaborazione"]
+counterexamples = ["Riorganizzato il magazzino, migliorando i tempi del 20%", "Seguito il reparto garantendo i turni"]
+false_positive = "Una coda con un effetto concreto può restare."
+source = "reinhart-style"
+
+[[rule]]
+id = "mirrored-contrast"
+name = "Contrapposizione a specchio"
+why = "Aggiunge enfasi invece di fatti."
+hint = "Scrivi i due fatti in modo diretto."
+category = "structure"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", patterns = ['non (?:solo|soltanto)\b[^.!?]{1,80}?\bma (?:anche|pure)'] }
+examples = ["Non solo vendite ma anche formazione", "Curato non soltanto l'ordine ma pure il carico"]
+counterexamples = ["Vendite e formazione", "Non ho seguito il budget"]
+false_positive = "Una vera correzione di un'aspettativa può richiederla."
+source = "editorial"
+
+[[rule]]
+id = "weak-opening"
+name = "Apre con la responsabilità, non con l'azione"
+why = "Descrive il posto e non quello che hai fatto."
+hint = "Comincia con il verbo di ciò che hai fatto."
+category = "wording"
+severity = "note"
+roles = ["bullet"]
+detection = { kind = "phrase", start = true, patterns = ['responsabile (?:di|del|della|delle|dei|degli)', "responsabile dell'", 'mi (?:occupo|occupavo|sono occupat[oa]) (?:di|del|della|delle|dei)', 'addett[oa] (?:a|al|alla)', 'incaricat[oa] di'] }
+examples = ["Responsabile di 4 linee", "Mi occupavo di inventario"]
+counterexamples = ["Gestite 4 linee", "Nominato responsabile di reparto"]
+false_positive = "Responsabile di reparto può essere il titolo vero."
+source = "guidance-bullets"
+
+[[rule]]
+id = "personal-data"
+name = "Dato personale non necessario"
+why = "In Italia la data di nascita è spesso indicata, ma nel testo del CV stato civile e codice fiscale non servono; altrove si omettono."
+hint = "Toglilo, se il mercato a cui ti candidi non lo richiede."
+category = "privacy"
+severity = "note"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = ['data di nascita', 'nat[oa] (?:a \w+ )?il \d', 'stato civile', 'coniugat[oa]', 'celibe', 'nubile', 'codice fiscale', '(?:ho|di) \d\d anni di età', 'religione:'] }
+examples = ["Data di nascita: 3 maggio 1990", "Stato civile: coniugata"]
+counterexamples = ["Patente B, automunito", "Seguite le pratiche di nascita in anagrafe"]
+false_positive = "Chi lavora in anagrafe o paghe nomina questi dati per mestiere."
+source = "unige-italy"
+
+[[rule]]
+id = "anglicism"
+name = "Anglicismo non necessario"
+why = "Esiste una parola italiana chiara."
+hint = "Usa la parola italiana, per esempio competenze, riunione, scadenza, compito."
+category = "wording"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", patterns = ['skills?', 'meetings?', 'deadlines?', 'tasks?', 'mission', 'vision', 'effort', 'goals?'], except = ['soft skills?', 'hard skills?', '(?:computer|machine) vision'] }
+examples = ["Scritto il verbale del meeting", "Rispettate le deadline"]
+counterexamples = ["Aggiornato il backend e la pipeline di deploy", "Esperienza in Computer Vision con soft skill"]
+false_positive = "I termini tecnici affermati non sono in elenco; un nome di prodotto va permesso."
+source = "editorial"
+
+[[rule]]
+id = "calque"
+name = "Calco dall'inglese"
+why = "La forma italiana è più chiara."
+hint = "Usa per esempio sostenere, pianificare, consegnare, personalizzare, candidarsi."
+category = "wording"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", patterns = [
+  '(?:supporta(?:re|to|ta|ndo)|schedula(?:re|to|ta|ti|ndo)|performa(?:re|nte|to)|approccia(?:re|to|ndo)|delivera(?:re|to)|matcha(?:re|to)|customizza(?:re|to|ti|ta|zione)|briffa(?:re|to)|forwarda(?:re|to))',
+  'applicare per (?:una|la) posizione',
+] }
+examples = ["Schedulato il piano turni", "Customizzato il gestionale"]
+counterexamples = ["Pianificato il piano turni", "Implementato il gestionale"]
+false_positive = "Alcune forme sono ormai d'uso nel settore."
+source = "editorial"
+
+[[rule]]
+id = "orthography"
+name = "Accento o apostrofo errato"
+why = "È un errore di ortografia che chi seleziona nota."
+hint = "Scrivi perché, né, sé, un po', È."
+category = "clarity"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", raw = true, patterns = [
+  '''\b(?:perch|poich|affinch|finch|bench|sicch|cosicch)è''', '''(?:^|\s)(?:nè|sè)(?:\s|$)''', '''\bun pò''', '''(?-i:(?:^|[.!?]\s+)E')\s''',
+] }
+examples = ["Scelto perchè preciso", "Un pò di cassa", "E' un lavoro a turni"]
+counterexamples = ["Scelto perché preciso", "Un po' di cassa", "Il tè e il caffè"]
+false_positive = "Raro."
+source = "editorial"
+
+[[rule]]
+id = "repeated-opening"
+name = "Stesso verbo in apertura"
+why = "Righe che iniziano uguali si confondono."
+hint = "Usa il verbo adatto a ogni azione, solo se le azioni sono diverse."
+category = "structure"
+severity = "warning"
+roles = ["bullet"]
+detection = { kind = "code", detector = "repeated-opening" }
+threshold = 3
+examples = [
+  { text = ["Gestito il banco", "Gestita la cassa", "Ho gestito i turni"] },
+  { text = ["Curato il sito", "Curato il blog", "Curato il catalogo", "Curato gli eventi"], groups = ["a", "a", "b", "b"] },
+]
+counterexamples = [
+  { text = ["Gestito il banco", "Gestita la cassa", "Formati i colleghi"] },
+  { text = ["Ho aperto il negozio", "Ho chiuso la cassa", "Ho formato i colleghi"] },
+]
+false_positive = "Tre azioni davvero uguali possono condividere il verbo."
+source = "editorial"
+
+[[rule]]
+id = "three-part-list"
+name = "Terne ripetute"
+why = "Se quasi ogni riga chiude con una terna il ritmo sembra automatico. È una scelta di stile, non una prova."
+hint = "Elenca solo ciò che conta, che sia una voce o cinque."
+category = "structure"
+severity = "note"
+roles = ["summary", "bullet"]
+detection = { kind = "code", detector = "three-part-list" }
+threshold = 3
+examples = [
+  { text = ["Curati ordini, resi e reclami", "Seguiti clienti, agenti e autisti", "Tenuti registri chiari, brevi e datati"] },
+  { text = ["Preparati corsi, verifiche e recuperi", "Uniti ascolto, metodo e calma", "Controllati colli, bolle ed etichette"] },
+]
+counterexamples = [
+  { text = ["Curati ordini, resi e reclami", "Seguiti i clienti"] },
+  { text = ["Usati Java, Kafka e Redis", "Usati Go, Docker e Terraform", "Usati Vue, Vite e Jest"] },
+]
+false_positive = "Molti elenchi veri hanno tre voci."
+source = "tricolon-none"
+
+[[rule]]
+id = "first-person"
+name = "Prima persona in un CV che la omette"
+why = "Il resto del curriculum non usa il soggetto."
+hint = "Allinea questa riga alle altre."
+category = "consistency"
+severity = "note"
+roles = ["bullet"]
+detection = { kind = "code", detector = "first-person", words = ["ho", "abbiamo", "mi", "mio", "mia", "miei", "mie", "sono", "gestisco", "coordino", "seguo", "svolgo", "insegno", "collaboro"] }
+examples = [
+  { text = ["Gestito il reparto", "Ho formato i colleghi", "Curati i turni"] },
+  { text = ["Gestito il reparto", "Aggiornato il mio registro", "Curati i turni"] },
+]
+counterexamples = [
+  { text = ["Ho gestito il reparto", "Ho formato i colleghi"] },
+  { text = ["Gruppo di lavoro sui turni", "Gestito il reparto"] },
+]
+false_positive = "Il profilo può essere in prima persona e non viene controllato. Chi scrive tutto in prima persona non riceve la nota."
+source = "harvard-resume"
+
+[[rule]]
+id = "tense-mix"
+name = "Presente tra righe al passato"
+why = "In un incarico concluso le azioni vanno al passato."
+hint = "Porta la riga al passato, se il lavoro è finito."
+category = "consistency"
+severity = "warning"
+roles = ["bullet"]
+detection = { kind = "code", detector = "tense-mix", words = ["supporto", "controllo", "sviluppo", "progetto", "contatto", "aiuto", "lavoro", "studio", "calcolo", "disegno", "collaudo", "ordine", "vendita", "guida", "cura", "seguito", "partecipa"] }
+examples = [
+  { text = ["Gestito il reparto", "Formati i colleghi", "Gestisco gli ordini"] },
+  { text = ["Ho creato il portale", "Coordino il gruppo"] },
+]
+counterexamples = [
+  { text = ["Gestito il reparto", "Supporto ai clienti al banco"] },
+  { text = ["Gestisco il reparto", "Coordino i turni", "Ho introdotto una scheda"] },
+]
+false_positive = "Un incarico in corso può mescolare attività finite e continue."
+source = "mit-checklist"
+
+[[rule]]
+id = "near-duplicate"
+name = "Due righe dicono lo stesso"
+why = "Si spreca una riga."
+hint = "Uniscile o tieni la più forte."
+category = "structure"
+severity = "warning"
+roles = ["summary", "bullet"]
+detection = { kind = "code", detector = "near-duplicate" }
+threshold = 60
+examples = [
+  { text = ["Gestione degli ordini dei fornitori di bevande", "Gestito l'ordine ai fornitori delle bevande"] },
+  { text = ["Formazione dei nuovi magazzinieri sulla sicurezza del carrello", "Formati i nuovi magazzinieri sulla sicurezza dei carrelli"], groups = ["a", "b"] },
+]
+counterexamples = [
+  { text = ["Gestiti gli ordini dei fornitori", "Curata la sala pazienti di notte"] },
+  { text = ["Insegnata matematica alle terze", "Insegnata fisica alle quinte"] },
+]
+false_positive = "Due incarichi possono avere davvero gli stessi compiti."
+source = "editorial"
+
+[[rule]]
+id = "keyword-stuffing"
+name = "Parola ripetuta troppe volte"
+why = "Sembra scritto per un filtro e non per una persona."
+hint = "Citala dove serve e basta."
+category = "structure"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "code", detector = "keyword-stuffing" }
+threshold = 6
+examples = [
+  "Vendite in negozio, vendite online, vendite estere e analisi vendite",
+  { text = ["Piano marketing", "Budget marketing", "Eventi marketing", "Report marketing", "Gruppo marketing", "Sito marketing"] },
+]
+counterexamples = ["Vendite in negozio e online", { text = ["Piano marketing", "Budget annuale"] }]
+false_positive = "Un CV breve di un solo mestiere ripete la sua parola."
+source = "editorial"
+
+[[rule]]
+id = "long-bullet"
+name = "Riga troppo lunga"
+why = "Oltre due righe stampate si salta."
+hint = "Tieni azione e risultato."
+category = "length"
+severity = "note"
+roles = ["bullet"]
+detection = { kind = "code", detector = "long-bullet" }
+threshold = 32
+examples = [
+  "Gestione quotidiana del reparto con i turni del personale le scorte dei farmaci gli audit interni la formazione dei nuovi assunti e la riunione settimanale con le famiglie dei pazienti ricoverati da più di un mese nel nostro reparto",
+  "Realizzato un servizio che legge le fatture di tre fornitori e controlla ogni riga con l'ordine e la bolla di consegna e poi scrive il risultato nel registro contabile in modo che nessuno debba più ricopiarlo a mano ogni sera",
+]
+counterexamples = ["Gestiti i turni del reparto", "Controllate le fatture dei fornitori con ordini e bolle"]
+false_positive = "Le voci accademiche sono spesso lunghe."
+source = "editorial"
+
+[[rule]]
+id = "long-sentence"
+name = "Frase troppo lunga"
+why = "Una frase lunga nasconde il punto."
+hint = "Dividila."
+category = "length"
+severity = "note"
+roles = ["summary", "other"]
+detection = { kind = "code", detector = "long-sentence" }
+threshold = 38
+examples = [
+  "Ho lavorato per molti anni in negozi piccoli e grandi dove ho imparato a parlare con le persone e a tenere la cassa in ordine e a ordinare la merce prima che finisca e ad aiutare i colleghi nuovi quando serve davvero",
+  "Contabile che prepara le chiusure mensili e il bilancio annuale per un gruppo di cinque società e che risponde anche ai revisori e forma i due colleghi più giovani mentre porta tutto lo studio su un nuovo programma entro la fine di quest'anno",
+]
+counterexamples = ["Contabile. Prepara le chiusure mensili.", "Infermiera con dieci anni in chirurgia."]
+false_positive = "Gli elenchi di enti possono essere lunghi."
+source = "editorial"
+
+[[rule]]
+id = "fragment"
+name = "Riga senza verbo"
+why = "Una fila di sostantivi non dice che cosa hai fatto."
+hint = "Aggiungi il verbo della tua parte."
+category = "structure"
+severity = "note"
+roles = ["summary"]
+detection = { kind = "code", detector = "fragment", words = ["è", "sono", "ho", "ha", "abbiamo", "era", "ero", "sto", "posso", "so", "voglio", "cerco", "vivo", "insegno", "seguo", "chiudo", "tengo", "conduco", "coordino", "preferisco", "gestisco", "piace"] }
+threshold = 8
+examples = ["Infermiera di chirurgia, turni di notte.", "Controllo scorte e rapporti con i fornitori."]
+counterexamples = ["Lavoro in chirurgia e ho seguito i turni.", "Ho gestito le scorte."]
+false_positive = "Solo il profilo è controllato: nelle righe lo stile nominale è normale in italiano."
+source = "editorial"
+
+[[rule]]
+id = "unexplained-acronym"
+name = "Sigla mai sciolta"
+why = "Chi non è del mestiere può non conoscerla."
+hint = "Scrivila per esteso la prima volta, con la sigla tra parentesi."
+category = "clarity"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "code", detector = "acronym", words = [
+  "CI", "CAP", "IT", "UE", "EU", "USA", "UK", "CV", "HR", "PC", "TV", "ID", "OK", "CEO", "CFO", "CTO", "SPA", "SRL", "SAS", "SNC", "IVA", "PEC", "INPS", "INAIL",
+  "ASL", "ATS", "RSA", "OSS", "HACCP", "ECDL", "ICDL", "CAD", "PDF", "API", "SQL", "GDPR", "ISO", "PMI", "DDT", "F24", "IRPEF", "IRES", "TFR",
+  "CCNL", "DPI", "ITIS", "ITC", "MIUR", "MUR", "BES", "DSA", "PTOF", "KPI", "CRM", "ERP", "SEO", "B2B", "B2C", "II", "III", "IV", "VI",
+] }
+examples = ["Seguite le riunioni del CDA", "Redatto il DUVRI di sito"]
+counterexamples = ["Redatto il documento di valutazione dei rischi (DVR)", "Gestiti IVA e F24"]
+false_positive = "Ogni mestiere ha sigle che non servono sciolte."
+source = "editorial"

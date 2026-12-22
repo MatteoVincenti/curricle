@@ -1,0 +1,16 @@
+/target/
+/.local/
+/dist/
+
+# Career data never belongs in this repository.
+.career/
+*.pdf
+*.docx
+!fixtures/**/*.pdf
+!fixtures/**/*.docx
+!docs/examples/*.pdf
+
+.DS_Store
+*.swp
+.claude/settings.local.json
+.claude/worktrees/

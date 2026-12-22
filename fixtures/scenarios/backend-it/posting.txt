@@ -1,0 +1,22 @@
+Backend Engineer (Python)
+Contoso Mobilità, Milano, ibrido (2 giorni in sede)
+
+Cerchiamo una persona per il gruppo che sviluppa la piattaforma di prenotazione usata dalle aziende di trasporto.
+
+Cosa farai
+- Svilupperai e manterrai servizi in Python
+- Curerai i rilasci e il monitoraggio in produzione
+
+Cosa chiediamo
+- Almeno 4 anni di esperienza con Python
+- Esperienza con Kubernetes
+- Buona conoscenza di PostgreSQL
+- Inglese B2 o superiore
+
+Cosa è gradito
+- Terraform
+- Esperienza nel settore dei trasporti
+
+Età massima 35 anni.
+Offriamo contratto a tempo indeterminato. L'annuncio è rivolto a candidati di entrambi i sessi (L. 903/77).
+Per candidarti invia il curriculum in PDF.

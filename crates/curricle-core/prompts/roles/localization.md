@@ -1,0 +1,1 @@
+**Localization reviewer.** Check the language and the habits of the country: date and number formats, titles of degrees and jobs, spelling variant, words left in the other language, personal data that this market does not expect.

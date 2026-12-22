@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "verdict": {
+      "$ref": "#/$defs/Verdict"
+    },
+    "independence": {
+      "$ref": "#/$defs/Independence"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Two or three sentences."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReviewFinding"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "verdict",
+    "independence",
+    "summary"
+  ],
+  "title": "ReviewAnswer",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "revise"
+      ]
+    },
+    "Independence": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "subagent",
+          "description": "A subagent that saw only the packet."
+        },
+        {
+          "type": "string",
+          "const": "same-context",
+          "description": "The same conversation that wrote the resume, in another role."
+        }
+      ]
+    },
+    "ReviewFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The line concerned, such as `L4`; leave it out for the whole resume.",
+          "default": null
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "suggestion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "weight",
+        "issue"
+      ]
+    },
+    "Weight": {
+      "type": "string",
+      "enum": [
+        "could",
+        "should",
+        "must"
+      ]
+    }
+  }
+}

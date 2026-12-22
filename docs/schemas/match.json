@@ -1,0 +1,83 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "matches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Match"
+      }
+    }
+  },
+  "required": [
+    "matches"
+  ],
+  "title": "MappingDraft",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Match": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requirement": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Facts that support the state. Required for confirmed, partial and transferable.",
+          "default": []
+        },
+        "reason": {
+          "type": "string",
+          "description": "One sentence, in the language of the conversation."
+        }
+      },
+      "required": [
+        "requirement",
+        "state",
+        "reason"
+      ]
+    },
+    "State": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "confirmed",
+          "description": "The facts show exactly this."
+        },
+        {
+          "type": "string",
+          "const": "partial",
+          "description": "The facts show part of it, or less than asked."
+        },
+        {
+          "type": "string",
+          "const": "transferable",
+          "description": "The facts show something close enough to help."
+        },
+        {
+          "type": "string",
+          "const": "clarify",
+          "description": "The facts hint at it: ask the person."
+        },
+        {
+          "type": "string",
+          "const": "unknown",
+          "description": "Nothing is known. An omission is not a gap."
+        },
+        {
+          "type": "string",
+          "const": "gap",
+          "description": "The person said that they do not have it."
+        }
+      ],
+      "description": "How well the known facts answer a requirement."
+    }
+  }
+}

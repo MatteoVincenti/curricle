@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "reply": {
+      "type": "string",
+      "description": "What the person wrote, word for word."
+    },
+    "approve_rest": {
+      "type": "boolean",
+      "description": "The person accepted everything that they did not mention.",
+      "default": false
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ItemDecision"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "reply"
+  ],
+  "title": "ConfirmAnswer",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "ItemDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The identifier between square brackets."
+        },
+        "verdict": {
+          "$ref": "#/$defs/Choose"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the person said about this item, word for word.",
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "verdict"
+      ]
+    },
+    "Choose": {
+      "type": "string",
+      "enum": [
+        "approve",
+        "reject",
+        "edit"
+      ]
+    }
+  }
+}

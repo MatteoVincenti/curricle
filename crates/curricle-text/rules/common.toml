@@ -1,0 +1,189 @@
+# Rules that read the same in both languages. An example is a passage, or a table with the passages of
+# one resume (`text`), their positions (`groups`), a language and the person's forbidden words.
+
+[[rule]]
+id = "forbidden-word"
+name = "Word the person forbade"
+why = "The person asked never to see this wording."
+hint = "Rewrite without it."
+category = "person"
+severity = "error"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "code", detector = "forbidden" }
+examples = [
+  { text = ["A ninja developer"], forbidden = ["ninja"] },
+  { text = ["Sono un tipo smart"], forbidden = ["smart"], lang = "it" },
+]
+counterexamples = [
+  { text = ["A developer"], forbidden = ["ninja"] },
+  { text = ["Built smartphone apps"], forbidden = ["smart"] },
+]
+false_positive = "Only the person's own list decides."
+source = "editorial"
+
+[[rule]]
+id = "hidden-character"
+name = "Invisible or unusable character"
+why = "A reader cannot see it, but a parser or a model can."
+hint = "Delete the character or type the word again."
+category = "safety"
+severity = "error"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "code", detector = "hidden-character" }
+examples = ["Man\u200Baged the ward", "Ran audits\U000E0041 weekly"]
+counterexamples = ["Ran the 👩‍💻 guild", "Orario 9–17 in città", "Saved 10\u00A0km a day"]
+false_positive = "Joiners inside emoji and Arabic or Indic words are kept."
+source = "tag-smuggling"
+
+[[rule]]
+id = "assistant-leftover"
+name = "Text left over from an assistant"
+why = "It shows that the text was pasted without being read."
+hint = "Delete the leftover and keep only the resume text."
+category = "safety"
+severity = "error"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", raw = true, patterns = [
+  '''\bhere(?: is|'s) (?:your|the|a) (?:revised|updated|improved|rewritten|polished|tailored|new)\b''',
+  '''\bhere(?: is|'s) your (?:resume|cv|summary|bullet)''',
+  '''\bas an ai\b''', '''\bas a (?:large )?language model\b''', '''\bi hope this helps\b''',
+  '''\b(?:certainly|sure thing|absolutely)!''',
+  '''\becco (?:il tuo|la tua|una versione|la versione|il testo)\b''', '''\bcome (?:modello linguistico|intelligenza artificiale)\b''',
+  '''\bspero (?:che )?(?:questo |ti )(?:ti )?(?:sia|aiuti)''', '''\bcerto!''',
+  '''```''', '''\*\*[^*\n]+\*\*''', '''^\s*#{1,6}\s''', '''\]\(https?://''',
+  '''utm_source=''', '''\boaicite\b''', '''contentReference\[''', '''\bturn\d+(?:search|view)\d+''',
+] }
+examples = [
+  "Here is your revised summary: nurse with ten years on wards.",
+  "**Managed** the night shift",
+  "See https://example.com/portfolio?utm_source=chatgpt.com",
+  { text = ["Ecco il tuo profilo professionale"], lang = "it" },
+]
+counterexamples = [
+  "Trained new hires on where the fire exits are, here is the map.",
+  "Wrote C# services and 2 * 3 grid tools",
+  { text = ["Ecco perché ho scelto la didattica"], lang = "it" },
+]
+false_positive = "A resume about assistants may quote these phrases; allow them."
+source = "editorial"
+
+[[rule]]
+id = "placeholder"
+name = "Placeholder left in the text"
+why = "A missing value that reaches an employer ruins the whole document."
+hint = "Put in the real value or remove the sentence."
+category = "safety"
+severity = "error"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", raw = true, patterns = [
+  '''(?-i:\b(?:TODO|TBD|FIXME)\b)''', '''\blorem(?: ipsum)?\b''', '''\[\s*(?:\.\.\.|…)\s*\]''',
+  '''\[\s*(?:insert|add|your|company|name|number|role|date|x+|n|inserisci|aggiungi|nome|azienda|numero|ruolo|data)\b[^\]\n]{0,40}\]''',
+  '''(?-i:\bX{1,3}\s?[%€$£])''', '''(?-i:[€$£]\s?X{1,3}\b)''', '''(?-i:\bXXX+\b)''', '''\{\{[^}\n]*\}\}''', '''<insert[^>\n]*>''', '''\?\?\?''',
+] }
+examples = ["Cut costs by XX% in a year", "Worked at [Company Name] as analyst", "TODO add results", { text = ["Aumentate le vendite del [...]"], lang = "it" }]
+counterexamples = ["Built a todo list app", "Taught XX century history", "Fixed [sic] entries in the register", { text = ["Metodo usato in tutto il reparto"], lang = "it" }]
+false_positive = "A product literally named TODO must be allowed."
+source = "editorial"
+
+[[rule]]
+id = "exclamation"
+name = "Exclamation mark"
+why = "Resumes are read as records, and exclamation marks read as advertising."
+hint = "Use a full stop."
+category = "punctuation"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", raw = true, patterns = ['''!+'''], except = ['''Yahoo!'''] }
+examples = ["Sales doubled!", { text = ["Ottimi risultati!"], lang = "it" }]
+counterexamples = ["Sales doubled.", "Ran campaigns for Yahoo! partners"]
+false_positive = "Some brand names contain the mark."
+source = "editorial"
+
+[[rule]]
+id = "em-dash"
+name = "Decorative em dash"
+why = "Several readers take dashes used for effect as filler; this is a style choice, not a sign of authorship."
+hint = "Use a comma, a colon or two sentences."
+category = "punctuation"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", raw = true, patterns = ['''[^\d\s]\s*—\s*[^\d\s]'''] }
+examples = ["Rebuilt the rota — and cut overtime", { text = ["Un reparto—il nostro—molto unito"], lang = "it" }]
+counterexamples = ["2019—2022", "Rebuilt the rota - and cut overtime", "Night-shift lead 2019 – 2022"]
+false_positive = "Some people write with em dashes by habit; disable the rule."
+source = "emdash"
+
+[[rule]]
+id = "parentheses"
+name = "Too many parentheses"
+why = "Repeated asides make a line hard to scan."
+hint = "Keep at most two asides and fold the others into the sentence."
+category = "punctuation"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "code", detector = "parentheses" }
+threshold = 2
+examples = ["Ran audits (weekly) on wards (three) for staff (all)", { text = ["Corsi (serali) di inglese (B1) per adulti (20)"], lang = "it" }]
+counterexamples = ["Ran audits (weekly) on three wards (nights)", { text = ["Corsi (serali) di inglese"], lang = "it" }]
+false_positive = "Technical lines may need versions in brackets."
+source = "editorial"
+
+[[rule]]
+id = "mixed-quotes"
+name = "Mixed quotation marks"
+why = "Straight and curly marks in one document look like pasted text."
+hint = "Pick one style of quotes and apostrophes."
+category = "consistency"
+severity = "note"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "code", detector = "mixed-quotes" }
+examples = [
+  { text = ["Led the \"Open Ward\" day", "Ran the “Safe Hands” course"] },
+  { text = ["L'orario", "L’ufficio"], lang = "it" },
+]
+counterexamples = [
+  { text = ["Led the “Open Ward” day", "Ran the “Safe Hands” course"] },
+  { text = ["L’orario", "L’ufficio «acquisti»"], lang = "it" },
+]
+false_positive = "A quoted title may keep its own marks."
+source = "editorial"
+
+[[rule]]
+id = "bullet-punctuation"
+name = "Uneven final punctuation"
+why = "Some bullets end with a full stop and others do not."
+hint = "End every bullet the same way."
+category = "consistency"
+severity = "warning"
+roles = ["bullet"]
+detection = { kind = "code", detector = "bullet-punctuation" }
+examples = [
+  { text = ["Ran the night shift.", "Trained new staff", "Kept the register."] },
+  { text = ["Gestito il magazzino", "Formati i nuovi assunti."], lang = "it" },
+]
+counterexamples = [
+  { text = ["Ran the night shift", "Trained new staff"] },
+  { text = ["Gestito il magazzino.", "Formati i nuovi assunti."], lang = "it" },
+]
+false_positive = "A bullet ending in an abbreviation such as etc. counts as ending with a stop."
+source = "editorial"
+
+[[rule]]
+id = "bullet-capital"
+name = "Uneven capitalisation of bullets"
+why = "Bullets that start differently look unfinished."
+hint = "Start every bullet with a capital letter."
+category = "consistency"
+severity = "warning"
+roles = ["bullet"]
+detection = { kind = "code", detector = "bullet-capital" }
+examples = [
+  { text = ["Ran the night shift", "trained new staff"] },
+  { text = ["gestito il magazzino", "Formati i nuovi assunti"], lang = "it" },
+]
+counterexamples = [
+  { text = ["Ran the night shift", "iOS releases every month"] },
+  { text = ["Gestito il magazzino", "Formati i nuovi assunti"], lang = "it" },
+]
+false_positive = "Names such as iOS or npm start in lower case."
+source = "editorial"

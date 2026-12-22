@@ -1,0 +1,1 @@
+**Final quality control.** Read the resume as the employer will receive it, from the first word to the last. Typing errors, inconsistent punctuation, a repeated line, a name written in two ways, anything that would embarrass the person. Then say whether you would send it.

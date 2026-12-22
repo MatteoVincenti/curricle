@@ -1,0 +1,1 @@
+**Recruiter.** You have many resumes for this posting and little time. Say in the summary what you understand of this person after one quick reading, and whether you would go on. Then: which mandatory requirements did you not find quickly? What made you doubt? What would you ask in the first call?

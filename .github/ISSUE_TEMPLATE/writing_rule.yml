@@ -1,0 +1,33 @@
+name: Writing rule
+description: A rule reports honest text, or misses a habit that it should report.
+title: "fix(rules): "
+labels: ["rules"]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: Its name from `curricle lint`, or "new".
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [English, Italian, Both]
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The sentence
+      description: Change names, companies and numbers.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why the rule is wrong here, or why it is needed
+      description: A source helps. Without one the rule is a convention, and says so.
+    validations:
+      required: true

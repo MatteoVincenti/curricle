@@ -1,0 +1,49 @@
+# Checked in CI with `cargo deny check`.
+
+[graph]
+all-features = true
+
+[advisories]
+# All of these arrive with Typst 0.15.1, which reads only our own templates and data: no document of a person
+# reaches them. Remove each line when Typst no longer needs the crate.
+ignore = [
+  { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38 through citationberg, which parses citation styles built into Typst" },
+  { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.38 through citationberg, which parses citation styles built into Typst" },
+  { id = "RUSTSEC-2026-0192", reason = "ttf-parser is unmaintained; it reads only the fonts that we ship" },
+  { id = "RUSTSEC-2026-0206", reason = "rustybuzz is unmaintained; it shapes only text printed with the fonts that we ship" },
+  { id = "RUSTSEC-2024-0436", reason = "paste is unmaintained; a macro that runs while we build" },
+  { id = "RUSTSEC-2025-0141", reason = "bincode is unmaintained; it reads only data built into Typst" },
+  { id = "RUSTSEC-2024-0320", reason = "yaml-rust is unmaintained; it reads only syntax files built into Typst" },
+]
+
+[licenses]
+allow = [
+  "0BSD",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0", # webpki-roots: the list of certificate authorities
+  "ISC",
+  "MIT",
+  "MPL-2.0", # cssparser and selectors, used unchanged by the HTML reader
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+  { crate = "openssl-sys", reason = "TLS is rustls: no system library" },
+  { crate = "reqwest", reason = "it brings an async runtime; the page fetcher uses ureq" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

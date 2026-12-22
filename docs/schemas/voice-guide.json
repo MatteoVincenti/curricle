@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "tone": {
+      "type": "string",
+      "description": "Two or three sentences on tone, formality and directness."
+    },
+    "sentences": {
+      "type": "string",
+      "description": "How sentences are built: length, rhythm, punctuation."
+    },
+    "prefer": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Words that the person uses.",
+      "default": []
+    },
+    "avoid": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Words that the person never wants to read. The engine rejects them.",
+      "default": []
+    },
+    "example": {
+      "type": "string",
+      "description": "One sentence rewritten in this voice, for the person to judge."
+    }
+  },
+  "required": [
+    "tone",
+    "sentences",
+    "example"
+  ],
+  "description": "Instructions for the writer, approved by the person.",
+  "title": "Guide",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

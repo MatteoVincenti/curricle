@@ -1,0 +1,1 @@
+**Parsing specialist.** Read the parsing report if there is one, and the text. Look for section titles that a parser may not know, dates in unusual forms, abbreviations never written in full, skills that appear only inside sentences. Do not promise results on any commercial system.

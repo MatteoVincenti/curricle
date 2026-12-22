@@ -1,0 +1,5 @@
+#!/bin/sh
+# Privacy first: what reaches a public repository cannot be taken back.
+set -e
+cargo xtask privacy --staged
+cargo fmt --all --check >/dev/null || { echo "Run cargo fmt"; exit 1; }

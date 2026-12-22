@@ -1,0 +1,2845 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string"
+    },
+    "rev": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0,
+      "description": "Grows by one at every change."
+    },
+    "settings": {
+      "$ref": "#/$defs/Settings"
+    },
+    "identity": {
+      "$ref": "#/$defs/Identity",
+      "default": {
+        "name": null,
+        "email": null,
+        "phone": null,
+        "location": null,
+        "links": [],
+        "found": [],
+        "decision": {
+          "status": "proposed",
+          "approval": null
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "default": []
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Entry"
+      },
+      "default": []
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Fact"
+      },
+      "default": []
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Question"
+      },
+      "default": []
+    },
+    "voice": {
+      "$ref": "#/$defs/Voice",
+      "default": {
+        "mode": "undecided",
+        "measured": {},
+        "guide": null,
+        "notes": [],
+        "rules": {
+          "disabled": [],
+          "forbidden": [],
+          "allowed": []
+        },
+        "decision": {
+          "status": "proposed",
+          "approval": null
+        }
+      }
+    },
+    "applications": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Application"
+      },
+      "default": []
+    },
+    "active": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The application that `next` works on.",
+      "default": null
+    },
+    "task": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Task"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The step handed to the agent and not yet answered.",
+      "default": null
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TaskKind"
+      },
+      "description": "Tasks that the person asked for out of turn.",
+      "default": []
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "default": []
+    },
+    "counters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      },
+      "description": "Last number used for each kind of identifier.",
+      "default": {}
+    }
+  },
+  "required": [
+    "schema",
+    "rev",
+    "settings"
+  ],
+  "description": "Everything Curricle knows about one person.",
+  "title": "Career",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "$ref": "#/$defs/Lang",
+          "description": "Language of the conversation with the person.",
+          "default": "en"
+        },
+        "strict": {
+          "type": "boolean",
+          "description": "Accept approvals only from a terminal where the person types them.",
+          "default": false
+        },
+        "reviews": {
+          "$ref": "#/$defs/ReviewDepth",
+          "default": "standard"
+        },
+        "sources_complete": {
+          "type": "boolean",
+          "description": "The person said that there are no more documents to import.",
+          "default": false
+        },
+        "more_sources_after": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "description": "Number of documents when the person last promised more.",
+          "default": null
+        }
+      }
+    },
+    "Lang": {
+      "type": "string",
+      "enum": [
+        "en",
+        "it"
+      ],
+      "description": "A language whose numbers, sentences and wording Curricle understands."
+    },
+    "ReviewDepth": {
+      "type": "string",
+      "enum": [
+        "quick",
+        "standard",
+        "full"
+      ],
+      "description": "How many separate readings a draft gets before the person sees it."
+    },
+    "Identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "found": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Found"
+          },
+          "description": "Contacts found in the documents that the person has not chosen yet.",
+          "default": []
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision",
+          "default": {
+            "status": "proposed",
+            "approval": null
+          }
+        }
+      }
+    },
+    "Found": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/ContactField"
+        },
+        "value": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value",
+        "source"
+      ]
+    },
+    "ContactField": {
+      "type": "string",
+      "enum": [
+        "name",
+        "email",
+        "phone",
+        "location",
+        "link"
+      ]
+    },
+    "Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Status",
+          "default": "proposed"
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Approval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "description": "A decision of the person on one item."
+    },
+    "Status": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "approved"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "proposed",
+          "description": "Waits for the person."
+        },
+        {
+          "type": "string",
+          "const": "rejected",
+          "description": "The person said no. Kept, so that it does not come back."
+        },
+        {
+          "type": "string",
+          "const": "superseded",
+          "description": "Replaced by a newer statement of the person."
+        },
+        {
+          "type": "string",
+          "const": "contradicted",
+          "description": "Another approved source says otherwise."
+        }
+      ]
+    },
+    "Approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hash": {
+          "type": "string",
+          "description": "Hash of what was approved. Any change makes the approval worthless."
+        },
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "reply": {
+          "type": "string",
+          "description": "What the person said, literally."
+        },
+        "at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hash",
+        "channel",
+        "reply",
+        "at"
+      ],
+      "description": "A decision of the person, tied to the exact content that they saw."
+    },
+    "Channel": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "file",
+          "description": "A file that the engine read by itself."
+        },
+        {
+          "type": "string",
+          "const": "url",
+          "description": "A page that the engine downloaded by itself."
+        },
+        {
+          "type": "string",
+          "const": "terminal",
+          "description": "Typed by the person in a terminal."
+        },
+        {
+          "type": "string",
+          "const": "relayed",
+          "description": "Written down by the agent, which says that the person wrote it."
+        }
+      ],
+      "description": "How a text reached Curricle."
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/SourceKind"
+        },
+        "name": {
+          "type": "string",
+          "description": "File name, address, or the question that the text answers."
+        },
+        "format": {
+          "$ref": "#/$defs/Format"
+        },
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "original": {
+          "type": "string",
+          "description": "SHA-256 of the original bytes."
+        },
+        "text": {
+          "type": "string",
+          "description": "SHA-256 of the normalised text, which is also the name of its file."
+        },
+        "added": {
+          "type": "string"
+        },
+        "lang": {
+          "$ref": "#/$defs/Lang"
+        },
+        "extracted": {
+          "type": "boolean",
+          "description": "Facts were proposed from this source, or the agent declared that it holds none.",
+          "default": false
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "question": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The question that this text answers.",
+          "default": null
+        },
+        "corrects": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The fact or entry that this text corrects.",
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "format",
+        "channel",
+        "original",
+        "text",
+        "added",
+        "lang"
+      ]
+    },
+    "SourceKind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "own",
+          "description": "Written by the person about themselves."
+        },
+        {
+          "type": "string",
+          "const": "third-party",
+          "description": "Written by someone else about the person: a reference, a review, a press article."
+        },
+        {
+          "type": "string",
+          "const": "answer",
+          "description": "The person's own words in the interview."
+        },
+        {
+          "type": "string",
+          "const": "voice",
+          "description": "A text that shows how the person writes. It proves nothing."
+        }
+      ],
+      "description": "Who wrote a document, which decides what it can prove."
+    },
+    "Format": {
+      "type": "string",
+      "enum": [
+        "pdf",
+        "docx",
+        "markdown",
+        "text",
+        "html",
+        "json",
+        "yaml",
+        "toml",
+        "csv"
+      ],
+      "description": "File formats that Curricle reads."
+    },
+    "Entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EntryKind"
+        },
+        "title": {
+          "type": "string"
+        },
+        "org": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "start": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/YearMonth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "end": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/End"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "lang": {
+          "$ref": "#/$defs/Lang"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        },
+        "translations": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Translation"
+          },
+          "description": "The title in another language, approved word for word.",
+          "default": {}
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision",
+          "default": {
+            "status": "proposed",
+            "approval": null
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "lang",
+        "evidence"
+      ],
+      "description": "A position, a degree, a project: what the engine prints by itself around the prose."
+    },
+    "EntryKind": {
+      "type": "string",
+      "enum": [
+        "employment",
+        "project",
+        "education",
+        "certification",
+        "volunteering",
+        "publication",
+        "award"
+      ]
+    },
+    "YearMonth": {
+      "type": "string",
+      "pattern": "^(19|20)[0-9]{2}(-(0[1-9]|1[0-2]))?$",
+      "description": "2021 or 2021-03, exactly as precise as the source"
+    },
+    "End": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "present",
+          "description": "Still going on."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "on": {
+              "$ref": "#/$defs/YearMonth"
+            }
+          },
+          "required": [
+            "on"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "The end of a period."
+    },
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "description": "SHA-256 of the text that the offsets refer to."
+        },
+        "quote": {
+          "type": "string",
+          "description": "The source's own words, not the agent's copy of them."
+        },
+        "start": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "context": {
+          "type": "string",
+          "description": "The whole sentences around the quote, where negations and conditions hide."
+        }
+      },
+      "required": [
+        "source",
+        "text",
+        "quote",
+        "start",
+        "end",
+        "context"
+      ],
+      "description": "The place in a source that supports something."
+    },
+    "Translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "approval": {
+          "$ref": "#/$defs/Approval"
+        }
+      },
+      "required": [
+        "title",
+        "approval"
+      ]
+    },
+    "Fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "entry": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The position it belongs to. Without one it can support only skills, languages and the summary.",
+          "default": null
+        },
+        "kind": {
+          "$ref": "#/$defs/FactKind"
+        },
+        "statement": {
+          "type": "string",
+          "description": "In the language of the source."
+        },
+        "lang": {
+          "$ref": "#/$defs/Lang"
+        },
+        "level": {
+          "$ref": "#/$defs/Level"
+        },
+        "polarity": {
+          "$ref": "#/$defs/Polarity",
+          "default": "affirmed"
+        },
+        "tech": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          },
+          "default": []
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "attention": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Attention"
+          },
+          "description": "Why this fact cannot be approved together with others.",
+          "default": []
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision",
+          "default": {
+            "status": "proposed",
+            "approval": null
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "statement",
+        "lang",
+        "level",
+        "evidence"
+      ],
+      "description": "One thing that is true about the person, with the words that prove it."
+    },
+    "FactKind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "work",
+          "description": "What the person was in charge of or did."
+        },
+        {
+          "type": "string",
+          "const": "outcome",
+          "description": "Something that changed because of it."
+        },
+        {
+          "type": "string",
+          "const": "skill",
+          "description": "A tool, a method or a field that the person used."
+        },
+        {
+          "type": "string",
+          "const": "language",
+          "description": "A spoken language with its level."
+        },
+        {
+          "type": "string",
+          "const": "context",
+          "description": "Anything else worth keeping: constraints, team, sector."
+        },
+        {
+          "type": "string",
+          "const": "preference",
+          "description": "What the person looks for: kind of role, place, contract."
+        }
+      ]
+    },
+    "Level": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "contributed",
+          "description": "Helped, took part, supported."
+        },
+        {
+          "type": "string",
+          "const": "executed",
+          "description": "Did the work."
+        },
+        {
+          "type": "string",
+          "const": "led",
+          "description": "Directed other people or the whole initiative."
+        },
+        {
+          "type": "string",
+          "const": "owned",
+          "description": "Founded it or answered for it."
+        }
+      ],
+      "description": "How much of the work a person claims."
+    },
+    "Polarity": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "affirmed"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "negated",
+          "description": "The person did not do it. Never printed; it stops the same claim from returning."
+        },
+        {
+          "type": "string",
+          "const": "planned",
+          "description": "Wanted, tried or expected, and not achieved."
+        }
+      ]
+    },
+    "Metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "Plain decimal notation: `1200000`, `99.95`."
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "object": {
+          "type": "string",
+          "description": "What is counted: \"developers in the team\", \"monthly cloud cost\"."
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "object"
+      ],
+      "description": "A quantity with what it counts."
+    },
+    "Unit": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "percent",
+            "eur",
+            "usd",
+            "gbp",
+            "weeks",
+            "days",
+            "hours",
+            "minutes",
+            "seconds",
+            "milliseconds"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "none",
+          "description": "A bare count or an identifier such as a year."
+        },
+        {
+          "type": "string",
+          "const": "times",
+          "description": "\"3x\", \"tre volte\", \"doubled\"."
+        },
+        {
+          "type": "string",
+          "const": "months",
+          "description": "Months; years are converted."
+        }
+      ],
+      "description": "What a figure measures. Figures with different units never support each other."
+    },
+    "Attention": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "negation",
+          "description": "The sentence contains a negation."
+        },
+        {
+          "type": "string",
+          "const": "hedge",
+          "description": "The sentence speaks of a plan, a duty or an attempt."
+        },
+        {
+          "type": "string",
+          "const": "mixed-responsibility",
+          "description": "The sentence mixes helping and leading."
+        },
+        {
+          "type": "string",
+          "const": "third-party",
+          "description": "Someone else wrote it."
+        },
+        {
+          "type": "string",
+          "const": "other-position",
+          "description": "The quote stands under another position in the document."
+        },
+        {
+          "type": "string",
+          "const": "from-question",
+          "description": "A name comes from the question, and the person only said yes."
+        },
+        {
+          "type": "string",
+          "const": "joins-facts",
+          "description": "The line joins two or more facts."
+        },
+        {
+          "type": "string",
+          "const": "unknown-name",
+          "description": "The line contains names that no cited fact contains."
+        },
+        {
+          "type": "string",
+          "const": "added-negation",
+          "description": "The line denies something that no cited fact denies."
+        },
+        {
+          "type": "string",
+          "const": "new-words",
+          "description": "Most of the words are not in the cited facts."
+        },
+        {
+          "type": "string",
+          "const": "summary",
+          "description": "Summaries and headlines speak for the whole career."
+        },
+        {
+          "type": "string",
+          "const": "translated-title",
+          "description": "A title in another language."
+        }
+      ],
+      "description": "Reasons why a person must look at one item by itself."
+    },
+    "Question": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string",
+          "description": "Why it matters, in a few words that the person can read.",
+          "default": ""
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "description": "Closed choices; empty for an open question.",
+          "default": []
+        },
+        "effect": {
+          "$ref": "#/$defs/Effect"
+        },
+        "application": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The application whose requirements raised it.",
+          "default": null
+        },
+        "requirement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "entry": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "effect"
+      ],
+      "description": "Something to ask the person, in their language."
+    },
+    "Choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ]
+    },
+    "Effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "evidence"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "The words are kept as a source, and facts are extracted from them."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "more-sources"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "`no` closes the import of documents."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "voice-mode"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "How to describe the voice: `samples`, `questions` or `plain`."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "voice-answer"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "Kept as an instruction for the voice."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "version"
+            },
+            "entry": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Version"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "entry",
+            "options"
+          ],
+          "description": "Two sources describe the same entry differently: the key is the number of the right version."
+        }
+      ],
+      "description": "What an answer changes."
+    },
+    "Version": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/YearMonth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "end": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/End"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        }
+      },
+      "required": [
+        "title",
+        "evidence"
+      ]
+    },
+    "Outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Answered"
+        },
+        "reply": {
+          "type": "string",
+          "description": "Literal words of the person; empty when skipped.",
+          "default": ""
+        },
+        "choice": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "at"
+      ]
+    },
+    "Answered": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "answered",
+            "skipped"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "unknown",
+          "description": "The person does not know or does not remember."
+        },
+        {
+          "type": "string",
+          "const": "stop",
+          "description": "The person wants to stop the interview and go on with what is known."
+        }
+      ]
+    },
+    "Voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/VoiceMode",
+          "default": "undecided"
+        },
+        "measured": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Style"
+          },
+          "description": "Measures of the samples, by language code.",
+          "default": {}
+        },
+        "guide": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Guide"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the person said about earlier versions of the guide.",
+          "default": []
+        },
+        "rules": {
+          "$ref": "#/$defs/Config",
+          "description": "Rules that the person set, on top of the built-in ones.",
+          "default": {
+            "disabled": [],
+            "forbidden": [],
+            "allowed": []
+          }
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision",
+          "default": {
+            "status": "proposed",
+            "approval": null
+          }
+        }
+      },
+      "description": "How the person wants to sound."
+    },
+    "VoiceMode": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "undecided"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "samples",
+          "description": "Texts written by the person."
+        },
+        {
+          "type": "string",
+          "const": "questions",
+          "description": "Answers about tone and style."
+        },
+        {
+          "type": "string",
+          "const": "plain",
+          "description": "Curricle's own plain style."
+        }
+      ]
+    },
+    "Style": {
+      "type": "object",
+      "properties": {
+        "words": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "sentences": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "mean_sentence": {
+          "type": "number",
+          "format": "float",
+          "description": "Mean and standard deviation of words per sentence.",
+          "default": 0.0
+        },
+        "sentence_spread": {
+          "type": "number",
+          "format": "float",
+          "default": 0.0
+        },
+        "first_person": {
+          "type": "number",
+          "format": "float",
+          "description": "Share of sentences written in the first person, from 0 to 1.",
+          "default": 0.0
+        },
+        "contractions": {
+          "type": "number",
+          "format": "float",
+          "description": "Share of sentences with a contraction (\"don't\"); always 0 in Italian.",
+          "default": 0.0
+        },
+        "commas_per_sentence": {
+          "type": "number",
+          "format": "float",
+          "default": 0.0
+        },
+        "exclamations": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "em_dashes": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "frequent_verbs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Verbs the person returns to, most frequent first.",
+          "default": []
+        }
+      },
+      "description": "Counts and ratios over one or more samples."
+    },
+    "Guide": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tone": {
+          "type": "string",
+          "description": "Two or three sentences on tone, formality and directness."
+        },
+        "sentences": {
+          "type": "string",
+          "description": "How sentences are built: length, rhythm, punctuation."
+        },
+        "prefer": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Words that the person uses.",
+          "default": []
+        },
+        "avoid": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Words that the person never wants to read. The engine rejects them.",
+          "default": []
+        },
+        "example": {
+          "type": "string",
+          "description": "One sentence rewritten in this voice, for the person to judge."
+        }
+      },
+      "required": [
+        "tone",
+        "sentences",
+        "example"
+      ],
+      "description": "Instructions for the writer, approved by the person."
+    },
+    "Config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Rules switched off by identifier.",
+          "default": []
+        },
+        "forbidden": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Words and phrases that the person never wants to see. A match is an error.",
+          "default": []
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Phrases that the person uses on purpose; no rule reports them.",
+          "default": []
+        }
+      },
+      "description": "What the person asked for."
+    },
+    "Application": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "post": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Post"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "lang": {
+          "$ref": "#/$defs/Lang",
+          "description": "Language of the resume."
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Profile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "profile_decision": {
+          "$ref": "#/$defs/Decision",
+          "default": {
+            "status": "proposed",
+            "approval": null
+          }
+        },
+        "corrections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Corrections of the person to the reading of the posting.",
+          "default": []
+        },
+        "mapping": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Mapping"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "interviews": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Rounds of questions already planned.",
+          "default": 0
+        },
+        "interview_closed": {
+          "type": "boolean",
+          "default": false
+        },
+        "drafts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Draft"
+          },
+          "default": []
+        },
+        "approved_lines": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Approval"
+          },
+          "description": "Lines that the person approved one by one, by content hash.",
+          "default": {}
+        },
+        "layout": {
+          "$ref": "#/$defs/Layout",
+          "default": {
+            "template": "classic",
+            "paper": "a4",
+            "max_pages": null,
+            "footer": null
+          }
+        },
+        "layout_decision": {
+          "$ref": "#/$defs/Decision",
+          "default": {
+            "status": "proposed",
+            "approval": null
+          }
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The variant that `next` works on.",
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "created",
+        "lang"
+      ],
+      "description": "A job that the person applies for, or a general resume when there is no posting."
+    },
+    "Post": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "original": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "lang": {
+          "$ref": "#/$defs/Lang"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "name",
+        "channel",
+        "original",
+        "text",
+        "lang"
+      ],
+      "description": "The original posting. It is kept apart from the sources: it can never prove anything about the person."
+    },
+    "Profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "org": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "arrangement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "contract": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "seniority": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "compensation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "instructions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "doubts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          }
+        },
+        "uncovered": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Sentences of the posting that look like requirements and that no requirement covers.",
+          "default": []
+        }
+      },
+      "required": [
+        "title",
+        "requirements"
+      ],
+      "description": "A posting as the person confirmed it."
+    },
+    "Requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "start": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "necessity": {
+          "$ref": "#/$defs/Necessity"
+        },
+        "protected": {
+          "type": "boolean",
+          "description": "The posting touches a protected characteristic here. It never counts in a score.",
+          "default": false
+        },
+        "waived": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The person said that it does not apply to them, and why. Still shown, and counted as open.",
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "quote",
+        "start",
+        "end",
+        "category",
+        "necessity"
+      ]
+    },
+    "Category": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "responsibility",
+            "technical",
+            "leadership",
+            "seniority",
+            "education",
+            "certification",
+            "language",
+            "soft"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "domain",
+          "description": "Knowledge of a sector or a market."
+        },
+        {
+          "type": "string",
+          "const": "eligibility",
+          "description": "Work permit, place, shifts, travel, driving licence."
+        }
+      ]
+    },
+    "Necessity": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "must",
+          "description": "The posting says that it is required."
+        },
+        {
+          "type": "string",
+          "const": "nice",
+          "description": "The posting says that it is a plus."
+        },
+        {
+          "type": "string",
+          "const": "implied",
+          "description": "The posting does not ask for it; the agent reads it between the lines."
+        }
+      ]
+    },
+    "Mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "type": "string",
+          "description": "Hash of the facts and requirements it was made from."
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Match"
+          }
+        }
+      },
+      "required": [
+        "input",
+        "matches"
+      ]
+    },
+    "Match": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requirement": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Facts that support the state. Required for confirmed, partial and transferable.",
+          "default": []
+        },
+        "reason": {
+          "type": "string",
+          "description": "One sentence, in the language of the conversation."
+        }
+      },
+      "required": [
+        "requirement",
+        "state",
+        "reason"
+      ]
+    },
+    "State": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "confirmed",
+          "description": "The facts show exactly this."
+        },
+        {
+          "type": "string",
+          "const": "partial",
+          "description": "The facts show part of it, or less than asked."
+        },
+        {
+          "type": "string",
+          "const": "transferable",
+          "description": "The facts show something close enough to help."
+        },
+        {
+          "type": "string",
+          "const": "clarify",
+          "description": "The facts hint at it: ask the person."
+        },
+        {
+          "type": "string",
+          "const": "unknown",
+          "description": "Nothing is known. An omission is not a gap."
+        },
+        {
+          "type": "string",
+          "const": "gap",
+          "description": "The person said that they do not have it."
+        }
+      ],
+      "description": "How well the known facts answer a requirement."
+    },
+    "Draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string",
+          "description": "The strategy that this version follows: `balanced`, `technical`, `leadership`."
+        },
+        "created": {
+          "type": "string"
+        },
+        "input": {
+          "type": "string",
+          "description": "Hash of the facts, the requirements and the voice that it was written from."
+        },
+        "resume": {
+          "$ref": "#/$defs/Resume"
+        },
+        "revisions": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Rewrites asked by rules and reviewers.",
+          "default": 0
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "default": []
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Review"
+          },
+          "default": []
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the person asked to change, literally.",
+          "default": []
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision",
+          "default": {
+            "status": "proposed",
+            "approval": null
+          }
+        },
+        "render": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Render"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "final_decision": {
+          "$ref": "#/$defs/Decision",
+          "default": {
+            "status": "proposed",
+            "approval": null
+          }
+        },
+        "exported": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "variant",
+        "created",
+        "input",
+        "resume"
+      ],
+      "description": "One version of the resume for one application."
+    },
+    "Resume": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "positioning": {
+          "type": "string"
+        },
+        "headline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Line"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Line"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SkillGroup"
+          },
+          "default": []
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Position"
+          }
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "default": []
+        },
+        "titles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TitleDraft"
+          },
+          "default": []
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "default": []
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SectionKind"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "positioning",
+        "positions"
+      ],
+      "description": "A resume whose every line passed the checks."
+    },
+    "Line": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attention": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Attention"
+          },
+          "description": "Reasons why the person must approve this line by itself.",
+          "default": []
+        },
+        "new_words": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Words that are not in the cited facts, for the person and the reviewers.",
+          "default": []
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "facts"
+      ],
+      "description": "A checked sentence."
+    },
+    "SkillGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SkillItem"
+          }
+        }
+      },
+      "required": [
+        "label",
+        "items"
+      ]
+    },
+    "SkillItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "type": "string",
+          "description": "The skill alone, without a degree."
+        },
+        "fact": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "fact"
+      ]
+    },
+    "Position": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Line"
+          }
+        }
+      },
+      "required": [
+        "entry",
+        "lines"
+      ]
+    },
+    "TitleDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title in the language of the resume, at the same rank as the original."
+        }
+      },
+      "required": [
+        "entry",
+        "title"
+      ]
+    },
+    "Omitted": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why the reader does not need it, for the person."
+        }
+      },
+      "required": [
+        "entry",
+        "reason"
+      ]
+    },
+    "SectionKind": {
+      "type": "string",
+      "enum": [
+        "summary",
+        "skills",
+        "experience",
+        "projects",
+        "education",
+        "certifications",
+        "languages",
+        "volunteering",
+        "publications",
+        "awards",
+        "other"
+      ]
+    },
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "passages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The passages concerned."
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "The words that triggered the rule."
+        },
+        "hint": {
+          "type": "string",
+          "description": "What to do about it, in one sentence."
+        }
+      },
+      "required": [
+        "rule",
+        "severity",
+        "passages",
+        "excerpt",
+        "hint"
+      ]
+    },
+    "Severity": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "note",
+          "description": "Worth a look; never sent back to the writer by itself."
+        },
+        {
+          "type": "string",
+          "const": "warning",
+          "description": "Sent back to the writer once."
+        },
+        {
+          "type": "string",
+          "const": "error",
+          "description": "The text cannot be accepted as it is."
+        }
+      ]
+    },
+    "Review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "independence": {
+          "$ref": "#/$defs/Independence",
+          "description": "How separate the reviewer was from the writer, as the agent declares it."
+        },
+        "summary": {
+          "type": "string"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReviewFinding"
+          }
+        },
+        "resume": {
+          "type": "string",
+          "description": "Hash of the resume that was read."
+        }
+      },
+      "required": [
+        "role",
+        "verdict",
+        "independence",
+        "summary",
+        "findings",
+        "resume"
+      ],
+      "description": "The reading of one reviewer."
+    },
+    "Verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "revise"
+      ]
+    },
+    "Independence": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "subagent",
+          "description": "A subagent that saw only the packet."
+        },
+        {
+          "type": "string",
+          "const": "same-context",
+          "description": "The same conversation that wrote the resume, in another role."
+        }
+      ]
+    },
+    "ReviewFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The line concerned, such as `L4`; leave it out for the whole resume.",
+          "default": null
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "suggestion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "weight",
+        "issue"
+      ]
+    },
+    "Weight": {
+      "type": "string",
+      "enum": [
+        "could",
+        "should",
+        "must"
+      ]
+    },
+    "Render": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "type": "string",
+          "description": "Hash of the printable resume."
+        },
+        "at": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "SHA-256 of each file, by name."
+        },
+        "report": {
+          "$ref": "#/$defs/Report"
+        }
+      },
+      "required": [
+        "input",
+        "at",
+        "pages",
+        "files",
+        "report"
+      ],
+      "description": "Files produced from a draft."
+    },
+    "Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Check"
+          }
+        },
+        "recovered": {
+          "type": "number",
+          "format": "float",
+          "description": "Share of the printed strings that every reader recovered whole, from 0 to 100."
+        }
+      },
+      "required": [
+        "checks",
+        "recovered"
+      ]
+    },
+    "Check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "basis": {
+          "$ref": "#/$defs/Basis"
+        },
+        "status": {
+          "$ref": "#/$defs/Status2"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "basis",
+        "status",
+        "detail"
+      ]
+    },
+    "Basis": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "verified",
+          "description": "The file loses or changes information: anyone can verify it."
+        },
+        {
+          "type": "string",
+          "const": "documented",
+          "description": "A producer of recruiting software documents the problem."
+        },
+        {
+          "type": "string",
+          "const": "heuristic",
+          "description": "A convention of this project."
+        }
+      ]
+    },
+    "Status2": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "pass"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "warn",
+          "description": "Worth knowing."
+        },
+        {
+          "type": "string",
+          "const": "fail",
+          "description": "The file cannot be sent."
+        },
+        {
+          "type": "string",
+          "const": "skipped",
+          "description": "Not checked, with the reason."
+        }
+      ]
+    },
+    "Layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "template": {
+          "$ref": "#/$defs/Template",
+          "default": "classic"
+        },
+        "paper": {
+          "$ref": "#/$defs/Paper",
+          "default": "a4"
+        },
+        "max_pages": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "The person's limit; the engine reports a longer resume.",
+          "default": null
+        },
+        "footer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A last line in the person's own words, such as a consent.",
+          "default": null
+        }
+      },
+      "description": "How the resume looks."
+    },
+    "Template": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "classic",
+          "description": "One column, sans serif, dates on the right of the job title."
+        },
+        {
+          "type": "string",
+          "const": "technical",
+          "description": "Skills first, denser text, technologies under each position."
+        },
+        {
+          "type": "string",
+          "const": "executive",
+          "description": "Serif, wider margins, room for paragraphs."
+        }
+      ],
+      "description": "Visual templates. Each one has its own layout, not only its own colours."
+    },
+    "Paper": {
+      "type": "string",
+      "enum": [
+        "a4",
+        "letter"
+      ]
+    },
+    "Task": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/TaskKind"
+        },
+        "input": {
+          "type": "string",
+          "description": "Hash of what the packet was made from. An answer to an older state is refused."
+        },
+        "refused": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255,
+          "default": 0
+        },
+        "created": {
+          "type": "string"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "description": "Why the last answer was refused.",
+          "default": []
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "input",
+        "created"
+      ],
+      "description": "A task handed to the agent."
+    },
+    "TaskKind": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "extract"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "sources"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "confirm-facts"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "items"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "confirm-identity"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "ask"
+            },
+            "question": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "question"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "voice-guide"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "confirm-voice"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "analyze-job"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "confirm-job"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "match"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "plan-interview"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "discover"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "Questions about the career itself, without a posting."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "choose-layout"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "compose"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "revise"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "review"
+            },
+            "role": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "role"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "confirm-draft"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "confirm-final"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Issue": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable identifier such as `quote_not_found`."
+        },
+        "path": {
+          "type": "string",
+          "description": "Where: `facts[2].quote`."
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message"
+      ],
+      "description": "A reason to refuse something, precise enough for an agent to correct it."
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "at",
+        "what"
+      ],
+      "description": "A line of the history, without personal data."
+    }
+  }
+}

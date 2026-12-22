@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "$ref": "#/$defs/Answered"
+    },
+    "reply": {
+      "type": "string",
+      "description": "What the person wrote, word for word. Empty only when they skipped or stopped.",
+      "default": ""
+    },
+    "choice": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The key of the choice, for closed questions.",
+      "default": null
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "AskAnswer",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Answered": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "answered",
+            "skipped"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "unknown",
+          "description": "The person does not know or does not remember."
+        },
+        {
+          "type": "string",
+          "const": "stop",
+          "description": "The person wants to stop the interview and go on with what is known."
+        }
+      ]
+    }
+  }
+}

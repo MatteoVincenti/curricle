@@ -1,0 +1,28 @@
+[package]
+name = "curricle"
+description = "Local, evidence-first resume engine that guides the AI agent you already use"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme = "../../README.md"
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+curricle-core = { workspace = true }
+curricle-ingest = { workspace = true }
+curricle-render = { workspace = true }
+curricle-text = { workspace = true }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+clap_complete = "4.6"
+jiff = { workspace = true, features = ["tz-system", "tzdb-zoneinfo", "tzdb-bundle-platform"] }
+schemars = { workspace = true }
+serde = { workspace = true }
+# Settings of other programs are edited without reordering their keys.
+serde_json = { workspace = true, features = ["preserve_order"] }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

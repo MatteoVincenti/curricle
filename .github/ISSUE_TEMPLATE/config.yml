@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: User guide
+    url: https://github.com/MatteoVincenti/curricle/blob/main/docs/user-guide.md
+    about: Installation, messages and their meaning, update and removal.
+  - name: Report a vulnerability
+    url: https://github.com/MatteoVincenti/curricle/security/advisories/new
+    about: In private, never in an issue.

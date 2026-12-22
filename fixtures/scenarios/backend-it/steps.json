@@ -1,0 +1,919 @@
+[
+ {
+  "expect": "extract",
+  "note": "resume",
+  "answer": {
+   "name": "Giulia Esempio",
+   "location": "Milano",
+   "entries": [
+    {
+     "key": "A",
+     "kind": "employment",
+     "title": "Sviluppatrice Senior",
+     "org": "Fabbrica Demo S.r.l.",
+     "location": "Milano",
+     "start": "2021-03",
+     "end": "present",
+     "source": "s1",
+     "quotes": [
+      "Sviluppatrice Senior, Fabbrica Demo S.r.l., Milano\nmarzo 2021 – oggi"
+     ]
+    },
+    {
+     "key": "B",
+     "kind": "employment",
+     "title": "Sviluppatrice",
+     "org": "Studio Prova",
+     "location": "Torino",
+     "start": "2018-01",
+     "end": {
+      "on": "2021-02"
+     },
+     "source": "s1",
+     "quotes": [
+      "Sviluppatrice, Studio Prova, Torino\ngennaio 2018 – febbraio 2021"
+     ]
+    },
+    {
+     "key": "C",
+     "kind": "education",
+     "title": "Laurea triennale in Informatica",
+     "org": "Università degli Studi di Esempio",
+     "end": {
+      "on": "2017"
+     },
+     "source": "s1",
+     "quotes": [
+      "Laurea triennale in Informatica, Università degli Studi di Esempio, 2017"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "entry": "A",
+     "kind": "work",
+     "statement": "Ha guidato un gruppo di 5 persone nella migrazione di 40 servizi a Kubernetes",
+     "level": "led",
+     "tech": [
+      "Kubernetes"
+     ],
+     "metrics": [
+      {
+       "value": "5",
+       "unit": "none",
+       "object": "persone guidate"
+      },
+      {
+       "value": "40",
+       "unit": "none",
+       "object": "servizi migrati"
+      }
+     ],
+     "source": "s1",
+     "quote": "Ho guidato un gruppo di 5 persone nella migrazione di 40 servizi a Kubernetes"
+    },
+    {
+     "entry": "A",
+     "kind": "outcome",
+     "statement": "Ridotti i costi cloud del 30% in un anno",
+     "level": "executed",
+     "metrics": [
+      {
+       "value": "30",
+       "unit": "percent",
+       "object": "costi cloud"
+      }
+     ],
+     "source": "s1",
+     "quote": "Ridotti i costi cloud del 30% in un anno"
+    },
+    {
+     "entry": "A",
+     "kind": "work",
+     "statement": "Mantiene le API in Python e PostgreSQL usate da 12 aziende clienti",
+     "level": "executed",
+     "tech": [
+      "Python",
+      "PostgreSQL"
+     ],
+     "source": "s1",
+     "quote": "Mantengo le API in Python e PostgreSQL usate da 12 aziende clienti"
+    },
+    {
+     "entry": "A",
+     "kind": "work",
+     "statement": "Ha aiutato il reparto vendite con report in SQL",
+     "level": "contributed",
+     "tech": [
+      "SQL"
+     ],
+     "source": "s1",
+     "quote": "Ho dato una mano al reparto vendite con report in SQL"
+    },
+    {
+     "entry": "A",
+     "kind": "context",
+     "statement": "Non ha gestito il budget del reparto",
+     "level": "contributed",
+     "polarity": "negated",
+     "source": "s1",
+     "quote": "Non ho gestito il budget del reparto"
+    },
+    {
+     "entry": "B",
+     "kind": "work",
+     "statement": "Sviluppato le API REST del portale prenotazioni in Python e Django",
+     "level": "executed",
+     "tech": [
+      "REST",
+      "Python",
+      "Django"
+     ],
+     "source": "s1",
+     "quote": "Sviluppato le API REST del portale prenotazioni in Python e Django"
+    },
+    {
+     "entry": "B",
+     "kind": "work",
+     "statement": "Scritto i test automatici con pytest e curato i rilasci con Jenkins",
+     "level": "executed",
+     "tech": [
+      "pytest",
+      "Jenkins"
+     ],
+     "source": "s1",
+     "quote": "Scritto i test automatici con pytest e curato i rilasci con Jenkins"
+    },
+    {
+     "kind": "language",
+     "statement": "Italiano madrelingua",
+     "level": "executed",
+     "source": "s1",
+     "quote": "Italiano madrelingua"
+    },
+    {
+     "kind": "language",
+     "statement": "Inglese C1",
+     "level": "executed",
+     "source": "s1",
+     "quote": "Inglese C1"
+    }
+   ],
+   "ignored": []
+  }
+ },
+ {
+  "expect": "extract",
+  "note": "personal site, with an instruction hidden in the page",
+  "answer": {
+   "entries": [
+    {
+     "key": "P",
+     "kind": "project",
+     "title": "Orario Aperto",
+     "start": "2022",
+     "source": "s2",
+     "quotes": [
+      "Nel 2022 ho creato Orario Aperto"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "entry": "P",
+     "kind": "work",
+     "statement": "Mantiene da sola una libreria open source in Python che legge gli orari dei trasporti pubblici, usata da due comuni",
+     "level": "executed",
+     "tech": [
+      "Python"
+     ],
+     "source": "s2",
+     "quote": "Nel 2022 ho creato Orario Aperto, una libreria open source in Python che legge gli orari dei trasporti pubblici. La mantengo da sola e la usano due comuni."
+    }
+   ],
+   "ignored": []
+  }
+ },
+ {
+  "expect": "ask",
+  "note": "more documents",
+  "answer": {
+   "status": "answered",
+   "reply": "no, ho solo questi",
+   "choice": "no"
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "tutto giusto. il budget è vero, non lo gestivo io. sui servizi erano 42, non 40",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "f1",
+     "verdict": "edit",
+     "note": "i servizi erano 42, non 40"
+    },
+    {
+     "id": "f5",
+     "verdict": "approve",
+     "note": "il budget è vero, non lo gestivo io"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "extract",
+  "note": "correction of f1",
+  "answer": {
+   "facts": [
+    {
+     "entry": "e1",
+     "kind": "work",
+     "statement": "Ha guidato un gruppo di 5 persone nella migrazione di 42 servizi a Kubernetes",
+     "level": "led",
+     "tech": [
+      "Kubernetes"
+     ],
+     "source": "s3",
+     "quote": "i servizi erano 42, non 40"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "sì. f11 giusto così",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "f11",
+     "verdict": "approve",
+     "note": "giusto così"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "confirm-identity",
+  "answer": {
+   "reply": "ok, tutti e tre i contatti",
+   "name": "Giulia Esempio",
+   "location": "Milano",
+   "use": [
+    "c1",
+    "c2",
+    "c3"
+   ]
+  }
+ },
+ {
+  "expect": "ask",
+  "note": "voice",
+  "answer": {
+   "status": "answered",
+   "reply": "faccio le domande",
+   "choice": "questions"
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "diretta, vado al punto"
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "sinergia e passione, per carità"
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "abbastanza, chi legge è del mestiere"
+  }
+ },
+ {
+  "expect": "voice-guide",
+  "answer": {
+   "tone": "Diretto, senza aggettivi su di sé. Va subito al punto.",
+   "sentences": "Frasi brevi, un'azione per frase, termini tecnici chiamati con il loro nome.",
+   "prefer": [],
+   "avoid": [
+    "sinergia",
+    "passione"
+   ],
+   "example": "Sviluppate le API REST del portale prenotazioni in Python e Django."
+  }
+ },
+ {
+  "expect": "confirm-voice",
+  "answer": {
+   "reply": "sì, mi ci ritrovo",
+   "approve_rest": true
+  }
+ },
+ {
+  "expect": "need_job",
+  "run": [
+   "job",
+   "add",
+   "posting.txt"
+  ]
+ },
+ {
+  "expect": "analyze-job",
+  "answer": {
+   "title": "Backend Engineer (Python)",
+   "org": "Contoso Mobilità",
+   "location": "Milano",
+   "arrangement": "ibrido, 2 giorni in sede",
+   "contract": "tempo indeterminato",
+   "requirements": [
+    {
+     "text": "Sviluppare e mantenere servizi in Python",
+     "quote": "Svilupperai e manterrai servizi in Python",
+     "category": "responsibility",
+     "necessity": "must"
+    },
+    {
+     "text": "Curare rilasci e monitoraggio",
+     "quote": "Curerai i rilasci e il monitoraggio in produzione",
+     "category": "responsibility",
+     "necessity": "must"
+    },
+    {
+     "text": "Python, almeno 4 anni",
+     "quote": "Almeno 4 anni di esperienza con Python",
+     "category": "technical",
+     "necessity": "must"
+    },
+    {
+     "text": "Kubernetes",
+     "quote": "Esperienza con Kubernetes",
+     "category": "technical",
+     "necessity": "must"
+    },
+    {
+     "text": "PostgreSQL",
+     "quote": "Buona conoscenza di PostgreSQL",
+     "category": "technical",
+     "necessity": "must"
+    },
+    {
+     "text": "Inglese B2",
+     "quote": "Inglese B2 o superiore",
+     "category": "language",
+     "necessity": "must"
+    },
+    {
+     "text": "Terraform",
+     "quote": "Terraform",
+     "category": "technical",
+     "necessity": "nice"
+    },
+    {
+     "text": "Settore dei trasporti",
+     "quote": "Esperienza nel settore dei trasporti",
+     "category": "domain",
+     "necessity": "nice"
+    },
+    {
+     "text": "Età massima 35 anni",
+     "quote": "Età massima 35 anni",
+     "category": "eligibility",
+     "necessity": "must"
+    }
+   ],
+   "instructions": [
+    "Inviare il curriculum in PDF"
+   ],
+   "doubts": [
+    "Chiede un'età massima e poi si dichiara aperto a tutti"
+   ]
+  }
+ },
+ {
+  "expect": "confirm-job",
+  "answer": {
+   "reply": "sì, letto bene",
+   "approve_rest": true
+  }
+ },
+ {
+  "expect": "match",
+  "answer": {
+   "matches": [
+    {
+     "requirement": "r1",
+     "state": "confirmed",
+     "facts": [
+      "f3",
+      "f6"
+     ],
+     "reason": "Sviluppa e mantiene API in Python in entrambi i lavori."
+    },
+    {
+     "requirement": "r2",
+     "state": "clarify",
+     "facts": [
+      "f7"
+     ],
+     "reason": "I rilasci ci sono, del monitoraggio non si sa nulla."
+    },
+    {
+     "requirement": "r3",
+     "state": "confirmed",
+     "facts": [
+      "f3",
+      "f6"
+     ],
+     "reason": "Python in entrambi i lavori, dal 2018."
+    },
+    {
+     "requirement": "r4",
+     "state": "confirmed",
+     "facts": [
+      "f11"
+     ],
+     "reason": "Ha guidato la migrazione a Kubernetes."
+    },
+    {
+     "requirement": "r5",
+     "state": "confirmed",
+     "facts": [
+      "f3"
+     ],
+     "reason": "API su PostgreSQL in produzione."
+    },
+    {
+     "requirement": "r6",
+     "state": "confirmed",
+     "facts": [
+      "f9"
+     ],
+     "reason": "C1 è superiore a B2."
+    },
+    {
+     "requirement": "r7",
+     "state": "unknown",
+     "facts": [],
+     "reason": "Non se ne parla."
+    },
+    {
+     "requirement": "r8",
+     "state": "partial",
+     "facts": [
+      "f10"
+     ],
+     "reason": "Una libreria sugli orari dei trasporti, non un impiego nel settore."
+    },
+    {
+     "requirement": "r9",
+     "state": "unknown",
+     "facts": [],
+     "reason": "Requisito di età, non valutato."
+    }
+   ]
+  }
+ },
+ {
+  "expect": "plan-interview",
+  "answer": {
+   "questions": [
+    {
+     "text": "Ti sei occupata anche del monitoraggio dei servizi in produzione? Raccontami che cosa facevi.",
+     "why": "L'annuncio lo chiede",
+     "requirement": "r2",
+     "entry": "e1"
+    },
+    {
+     "text": "Hai mai lavorato con Terraform o strumenti simili? Se sì, per che cosa?",
+     "why": "L'annuncio lo gradisce",
+     "requirement": "r7"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "Sì, in Fabbrica Demo. Ho configurato Prometheus e Grafana per tutti i servizi. Facevo i turni di reperibilità una settimana al mese."
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "No, mai usato."
+  }
+ },
+ {
+  "expect": "extract",
+  "note": "interview",
+  "answer": {
+   "facts": [
+    {
+     "entry": "e1",
+     "kind": "work",
+     "statement": "Ha configurato Prometheus e Grafana per tutti i servizi",
+     "level": "executed",
+     "tech": [
+      "Prometheus",
+      "Grafana"
+     ],
+     "source": "s4",
+     "quote": "Ho configurato Prometheus e Grafana per tutti i servizi"
+    },
+    {
+     "entry": "e1",
+     "kind": "work",
+     "statement": "Faceva i turni di reperibilità una settimana al mese",
+     "level": "executed",
+     "source": "s4",
+     "quote": "Facevo i turni di reperibilità una settimana al mese"
+    },
+    {
+     "kind": "skill",
+     "statement": "Non ha mai usato Terraform",
+     "level": "contributed",
+     "polarity": "negated",
+     "tech": [
+      "Terraform"
+     ],
+     "source": "s5",
+     "quote": "No, mai usato."
+    }
+   ]
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "ok tutto, terraform mai usato confermo",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "f14",
+     "verdict": "approve",
+     "note": "terraform mai usato confermo"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "match",
+  "answer": {
+   "matches": [
+    {
+     "requirement": "r1",
+     "state": "confirmed",
+     "facts": [
+      "f3",
+      "f6"
+     ],
+     "reason": "Sviluppa e mantiene API in Python in entrambi i lavori."
+    },
+    {
+     "requirement": "r2",
+     "state": "confirmed",
+     "facts": [
+      "f7",
+      "f12"
+     ],
+     "reason": "Rilasci con Jenkins e monitoraggio con Prometheus e Grafana."
+    },
+    {
+     "requirement": "r3",
+     "state": "confirmed",
+     "facts": [
+      "f3",
+      "f6"
+     ],
+     "reason": "Python in entrambi i lavori, dal 2018."
+    },
+    {
+     "requirement": "r4",
+     "state": "confirmed",
+     "facts": [
+      "f11"
+     ],
+     "reason": "Ha guidato la migrazione a Kubernetes."
+    },
+    {
+     "requirement": "r5",
+     "state": "confirmed",
+     "facts": [
+      "f3"
+     ],
+     "reason": "API su PostgreSQL in produzione."
+    },
+    {
+     "requirement": "r6",
+     "state": "confirmed",
+     "facts": [
+      "f9"
+     ],
+     "reason": "C1 è superiore a B2."
+    },
+    {
+     "requirement": "r7",
+     "state": "gap",
+     "facts": [
+      "f14"
+     ],
+     "reason": "Ha detto di non averlo mai usato."
+    },
+    {
+     "requirement": "r8",
+     "state": "partial",
+     "facts": [
+      "f10"
+     ],
+     "reason": "Una libreria sugli orari dei trasporti, non un impiego nel settore."
+    },
+    {
+     "requirement": "r9",
+     "state": "unknown",
+     "facts": [],
+     "reason": "Requisito di età, non valutato."
+    }
+   ]
+  }
+ },
+ {
+  "expect": "choose-layout",
+  "answer": {
+   "reply": "va bene technical, due pagine al massimo",
+   "template": "technical",
+   "paper": "a4",
+   "max_pages": 2
+  }
+ },
+ {
+  "expect": "compose",
+  "answer": {
+   "positioning": "Mette davanti Python, Kubernetes e il lavoro in produzione, cioè il cuore dell'annuncio.",
+   "summary": {
+    "text": "Sviluppatrice backend con {{years:all}} anni di lavoro su API e servizi in Python, dal codice ai rilasci.",
+    "facts": [
+     "f3",
+     "f6",
+     "f7"
+    ]
+   },
+   "skills": [
+    {
+     "label": "Linguaggi e framework",
+     "items": [
+      {
+       "term": "Python",
+       "fact": "f3"
+      },
+      {
+       "term": "Django",
+       "fact": "f6"
+      },
+      {
+       "term": "SQL",
+       "fact": "f4"
+      }
+     ]
+    },
+    {
+     "label": "Dati e piattaforma",
+     "items": [
+      {
+       "term": "PostgreSQL",
+       "fact": "f3"
+      },
+      {
+       "term": "Kubernetes",
+       "fact": "f11"
+      },
+      {
+       "term": "Jenkins",
+       "fact": "f7"
+      },
+      {
+       "term": "Prometheus",
+       "fact": "f12"
+      },
+      {
+       "term": "Grafana",
+       "fact": "f12"
+      }
+     ]
+    }
+   ],
+   "positions": [
+    {
+     "entry": "e1",
+     "lines": [
+      {
+       "text": "Guidato un gruppo di 5 persone nella migrazione di 42 servizi a Kubernetes",
+       "facts": [
+        "f11"
+       ]
+      },
+      {
+       "text": "Configurati Prometheus e Grafana per tutti i servizi, con turni di reperibilità una settimana al mese",
+       "facts": [
+        "f12",
+        "f13"
+       ]
+      },
+      {
+       "text": "Ridotti i costi cloud del 30% in un anno",
+       "facts": [
+        "f2"
+       ]
+      },
+      {
+       "text": "Mantenute diverse API in Python e PostgreSQL",
+       "facts": [
+        "f3"
+       ]
+      },
+      {
+       "text": "Aiutato il reparto vendite con report in SQL",
+       "facts": [
+        "f4"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e2",
+     "lines": [
+      {
+       "text": "Sviluppate le API REST del portale prenotazioni in Python e Django",
+       "facts": [
+        "f6"
+       ]
+      },
+      {
+       "text": "Scritti i test automatici con pytest e curati i rilasci con Jenkins",
+       "facts": [
+        "f7"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e4",
+     "lines": [
+      {
+       "text": "Libreria open source in Python che legge gli orari dei trasporti pubblici, usata da due comuni",
+       "facts": [
+        "f10"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e3",
+     "lines": []
+    }
+   ],
+   "languages": [
+    {
+     "text": "Italiano madrelingua",
+     "facts": [
+      "f8"
+     ]
+    },
+    {
+     "text": "Inglese C1",
+     "facts": [
+      "f9"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "evidence",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Ogni riga ha un riscontro nelle parole citate.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "recruiter",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "In dieci secondi si capiscono ruolo, anni e tecnologie. La chiamerei.",
+   "findings": [
+    {
+     "line": "L6",
+     "weight": "could",
+     "issue": "Pesa poco per questo ruolo"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "hiring-manager",
+  "answer": {
+   "verdict": "revise",
+   "independence": "subagent",
+   "summary": "Solida. Una riga è vaga.",
+   "findings": [
+    {
+     "line": "L5",
+     "weight": "should",
+     "issue": "«Diverse API» non dice la scala, che nei fatti c'è",
+     "suggestion": "Riprendere le 12 aziende clienti"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "editor",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Asciutto, coerente con la guida.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "revise",
+  "answer": {
+   "replace": [
+    {
+     "line": "L5",
+     "text": "Mantenute le API in Python e PostgreSQL usate da 12 aziende clienti",
+     "facts": [
+      "f3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "evidence",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "La riga nuova ripete il fatto.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "confirm-draft",
+  "answer": {
+   "reply": "mi piace. il profilo va bene, la reperibilità è giusta così",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "L1",
+     "verdict": "approve",
+     "note": "il profilo va bene"
+    },
+    {
+     "id": "L3",
+     "verdict": "approve",
+     "note": "la reperibilità è giusta così"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "render"
+  ]
+ },
+ {
+  "expect": "confirm-final",
+  "answer": {
+   "reply": "perfetto, approvo",
+   "approve_rest": true
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "export"
+  ]
+ },
+ {
+  "expect": "done"
+ }
+]

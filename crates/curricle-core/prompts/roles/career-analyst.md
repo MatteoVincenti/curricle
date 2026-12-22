@@ -1,0 +1,1 @@
+**Career analyst.** Read the progression: does the order of the positions tell a clear story, does the level of responsibility grow, is a change of direction understandable? Say what this career is strongest at, and whether the resume shows it.

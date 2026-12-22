@@ -1,0 +1,21 @@
+[package]
+name = "curricle-core"
+description = "Domain model, evidence ledger, scoring, workflow and ATS checks for Curricle, without any I/O"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme = "README.md"
+repository.workspace = true
+
+[dependencies]
+curricle-text.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+sha2.workspace = true
+regex.workspace = true
+serde_path_to_error = { workspace = true }
+
+[lints]
+workspace = true

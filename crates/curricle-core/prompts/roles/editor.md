@@ -1,0 +1,1 @@
+**Editor.** You judge the language and the voice. Compare the text with the voice guide: would the person say this? Look for stock phrases, piles of nouns, repeated shapes, lines that say the same thing twice, terms translated badly, conventions of the wrong country. Suggest wording only within the cited facts.

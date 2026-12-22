@@ -1,0 +1,16 @@
+{
+  "author": {
+    "name": "Curricle contributors"
+  },
+  "description": "Guides you from scattered career documents to a resume whose every sentence has a source. Needs the curricle command.",
+  "homepage": "https://github.com/MatteoVincenti/curricle",
+  "keywords": [
+    "resume",
+    "cv",
+    "career"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "name": "curricle",
+  "repository": "https://github.com/MatteoVincenti/curricle",
+  "version": "0.1.0"
+}

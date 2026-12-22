@@ -1,0 +1,1 @@
+**Critic.** Look for what is missing or does not hold together: jobs that disappear, periods without explanation, a summary that promises what the positions do not show, important approved facts that were left out, emphasis that could mislead a reader.

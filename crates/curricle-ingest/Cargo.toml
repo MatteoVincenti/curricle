@@ -1,0 +1,38 @@
+[package]
+name = "curricle-ingest"
+description = "Readers for untrusted documents, web pages and structured files used by Curricle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme = "README.md"
+repository.workspace = true
+
+[dependencies]
+curricle-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+toml = { workspace = true }
+csv = "1.4.0"
+dom_smoothie = "0.20.0"
+encoding_rs = "0.8.35"
+hayro-interpret = "0.10.0"
+hayro-syntax = "0.10.0"
+kurbo = "0.13"
+pdf-extract = "0.12.1"
+quick-xml = "0.43.0"
+scraper = "0.29.0"
+ego-tree = "0.11"
+serde-saphyr = "3.1.0"
+# ureq's plain "rustls" feature would bring aws-lc-rs; the ring provider is chosen in code.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+url = "2.5.9"
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+proptest = "1.12.0"
+
+[lints]
+workspace = true

@@ -1,0 +1,417 @@
+# English rules. Patterns are regular expressions: a space matches any run of white space, an apostrophe
+# matches both forms, and matches must fall on word boundaries unless `raw` is set.
+
+[[rule]]
+id = "empty-praise"
+name = "Self-praise without a fact"
+why = "Readers discount qualities that the writer awards to themselves."
+hint = "Replace it with one thing you did that shows the quality."
+category = "claims"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = [
+  '(?:excellent|outstanding|exceptional|strong|superb|great) (?:communication|interpersonal|organi[sz]ational|leadership|analytical|problem[- ]solving|people) skills',
+  'strong work ethic', 'natural (?:born )?leader', 'people person', 'quick learner', 'fast learner',
+  'i am (?:a|an) (?:great|excellent|exceptional|outstanding|highly (?:skilled|motivated))', 'highly (?:skilled|motivated|accomplished|driven)',
+] }
+examples = ["Excellent communication skills and a strong work ethic", "Highly motivated professional"]
+counterexamples = ["Ran the communication skills course for new nurses", "Led the leadership rota for two wards"]
+false_positive = "A certificate or course may carry these words in its title."
+source = "editorial"
+
+[[rule]]
+id = "cliche"
+name = "Stock phrase"
+why = "Recruiters have read it many times and it carries no information."
+hint = "Say what you did, with the object and the scale you know."
+category = "wording"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = [
+  '(?:results?|detail|goal|outcome|customer)[- ](?:oriented|driven|focused)', 'team players?', 'hard[- ]?working', 'self[- ]starter',
+  'go[- ]getter', '(?:proven )?track record', 'passionate (?:about|professional|individual|developer)',
+  '(?:dynamic|motivated|enthusiastic|dedicated|driven) (?:professional|individual|person|self)', 'think(?:ing)? outside (?:of )?the box',
+  'fast[- ]paced (?:environment|setting)', 'demonstrated ability to', 'wear(?:ed|ing|s)? many hats', 'hit the ground running',
+  'seeking (?:a )?(?:new )?(?:challenging|challenges|opportunit(?:y|ies) to grow)',
+] }
+examples = ["A results-driven team player", "Proven track record in a fast-paced environment"]
+counterexamples = ["Built a dynamic programming solver", "Added passion fruit to the summer menu"]
+false_positive = "A job title or award may contain the phrase."
+source = "editorial"
+
+[[rule]]
+id = "adjective-pile"
+name = "Stacked adjectives"
+why = "A chain of qualities reads as decoration."
+hint = "Keep none or one, and show the rest with facts."
+category = "wording"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "code", detector = "adjective-pile", words = [
+  "dynamic", "motivated", "passionate", "dedicated", "creative", "proactive", "flexible", "reliable", "innovative",
+  "enthusiastic", "ambitious", "driven", "versatile", "meticulous", "resourceful", "collaborative", "strategic",
+  "analytical", "organised", "organized", "punctual", "curious", "committed", "energetic", "detail-oriented",
+] }
+threshold = 3
+examples = ["Dynamic, motivated and creative accountant", "A proactive flexible reliable colleague"]
+counterexamples = ["A reliable and punctual colleague", "Strategic sourcing, creative briefs and analytical reports"]
+false_positive = "Three qualities asked for by a job post still read as a pile."
+source = "editorial"
+
+[[rule]]
+id = "buzzword"
+name = "Buzzword"
+why = "It sounds like management talk and hides the actual work."
+hint = "Name the concrete thing."
+category = "wording"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = [
+  'synerg(?:y|ies|istic)', 'thought leader(?:s|ship)?', 'paradigm shift', 'game[- ]chang(?:er|ing)', 'move(?:d|s)? the needle',
+  'low[- ]hanging fruit', 'value[- ]add(?:ed)? (?:solutions?|activities|approach)', 'best[- ]of[- ]breed', 'holistic approach',
+  '(?:innovative|robust|cutting[- ]edge|end[- ]to[- ]end) solutions', '(?:coding )?(?:ninja|rock ?star)s?', 'bleeding[- ]edge',
+] }
+examples = ["Created synergy across teams", "Delivered innovative solutions"]
+counterexamples = ["Fitted a robust regression to the demand data", "Cut seamless pipe for boiler work"]
+false_positive = "A product or department may be named with one of these words."
+source = "editorial"
+
+[[rule]]
+id = "inflated-verb"
+name = "Inflated verb"
+why = "A plain verb says the same and sounds like a person."
+hint = "Use a plain verb such as use, lead, run or show."
+category = "wording"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", patterns = [
+  'leverag(?:e|ed|es|ing)', 'utili[sz](?:e|ed|es|ing)', 'spearhead(?:ed|s|ing)?', 'orchestrat(?:e|ed|es|ing)', 'delv(?:e|ed|es|ing)',
+  'foster(?:ed|s|ing)?', 'showcas(?:e|ed|es|ing)', 'underscor(?:ed|es|ing)', 'harness(?:ed|es|ing) the power',
+], except = [
+  '(?:financial|operating|operational|debt) leverage', 'leverage ratios?', 'foster (?:care|carers?|family|families|parents?|child(?:ren)?|homes?)',
+  'orchestrat(?:e|ed|es|ing) (?:\S+ ){0,3}?(?:containers?|kubernetes|pipelines?|workflows?|jobs|services)',
+] }
+examples = ["Leveraged Excel to close the books", "Spearheaded the new rota"]
+counterexamples = ["Reported the leverage ratio each quarter", "Orchestrated Docker containers in production", "Supported two foster families"]
+false_positive = "Some verbs are literal in finance, care work or operations."
+source = "kobak-excess"
+
+[[rule]]
+id = "intensifier"
+name = "Empty intensifier"
+why = "The adverb adds praise but no information."
+hint = "Delete it, or give the result that proves it."
+category = "wording"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", patterns = ['successfully', 'effectively', 'seamlessly', 'cutting[- ]edge', 'state[- ]of[- ]the[- ]art'] }
+examples = ["Successfully migrated the ledger", "Seamlessly joined two teams"]
+counterexamples = ["Sold seamless pipe to refineries", "Measured the effective dose"]
+false_positive = "Rarely, the adverb answers a doubt raised earlier in the line."
+source = "editorial"
+
+[[rule]]
+id = "superlative"
+name = "Unsupported superlative"
+why = "A claim to be the best cannot be checked and invites doubt."
+hint = "Name the ranking, award or measure, or drop the claim."
+category = "claims"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = [
+  'world[- ]class', 'best[- ]in[- ]class', '(?:industry|market)[- ]leading', '(?:a|the) leading (?:provider|company|expert|player|firm|figure)',
+  '(?:i am|as) the best', 'unparall?eled', 'unrivall?ed', 'unmatched (?:skill|expertise|quality|ability)', 'top[- ]tier', 'second to none',
+  '(?:world|leading|renowned) expert',
+] }
+examples = ["World-class customer service", "Built an industry-leading platform"]
+counterexamples = ["Led a team of six", "Checked best before dates on the shelves"]
+false_positive = "An award may be quoted by its real name; allow it."
+source = "editorial"
+
+[[rule]]
+id = "vague-impact"
+name = "Impact without an object"
+why = "The reader cannot tell what changed."
+hint = "Name what changed and, if you know it, by how much."
+category = "claims"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", unless_digit = true, patterns = [
+  '(?:drove|driving|delivered|delivering|achieved|achieving) (?:significant |strong |great |real |tangible )?(?:results|impact|value|success|growth)\s*(?:[.;,!]|$)',
+  '(?:made|making) (?:a )?(?:significant|positive|real|huge|big) (?:impact|difference|contribution)',
+  'add(?:ed|ing) value', '(?:improved|increased|boosted|enhanced|optimi[sz]ed) (?:overall )?(?:efficiency|performance|productivity|processes|quality)\s*(?:[.;!]|$)',
+], raw = false }
+examples = ["Delivered significant results.", "Improved efficiency", "Made a positive impact on the company"]
+counterexamples = ["Improved performance of the invoice export from 40 to 4 seconds", "Delivered results letters to patients"]
+false_positive = "The next sentence may carry the detail."
+source = "editorial"
+
+[[rule]]
+id = "vague-quantity"
+name = "Vague quantity"
+why = "A count, if you know it, says more than several or many."
+hint = "Give the number you actually know, or leave the word out."
+category = "claims"
+severity = "note"
+roles = ["summary", "bullet"]
+detection = { kind = "phrase", unless_digit = true, patterns = [
+  '(?:several|various|numerous|countless) \w+', 'a (?:wide )?(?:variety|range|number) of', 'significantly', 'substantially',
+] }
+examples = ["Worked with several teams", "Significantly reduced waiting"]
+counterexamples = ["Worked with several teams, 3 in all", "Tested for statistical significance"]
+false_positive = "Exact figures may be confidential; never invent one."
+source = "editorial"
+
+[[rule]]
+id = "participle-tail"
+name = "Tacked-on -ing clause"
+why = "The closing clause asserts an effect that nothing shows."
+hint = "Stop before the comma, or state the measured effect."
+category = "structure"
+severity = "warning"
+roles = ["summary", "bullet", "other"]
+detection = { kind = "phrase", raw = true, unless_digit = true, patterns = [
+  ''',\s+(?:thereby |thus )?(?:ensuring|highlighting|enabling|driving|fostering|demonstrating|showcasing|resulting in|enhancing|empowering|underscoring)\b''',
+] }
+examples = ["Refactored billing, ensuring quality", "Ran the ward, thereby enhancing care"]
+counterexamples = ["Refactored billing, cutting errors by 12%", "Ran training, ordering and rotas"]
+false_positive = "A clause that names a concrete effect may stay; numbers already exempt it."
+source = "reinhart-style"
+
+[[rule]]
+id = "mirrored-contrast"
+name = "Mirrored contrast"
+why = "The frame adds emphasis instead of facts."
+hint = "State both facts plainly."
+category = "structure"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "phrase", patterns = ['not (?:only|just)\b[^.!?]{1,80}?\bbut(?: also)?', '''(?:it's|it is) not (?:about|just)\b'''] }
+examples = ["Not only fixed bugs but also taught the team", "Not just a cashier but a guide"]
+counterexamples = ["Fixed bugs and taught the team", "Did not ship on Fridays"]
+false_positive = "A real correction of an expectation may need the form."
+source = "editorial"
+
+[[rule]]
+id = "weak-opening"
+name = "Opens with responsibility, not action"
+why = "It describes the post rather than what you did."
+hint = "Start with the verb for what you did."
+category = "wording"
+severity = "note"
+roles = ["bullet"]
+detection = { kind = "phrase", start = true, patterns = [
+  '(?:was )?responsible for', 'duties (?:included|include)', 'tasked with', 'in charge of', 'worked on', 'helped (?:with|to)',
+] }
+examples = ["Responsible for the weekly deploys", "- Duties included stock checks"]
+counterexamples = ["Ran the weekly deploys", "Hired the person responsible for payroll"]
+false_positive = "Some posts are defined by what you answer for."
+source = "guidance-bullets"
+
+[[rule]]
+id = "personal-data"
+name = "Personal detail usually left out"
+why = "UK and US guidance says to omit birth date and marital status; Italy and Germany often include the date."
+hint = "Remove it unless the market you apply to expects it."
+category = "privacy"
+severity = "note"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "phrase", patterns = ['date of birth', 'born (?:on|in) (?:\d{1,2} )?(?:\w+ )?(?:19|20)\d\d', 'marital status', '(?:aged?:? )\d\d(?: years old)?', '\d\d years old', 'nationality:', 'religion:'] }
+examples = ["Date of birth: 3 May 1990", "Marital status: married"]
+counterexamples = ["Full clean driving licence", "Taught children aged 6 to 10 reading"]
+false_positive = "Ages of the people you served are not your data."
+source = "ncs-uk"
+
+[[rule]]
+id = "repeated-opening"
+name = "Same opening verb again"
+why = "Bullets that open alike blur together."
+hint = "Use the verb that fits each action, only where the actions differ."
+category = "structure"
+severity = "warning"
+roles = ["bullet"]
+detection = { kind = "code", detector = "repeated-opening" }
+threshold = 3
+examples = [
+  { text = ["Managed the rota", "Managed the stock", "Managing new starters"] },
+  { text = ["Built the API", "Built the portal", "Built the jobs", "Built the reports"], groups = ["a", "a", "b", "b"] },
+]
+counterexamples = [
+  { text = ["Managed the rota", "Managed the stock", "Trained new starters"] },
+  { text = ["Built the API", "Built the portal", "Wrote the docs"], groups = ["a", "b", "c"] },
+]
+false_positive = "Three truly equal actions may share a verb."
+source = "editorial"
+
+[[rule]]
+id = "three-part-list"
+name = "Lists of three, again and again"
+why = "When most lines end in a tidy trio the rhythm reads as automatic. This is house style, not evidence of authorship."
+hint = "List only what matters, whether that is one item or five."
+category = "structure"
+severity = "note"
+roles = ["summary", "bullet"]
+detection = { kind = "code", detector = "three-part-list" }
+threshold = 3
+examples = [
+  { text = ["Planned, ran and reviewed audits", "Trained nurses, porters and students", "Kept notes clear, short and dated"] },
+  { text = ["Wrote plans, budgets, and reports", "Met buyers, agents and drivers", "Fixed scanners, printers & labels"] },
+]
+counterexamples = [
+  { text = ["Planned, ran and reviewed audits", "Trained nurses"] },
+  { text = ["Used Java, Kafka and Redis", "Used Go, Docker and Terraform", "Used Vue, Vite and Jest"] },
+]
+false_positive = "Real lists are often three long."
+source = "tricolon-none"
+
+[[rule]]
+id = "first-person"
+name = "Pronoun in a resume without pronouns"
+why = "Most of the resume leaves the subject out."
+hint = "Drop the pronoun to match the other lines."
+category = "consistency"
+severity = "note"
+roles = ["bullet"]
+detection = { kind = "code", detector = "first-person", words = ["i", "i'm", "i've", "i'd", "i'll", "my", "me", "we", "our", "we've", "mine"] }
+examples = [
+  { text = ["Managed the ward", "I trained new staff", "Ran audits"] },
+  { text = ["Ran audits", "Kept my register up to date", "Led rounds"] },
+]
+counterexamples = [
+  { text = ["I managed the ward", "I trained new staff"] },
+  { text = ["Ran Phase I trials", "Supported Type I patients", "Led rounds"] },
+]
+false_positive = "A summary may speak in the first person and is not checked. Some people write in the first person throughout; then nothing is reported."
+source = "harvard-resume"
+
+[[rule]]
+id = "tense-mix"
+name = "Present tense among past bullets"
+why = "Within one position a finished job should read in the past."
+hint = "Put this bullet in the past, unless the work is still going on."
+category = "consistency"
+severity = "warning"
+roles = ["bullet"]
+detection = { kind = "code", detector = "tense-mix" }
+examples = [
+  { text = ["Managed the ward", "Trained staff", "Orders supplies"] },
+  { text = ["Built the portal", "Maintain the API"] },
+]
+counterexamples = [
+  { text = ["Managed the ward", "Trained staff"] },
+  { text = ["Manage the ward", "Train staff", "Introduced a checklist"] },
+  { text = ["Managed the ward", "Manage the rota"], groups = ["a", "b"] },
+]
+false_positive = "A current job may mix finished and ongoing work."
+source = "mit-checklist"
+
+[[rule]]
+id = "near-duplicate"
+name = "Two lines say the same"
+why = "The reader loses a line to a repeat."
+hint = "Merge the two or keep the stronger one."
+category = "structure"
+severity = "warning"
+roles = ["summary", "bullet"]
+detection = { kind = "code", detector = "near-duplicate" }
+threshold = 60
+examples = [
+  { text = ["Maintained the deployment pipelines for payment services", "Maintained deployment pipelines for the payments service"] },
+  { text = ["Trained new warehouse staff on forklift safety", "Trained new staff on forklift safety in the warehouse"], groups = ["a", "b"] },
+]
+counterexamples = [
+  { text = ["Maintained the deployment pipelines", "Wrote the incident guide for payments"] },
+  { text = ["Taught maths to year 9", "Taught physics to year 12"] },
+]
+false_positive = "Two posts may really share duties."
+source = "editorial"
+
+[[rule]]
+id = "keyword-stuffing"
+name = "One word repeated many times"
+why = "It reads as written for a filter rather than a person."
+hint = "Mention it where it matters and nowhere else."
+category = "structure"
+severity = "warning"
+roles = ["headline", "summary", "bullet", "skill", "other"]
+detection = { kind = "code", detector = "keyword-stuffing" }
+threshold = 6
+examples = [
+  "Python developer writing Python tools with Python and Python tests",
+  { text = ["Sales plan", "Sales calls", "Sales reports", "Sales training", "Sales forecast", "Sales targets"] },
+]
+counterexamples = [
+  "Python developer writing tools and tests",
+  { text = ["Sales plan", "Sales calls", "Stock reports"] },
+]
+false_positive = "A short resume in one trade repeats its central word."
+source = "editorial"
+
+[[rule]]
+id = "long-bullet"
+name = "Overlong bullet"
+why = "Past two printed lines a bullet is skimmed."
+hint = "Keep the action and result, and move the rest out."
+category = "length"
+severity = "note"
+roles = ["bullet"]
+detection = { kind = "code", detector = "long-bullet" }
+threshold = 30
+examples = [
+  "Managed the daily running of the ward including the rota the stock the audits the training of new starters and the weekly meeting with the families of the patients who stayed longer than a month",
+  "Built a service that reads invoices from three suppliers and checks each line against the order and the delivery note and then writes the result to the ledger so that nobody types it again",
+]
+counterexamples = ["Managed the ward rota", "Built a service that checks supplier invoices against orders"]
+false_positive = "Academic entries are often long."
+source = "editorial"
+
+[[rule]]
+id = "long-sentence"
+name = "Overlong sentence"
+why = "A long sentence in a summary hides its point."
+hint = "Split it."
+category = "length"
+severity = "note"
+roles = ["summary", "other"]
+detection = { kind = "code", detector = "long-sentence" }
+threshold = 35
+examples = [
+  "I have worked for many years in small and large shops where I learned how to talk with people and how to keep the till right and how to order goods before they run out and how to help others",
+  "Accountant who prepares the monthly close and the yearly statements for a group of five companies and who also answers the auditors and trains the two juniors while moving the whole office to new software this year",
+]
+counterexamples = ["Accountant. Prepares the monthly close.", "Nurse with ten years on surgical wards."]
+false_positive = "Lists of employers can run long."
+source = "editorial"
+
+[[rule]]
+id = "fragment"
+name = "Line without a verb"
+why = "A string of nouns does not say what you did."
+hint = "Add the verb for your part."
+category = "structure"
+severity = "note"
+roles = ["summary", "bullet"]
+detection = { kind = "code", detector = "fragment", words = ["is", "are", "was", "were", "am", "be", "been", "has", "have", "had", "do", "does", "did", "can", "began", "became", "brought", "chose", "fell", "found", "got", "knew", "left", "lost", "paid", "look", "like", "prefer", "saw", "sent", "spoke", "spent", "stood", "went", "won"] }
+threshold = 8
+examples = ["Daily stock control and supplier contact", "Surgical ward, night shifts"]
+counterexamples = ["Controlled stock daily", "I am a nurse on a surgical ward"]
+false_positive = "Summaries often open with a noun phrase; the verb list is not complete."
+source = "editorial"
+
+[[rule]]
+id = "unexplained-acronym"
+name = "Acronym never spelled out"
+why = "A reader outside your trade may not know it."
+hint = "Write it in full the first time, with the acronym in brackets."
+category = "clarity"
+severity = "note"
+roles = ["headline", "summary", "bullet", "other"]
+detection = { kind = "code", detector = "acronym", words = [
+  "CI", "IT", "EU", "US", "UK", "USA", "CV", "HR", "PM", "PC", "TV", "ID", "OK", "CEO", "CTO", "CFO", "COO", "VP", "MD", "PhD",
+  "API", "APIs", "SQL", "PDF", "HTML", "GDPR", "VAT", "ISO", "QA", "IVF", "ICU", "NHS", "USB", "GPS", "SMS", "FAQ",
+  "BSc", "MSc", "BA", "MA", "MBA", "GCSE", "KPI", "KPIs", "CRM", "ERP", "SEO", "UX", "UI", "B2B", "B2C", "AM", "II", "III", "IV", "VI",
+] }
+examples = ["Ran the MDT meeting", "Owned the SLA reporting"]
+counterexamples = ["Ran the multidisciplinary team (MDT) meeting", "Wrote SQL for the CRM"]
+false_positive = "Each trade has acronyms that need no gloss."
+source = "editorial"

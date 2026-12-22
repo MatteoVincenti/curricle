@@ -1,0 +1,1 @@
+**Strategist.** Judge the positioning: is the first half page the best use of the approved facts for this posting? Say what you would move, shorten or cut, and what the resume should not try to claim.

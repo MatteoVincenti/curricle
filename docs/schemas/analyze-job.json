@@ -1,0 +1,157 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "As in the posting."
+    },
+    "org": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "location": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "arrangement": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Remote, hybrid or on site, as stated.",
+      "default": null
+    },
+    "contract": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Contract and hours, as stated.",
+      "default": null
+    },
+    "seniority": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "compensation": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "instructions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "How to apply, which files, which deadline.",
+      "default": []
+    },
+    "doubts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What is ambiguous or contradictory in the posting, for the person to know.",
+      "default": []
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RequirementDraft"
+      }
+    }
+  },
+  "required": [
+    "title",
+    "requirements"
+  ],
+  "description": "The agent's reading of a posting.",
+  "title": "ProfileDraft",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "RequirementDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "One requirement in a few words, in the language of the conversation."
+        },
+        "quote": {
+          "type": "string",
+          "description": "The words of the posting, copied exactly."
+        },
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "necessity": {
+          "$ref": "#/$defs/Necessity"
+        }
+      },
+      "required": [
+        "text",
+        "quote",
+        "category",
+        "necessity"
+      ]
+    },
+    "Category": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "responsibility",
+            "technical",
+            "leadership",
+            "seniority",
+            "education",
+            "certification",
+            "language",
+            "soft"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "domain",
+          "description": "Knowledge of a sector or a market."
+        },
+        {
+          "type": "string",
+          "const": "eligibility",
+          "description": "Work permit, place, shifts, travel, driving licence."
+        }
+      ]
+    },
+    "Necessity": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "must",
+          "description": "The posting says that it is required."
+        },
+        {
+          "type": "string",
+          "const": "nice",
+          "description": "The posting says that it is a plus."
+        },
+        {
+          "type": "string",
+          "const": "implied",
+          "description": "The posting does not ask for it; the agent reads it between the lines."
+        }
+      ]
+    }
+  }
+}

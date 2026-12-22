@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "description": "The Curricle plugin."
+  },
+  "name": "curricle",
+  "owner": {
+    "name": "Curricle contributors"
+  },
+  "plugins": [
+    {
+      "description": "Guides you from scattered career documents to a resume whose every sentence has a source. Needs the curricle command.",
+      "name": "curricle",
+      "source": "./plugin"
+    }
+  ]
+}

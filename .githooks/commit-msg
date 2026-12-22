@@ -1,0 +1,5 @@
+#!/bin/sh
+subject=$(sed -n 1p "$1")
+echo "$subject" | grep -qE '^(build|chore|ci|docs|feat|fix|perf|refactor|revert|test)(\([a-z0-9./-]+\))?!?: [^ ].{0,90}$' && exit 0
+echo "Write the subject as 'type(scope): subject'. See CONTRIBUTING.md"
+exit 1

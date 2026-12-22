@@ -1,0 +1,37 @@
+# Verbs common in resumes. English: base form, then irregular or doubled forms (the rest is derived).
+# Italian: infinitive, then irregular forms (regular endings are derived).
+
+en = [
+  ["achieve"], ["act"], ["add"], ["advise"], ["analyse"], ["analyze"], ["answer"], ["arrange"], ["assess"], ["assist"],
+  ["audit"], ["automate"], ["book"], ["build", "built"], ["buy", "bought"], ["calculate"], ["care"], ["carry"], ["chair"],
+  ["check"], ["clean"], ["close"], ["coach"], ["collaborate"], ["collect"], ["complete"], ["configure"], ["contribute"],
+  ["coordinate"], ["cover"], ["create"], ["cut", "cut", "cutting"], ["deal", "dealt"], ["debug", "debugged", "debugging"],
+  ["decide"], ["define"], ["deliver"], ["deploy"], ["design"], ["develop"], ["direct"], ["document"], ["draft"],
+  ["drive", "drove", "driven"], ["ensure"], ["establish"], ["evaluate"], ["expand"], ["explain"], ["file"], ["fix"],
+  ["follow"], ["foster"], ["give", "gave", "given"], ["grow", "grew", "grown"], ["handle"], ["help"], ["hire"],
+  ["hold", "held"], ["implement"], ["improve"], ["increase"], ["inspect"], ["install"], ["introduce"], ["keep", "kept"],
+  ["launch"], ["lead", "led"], ["leverage"], ["load"], ["maintain"], ["make", "made"], ["manage"], ["measure"],
+  ["meet", "met"], ["mentor"], ["migrate"], ["monitor"], ["move"], ["negotiate"], ["offer"], ["operate"],
+  ["orchestrate"], ["order"], ["organise"], ["organize"], ["oversee", "oversaw", "overseen"], ["own"], ["pack"],
+  ["perform"], ["pick"], ["plan", "planned", "planning"], ["prepare"], ["present"], ["process"], ["produce"],
+  ["provide"], ["publish"], ["put", "put", "putting"], ["raise"], ["receive"], ["reconcile"], ["record"], ["recruit"],
+  ["reduce"], ["refactor"], ["remove"], ["replace"], ["report"], ["research"], ["resolve"], ["review"], ["rewrite", "rewrote", "rewritten"],
+  ["run", "ran", "running"], ["save"], ["schedule"], ["sell", "sold"], ["serve"], ["set", "set", "setting"],
+  ["ship", "shipped", "shipping"], ["showcase"], ["solve"], ["spearhead"], ["start"], ["stock"], ["streamline"], ["supervise"],
+  ["support"], ["take", "took", "taken"], ["teach", "taught"], ["test"], ["track"], ["train"], ["update"], ["upgrade"],
+  ["use"], ["utilise"], ["utilize"], ["work"], ["write", "wrote", "written"],
+]
+
+it = [
+  ["affiancare"], ["aggiornare"], ["aiutare"], ["analizzare"], ["assistere", "assistito"], ["assicurare"], ["automatizzare"],
+  ["avviare"], ["calcolare"], ["chiudere", "chiuso"], ["collaborare"], ["compilare"], ["condurre", "conduco", "conduce", "conducono", "condotto", "condotta", "condotti", "condotte"],
+  ["consegnare"], ["controllare"], ["coordinare"], ["creare"], ["curare"], ["definire"], ["dirigere", "diretto", "diretta"],
+  ["disegnare"], ["effettuare"], ["elaborare"], ["eseguire", "eseguo", "esegue"], ["fare", "faccio", "fa", "fanno", "fatto", "fatta", "fatti", "fatte"],
+  ["formare"], ["garantire"], ["gestire"], ["guidare"], ["implementare"], ["insegnare"], ["installare"], ["introdurre", "introdotto"],
+  ["lavorare"], ["migliorare"], ["migrare"], ["monitorare"], ["occuparsi", "occupo", "occupa", "occupato", "occupata"],
+  ["organizzare"], ["partecipare"], ["pianificare"], ["preparare"], ["presentare"], ["produrre", "prodotto"],
+  ["progettare"], ["raccogliere", "raccolto"], ["realizzare"], ["redigere", "redatto"], ["registrare"], ["ridurre", "riduco", "riduce", "ridotto", "ridotta", "ridotti"],
+  ["rispondere", "risposto"], ["risolvere", "risolto"], ["scrivere", "scritto", "scritti"], ["seguire", "seguo", "segue", "seguono"],
+  ["servire"], ["supervisionare"], ["supportare"], ["sviluppare"], ["tenere", "tengo", "tiene", "tenuto"], ["trattare"], ["utilizzare"],
+  ["vendere"], ["verificare"],
+]

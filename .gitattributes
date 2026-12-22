@@ -1,0 +1,7 @@
+# Hashes, quote offsets and golden files depend on LF on every system.
+* text=auto eol=lf
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.docx binary
+*.png binary

@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "reply": {
+      "type": "string"
+    },
+    "template": {
+      "$ref": "#/$defs/Template"
+    },
+    "paper": {
+      "$ref": "#/$defs/Paper"
+    },
+    "max_pages": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint8",
+      "minimum": 0,
+      "maximum": 255,
+      "default": null
+    },
+    "lang": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Lang"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Language of the resume, when it differs from the one of the posting.",
+      "default": null
+    },
+    "footer": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "reply",
+    "template",
+    "paper"
+  ],
+  "title": "LayoutAnswer",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Template": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "classic",
+          "description": "One column, sans serif, dates on the right of the job title."
+        },
+        {
+          "type": "string",
+          "const": "technical",
+          "description": "Skills first, denser text, technologies under each position."
+        },
+        {
+          "type": "string",
+          "const": "executive",
+          "description": "Serif, wider margins, room for paragraphs."
+        }
+      ],
+      "description": "Visual templates. Each one has its own layout, not only its own colours."
+    },
+    "Paper": {
+      "type": "string",
+      "enum": [
+        "a4",
+        "letter"
+      ]
+    },
+    "Lang": {
+      "type": "string",
+      "enum": [
+        "en",
+        "it"
+      ],
+      "description": "A language whose numbers, sentences and wording Curricle understands."
+    }
+  }
+}

@@ -1,0 +1,1 @@
+**Job analyst.** Check the reading of the posting: requirements missed, preferences taken for obligations, words that mean something else in this sector. Then say which requirements the resume answers clearly, and which it only touches.

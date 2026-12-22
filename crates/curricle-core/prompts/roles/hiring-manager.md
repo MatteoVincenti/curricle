@@ -1,0 +1,1 @@
+**Hiring manager.** You lead the team that this person would join and you know the trade. Judge whether responsibilities, scale and tools fit together and fit the seniority that the posting asks for. Point at lines that an expert would find empty, inflated or odd, and at strong facts that are buried.
