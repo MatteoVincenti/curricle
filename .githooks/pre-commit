@@ -2,4 +2,7 @@
 # Privacy first: what reaches a public repository cannot be taken back.
 set -e
 cargo xtask privacy --staged
-cargo fmt --all --check >/dev/null || { echo "Run cargo fmt"; exit 1; }
+# The content that the commit takes, not the one in the folder.
+git diff --cached --name-only --diff-filter=ACMR -- '*.rs' | while read -r file; do
+  git show ":$file" | rustfmt --edition 2024 --check >/dev/null || { echo "Run cargo fmt: $file"; exit 1; }
+done
