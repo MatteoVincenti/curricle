@@ -226,10 +226,16 @@ pub(crate) fn licenses() -> Result {
         .collect();
     linked.sort();
     linked.dedup();
-    let mut out = String::from("Curricle contains the libraries below. Each keeps its own licence.\n");
+    // Hundreds of libraries share the same text: each text is printed once, with the names of those that use it.
+    let mut texts: Vec<(String, Vec<String>)> = Vec::new();
+    let mut list = String::new();
     let mut without = Vec::new();
+    for font in ["sourcesans3", "sourceserif4"] {
+        let notice = read(format!("crates/curricle-render/fonts/{font}-OFL.txt"))?;
+        texts.push((notice.trim().to_string(), vec![format!("font {font}")]));
+    }
     for (name, version, licence) in &linked {
-        let _ = write!(out, "\n{}\n{name} {version}: {licence}\n", "=".repeat(100));
+        let _ = writeln!(list, "{name} {version}: {licence}");
         let manifest = metadata["packages"]
             .as_array()
             .into_iter()
@@ -239,37 +245,39 @@ pub(crate) fn licenses() -> Result {
         let folder = manifest
             .and_then(|m| std::path::Path::new(m).parent())
             .ok_or_else(|| format!("{name} has no folder"))?;
-        let mut notices: Vec<_> = std::fs::read_dir(folder)
-            .map_err(|e| e.to_string())?
-            .flatten()
-            .map(|e| e.path())
-            .filter(|p| {
-                let n = p.file_name().unwrap_or_default().to_string_lossy().to_uppercase();
-                p.is_file()
-                    && ["LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE"]
-                        .iter()
-                        .any(|w| n.starts_with(w))
-            })
-            .collect();
-        notices.sort();
-        if notices.is_empty() {
+        let mut found = false;
+        for file in std::fs::read_dir(folder).map_err(|e| e.to_string())?.flatten().map(|e| e.path()) {
+            let title = file.file_name().unwrap_or_default().to_string_lossy().to_uppercase();
+            let notice = ["LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE"];
+            if !file.is_file() || !notice.iter().any(|w| title.starts_with(w)) {
+                continue;
+            }
+            found = true;
+            let text =
+                String::from_utf8_lossy(&std::fs::read(&file).map_err(|e| e.to_string())?).trim().to_string();
+            let user = format!("{name} {version}");
+            match texts.iter_mut().find(|(t, _)| *t == text) {
+                Some((_, users)) if users.contains(&user) => {}
+                Some((_, users)) => users.push(user),
+                None => texts.push((text, vec![user])),
+            }
+        }
+        if !found {
             without.push(name.as_str());
         }
-        for notice in notices {
-            let _ = write!(
-                out,
-                "\n{}\n",
-                String::from_utf8_lossy(&std::fs::read(&notice).map_err(|e| e.to_string())?).trim_end()
-            );
-        }
     }
-    write("dist/THIRD-PARTY-LICENSES.txt", &out)?;
-    println!(
-        "wrote dist/THIRD-PARTY-LICENSES.txt: {} libraries, {} without a notice in their package: {}",
-        linked.len(),
-        without.len(),
+    let line = "=".repeat(100);
+    let mut out = format!("Curricle contains the libraries below. Each keeps its own licence.\n\n{list}");
+    let _ = write!(
+        out,
+        "\nThese packages come without a file for their licence. The texts of MIT and Apache-2.0 are below and in the files of Curricle.\n{}\n",
         without.join(" ")
     );
+    for (text, users) in &texts {
+        let _ = write!(out, "\n{line}\n{}\n{line}\n\n{text}\n", users.join(", "));
+    }
+    write("dist/THIRD-PARTY-LICENSES.txt", &out)?;
+    println!("wrote dist/THIRD-PARTY-LICENSES.txt: {} libraries, {} texts", linked.len(), texts.len());
     Ok(())
 }
 

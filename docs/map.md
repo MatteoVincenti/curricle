@@ -119,6 +119,7 @@ Written by `cargo xtask generate` from the first sentence of each file. Read it 
 
 **xtask/src/**
 - `check.rs`: The checks that a change must pass
+- `dist.rs`: Archives, npm packages, checksums and the bill of materials of a release
 - `docs.rs`: Documents say what the program does: links, commands and sizes are checked
 - `generate.rs`: Files written from other files
 - `hook.rs`: What the hooks of Claude Code call

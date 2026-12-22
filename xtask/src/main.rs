@@ -5,6 +5,7 @@
 #![allow(clippy::print_stdout, clippy::print_stderr, reason = "a program for the terminal")]
 
 mod check;
+mod dist;
 mod docs;
 mod generate;
 mod hook;
@@ -22,6 +23,8 @@ cargo xtask generate            write docs/map.md, docs/schemas and the plugin a
 cargo xtask new rule|adr NAME   start a writing rule or a decision record
 cargo xtask eval                measure the engine on the fixtures, into docs/evaluation.md
 cargo xtask licenses            write the notices of the linked libraries into dist/
+cargo xtask package TARGET      archive and npm package of a program already built
+cargo xtask assemble            npm launcher, bill of materials and checksums
 cargo xtask privacy [--staged]  look for personal data and private paths
 cargo xtask hooks               install the Git hooks of this repository
 cargo xtask release-check       versions, licences, notices and package contents";
@@ -38,6 +41,8 @@ fn main() -> ExitCode {
         ["new", kind, name] => generate::new(kind, name),
         ["eval"] => generate::eval(),
         ["licenses"] => generate::licenses(),
+        ["package", target] => dist::package(target),
+        ["assemble"] => dist::npm().and_then(|()| dist::sbom()).and_then(|()| dist::checksums()),
         ["privacy"] => privacy::run(false),
         ["privacy", "--staged"] => privacy::run(true),
         ["hooks"] => hooks(),

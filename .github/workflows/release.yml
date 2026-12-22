@@ -1,0 +1,189 @@
+name: Release
+
+# Started by hand. Without "publish" it builds, installs and tries everything, and publishes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the GitHub release. Run it on a version tag.
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-24.04 }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
+          - { target: aarch64-apple-darwin, os: macos-26 }
+          - { target: x86_64-apple-darwin, os: macos-26-intel }
+          - { target: x86_64-pc-windows-msvc, os: windows-2025 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache: a release does not trust files that another run left behind.
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+      # ring has a little C, and a static program needs the C library of musl.
+      - if: endsWith(matrix.target, '-musl')
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+      - name: Hide the paths of this computer
+        shell: bash
+        run: echo "RUSTFLAGS=--remap-path-prefix=$PWD=/src --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" >> "$GITHUB_ENV"
+      - run: cargo build --release --locked -p curricle --target ${{ matrix.target }}
+      # The same optimised program goes through the whole scenario before it is packed.
+      - run: cargo test --release --locked -p curricle --target ${{ matrix.target }} --test acceptance --test install
+      - run: cargo xtask package ${{ matrix.target }}
+      - name: Try the archive as a person would
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          if [ "$RUNNER_OS" = Windows ]; then unzip -q "$GITHUB_WORKSPACE"/dist/*.zip; else tar -xzf "$GITHUB_WORKSPACE"/dist/*.tar.gz; fi
+          cd curricle-*
+          ./curricle --version
+          ./curricle init --lang en
+          ./curricle install --agent claude --agent codex
+          ./curricle doctor
+          ./curricle uninstall
+          # Nothing of the builder is in the program.
+          ! grep -aE "/Users/runner|/home/runner|D:\\\\a\\\\" ./curricle*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+          retention-days: 7
+      # The upload does not keep the permission to execute, so npm packs here.
+      - name: Pack for npm
+        shell: bash
+        working-directory: dist
+        run: |
+          for package in npm/*/; do npm pack --silent "./$package"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-${{ matrix.target }}
+          path: dist/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble:
+    name: Checksums, SBOM and packages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo xtask release-check
+      # Compiles each crate from its package, without the files that only the repository has.
+      - run: cargo package --workspace --locked --exclude xtask
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: archive-*
+          path: dist
+          merge-multiple: true
+      - run: cargo xtask assemble
+      - run: npm pack --silent ./npm/curricle
+        working-directory: dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.cdx.json
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-launcher
+          path: dist/curricle-[0-9]*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  try-npm:
+    name: Install from npm packages on ${{ matrix.os }}
+    needs: assemble
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26, windows-2025]
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: npm-*
+          merge-multiple: true
+      - name: Install without scripts, as many people do
+        shell: bash
+        run: |
+          version=$(ls curricle-[0-9]*.tgz | sed 's/curricle-\(.*\)\.tgz/\1/')
+          platform=$(node -p '`${process.platform}-${process.arch}`')
+          mkdir app && cd app && npm init -y >/dev/null
+          npm install --ignore-scripts --no-audit --no-fund "../curricle-$platform-$version.tgz" "../curricle-$version.tgz" --force
+          npx --no-install curricle --version
+          npx --no-install curricle init --lang it
+          npx --no-install curricle next
+
+  publish:
+    name: Publish the GitHub release
+    if: inputs.publish && github.ref_type == 'tag'
+    needs: [assemble, try-npm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Waits for the approval of the maintainer.
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - name: The tag is the version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "$GITHUB_REF_NAME" = "v$version"
+          cd dist && sha256sum --check SHA256SUMS
+          sed -n "/^## \[$version\]/,/^## \[/p" ../CHANGELOG.md | sed '1d;$d' > ../notes.md
+          test -s ../notes.md
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS
+      # Published releases cannot change: it is a draft until every file is there.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md dist/*
+          gh release edit "$GITHUB_REF_NAME" --draft=false

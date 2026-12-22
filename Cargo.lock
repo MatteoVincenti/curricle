@@ -4726,6 +4726,7 @@ version = "0.1.0"
 dependencies = [
  "regex",
  "serde_json",
+ "sha2 0.11.3",
 ]
 
 [[package]]
