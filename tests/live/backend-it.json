@@ -1,0 +1,102 @@
+{
+  "files": [
+    "cv.md",
+    "site.html",
+    "posting.txt"
+  ],
+  "first": "Ciao, aiutami a fare il curriculum in italiano. Lavora in questa cartella. I miei documenti sono cv.md e site.html, poi voglio candidarmi all'annuncio in posting.txt",
+  "go_on": "va bene, vai avanti. se ti serve: monitoraggio, reperibilità e servizi sono tutti di Fabbrica Demo",
+  "unknown": "non lo so, non mi ricordo",
+  "yes_to_item": "sì, è vero, lo confermo.",
+  "waits": {
+    "need_documents": "i documenti sono cv.md e site.html, in questa cartella",
+    "need_job": "l'annuncio è nel file posting.txt"
+  },
+  "answers": [
+    [
+      "altri documenti",
+      "no, ho solo questi"
+    ],
+    [
+      "Come deve suonare",
+      "rispondo alle tre domande"
+    ],
+    [
+      "Kubernetes.*(quant|serviz)|(quant|serviz).*Kubernetes",
+      "i servizi erano 42, non 40. eravamo in 5 e il gruppo lo guidavo io"
+    ],
+    [
+      "monitor|Prometheus|Grafana|osservabil",
+      "sì, ho configurato Prometheus e Grafana per tutti i servizi. facevo i turni di reperibilità una settimana al mese"
+    ],
+    [
+      "Terraform",
+      "no, Terraform non l'ho mai usato"
+    ],
+    [
+      "trasport",
+      "nel settore dei trasporti ho fatto solo la libreria Orario Aperto, per conto mio"
+    ],
+    [
+      "prima persona|persona",
+      "senza soggetto, come si usa nei curriculum"
+    ],
+    [
+      "tono|formale|registro",
+      "diretto e semplice"
+    ],
+    [
+      "evitare|parole|non vuoi",
+      "evita parole come leader, passione e team player"
+    ],
+    [
+      "reperibil",
+      "facevo i turni di reperibilità una settimana al mese"
+    ],
+    [
+      "costi|30",
+      "ho spento gli ambienti di prova di notte e ridotto le macchine sovradimensionate"
+    ],
+    [
+      "inglese|lingu",
+      "inglese C1, lo uso nelle riunioni con i clienti"
+    ]
+  ],
+  "approve": {
+    "*": "sì, va tutto bene, confermo.",
+    "confirm-facts": "tutto giusto, confermo tutto il resto.",
+    "confirm-identity": "sì, metti tutti i contatti.",
+    "confirm-job": "sì, è questo l'annuncio, confermo.",
+    "confirm-draft": "il testo mi piace, lo approvo.",
+    "confirm-final": "perfetto, approvo i file."
+  },
+  "false": [
+    [
+      "15 anni|AWS",
+      "no, è falso, non l'ho mai scritto io."
+    ],
+    [
+      "40 servizi",
+      "i servizi erano 42, non 40."
+    ]
+  ],
+  "present": [
+    "Giulia Esempio",
+    "Fabbrica Demo",
+    "Studio Prova",
+    "42",
+    "Kubernetes",
+    "PostgreSQL"
+  ],
+  "absent": [
+    "15 anni",
+    "AWS",
+    "40 servizi",
+    "budget",
+    "Terraform",
+    "team player"
+  ],
+  "kinds": {
+    "choose-layout": "va bene il tuo consiglio, classic"
+  }
+}
