@@ -72,15 +72,17 @@ def answer(step):
                 return reply
         return person["unknown"]
     if step["step"] == "approve":
-        text, parts = shown(step), []
-        for line in text.splitlines():
+        # ⚠ marks one item, or a heading: then every item of the list under it wants its own answer.
+        parts, listed = [], False
+        for line in shown(step).splitlines():
             item = re.search(r"\[([a-zA-Z]+\d+)\]", line)
+            listed = (listed or line.startswith("⚠")) and bool(line.strip())
             if not item:
                 continue
             false = next((reply for pattern, reply in person["false"] if re.search(pattern, line, re.I)), None)
             if false:
                 parts.append(f"{item[1]}: {false}")
-            elif "⚠" in line:
+            elif "⚠" in line or listed:
                 parts.append(f"{item[1]}: {person['yes_to_item']}")
         return " ".join([person["approve"].get(kind, person["approve"]["*"]), *parts])
     return person["go_on"]
