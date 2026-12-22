@@ -136,7 +136,7 @@ class Claude:
 
 
 class Codex:
-    """One process for each turn. The session files are removed at the end."""
+    """One process for each turn. The files of its sessions are removed at the end."""
 
     def __init__(self):
         self.thread = None
@@ -153,8 +153,10 @@ class Codex:
         return events
 
     def close(self):
-        for path in Path.home().joinpath(".codex/sessions").rglob(f"*{self.thread}*") if self.thread else []:
-            path.unlink()
+        # The reviewers are sessions of their own: the folder of the conversation tells which files are ours.
+        for path in Path.home().joinpath(".codex/sessions").rglob("rollout-*.jsonl"):
+            if path.stat().st_mtime > started and folder.name in path.open(encoding="utf-8").readline():
+                path.unlink()
 
     @staticmethod
     def read(events):
