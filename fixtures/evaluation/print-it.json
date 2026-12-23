@@ -1,0 +1,139 @@
+{
+  "lang": "it",
+  "paper": "a4",
+  "template": "classic",
+  "name": "Niccolò Esempio",
+  "headline": "Responsabile di sala e cucina",
+  "contacts": [
+    {
+      "kind": "email",
+      "text": "robin.sample@example.com",
+      "href": "mailto:robin.sample@example.com"
+    },
+    {
+      "kind": "phone",
+      "text": "+39 02 0000 0000",
+      "href": "tel:+390200000000"
+    },
+    {
+      "kind": "location",
+      "text": "Città di Castello, Italia"
+    },
+    {
+      "kind": "link",
+      "text": "robin.example.org",
+      "href": "https://robin.example.org"
+    }
+  ],
+  "sections": [
+    {
+      "kind": "summary",
+      "title": "Profilo",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Capocuoco da sei anni in due ristoranti. Organizzo i turni, compro da fornitori locali e formo il personale nuovo su allergeni e sicurezza alimentare."
+        }
+      ]
+    },
+    {
+      "kind": "experience",
+      "title": "Esperienze professionali",
+      "blocks": [
+        {
+          "type": "entry",
+          "title": "Capocuoco",
+          "org": "Trattoria Esempio",
+          "location": "Milano",
+          "dates": "gen 2021 – dic 2026",
+          "bullets": [
+            "Organizzato i turni settimanali di una cucina di 9 persone",
+            "Ridotto del 18% lo spreco di cibo in un anno",
+            "Formato 4 nuovi cuochi sull'etichettatura degli allergeni",
+            "Portato gli ordini ai fornitori dalla carta a un foglio condiviso",
+            "Risposto ai reclami entro un giorno lavorativo",
+            "Scritto la lista di chiusura che usano entrambi i turni"
+          ]
+        },
+        {
+          "type": "entry",
+          "title": "Cuoco",
+          "org": "Osteria di Prova",
+          "location": "Torino",
+          "dates": "mar 2017 – dic 2020",
+          "bullets": [
+            "Preparato 120 coperti a sera alla partita del pesce",
+            "Avviato il primo inventario della cantina",
+            "Coperto la pasticceria per 3 mesi",
+            "Partecipato al trasloco nella nuova sede"
+          ]
+        },
+        {
+          "type": "entry",
+          "title": "Aiuto cuoco",
+          "org": "Mensa Demo",
+          "location": "Torino",
+          "dates": "giu 2015 – feb 2017",
+          "bullets": [
+            "Servito circa 400 pasti a pranzo",
+            "Tenuto il registro delle temperature di 6 frigoriferi"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "education",
+      "title": "Formazione",
+      "blocks": [
+        {
+          "type": "entry",
+          "title": "Diploma alberghiero",
+          "org": "Istituto di Esempio",
+          "location": "Torino",
+          "dates": "2015",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "kind": "skills",
+      "title": "Competenze",
+      "blocks": [
+        {
+          "type": "keywords",
+          "label": "Cucina",
+          "items": [
+            "menù",
+            "inventario",
+            "allergeni",
+            "sicurezza alimentare"
+          ]
+        },
+        {
+          "type": "keywords",
+          "label": "Strumenti",
+          "items": [
+            "fogli di calcolo",
+            "programmi di prenotazione"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "languages",
+      "title": "Lingue",
+      "blocks": [
+        {
+          "type": "keywords",
+          "label": "",
+          "items": [
+            "Italiano (madrelingua)",
+            "Inglese (B2)"
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": null,
+  "created": "2026-12-22T10:00:00Z"
+}

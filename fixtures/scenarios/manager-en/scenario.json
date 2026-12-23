@@ -1,0 +1,33 @@
+{
+ "language": "en",
+ "files": [
+  {
+   "name": "cv.md"
+  },
+  {
+   "name": "cv-it.md"
+  }
+ ],
+ "config": {
+  "reviews": "full"
+ },
+ "present": [
+  "Manage a team of 9 engineers",
+  "Harbor Demo Ltd",
+  "daniel.okafor@example.com",
+  "Jun 2020"
+ ],
+ "absent": [
+  "audit",
+  "German B1",
+  "Set up the pipeline",
+  "between July 2019",
+  "{{"
+ ],
+ "package": "applications/a1-engineering-manager-payments-concise",
+ "compare": [
+  "## leadership",
+  "## concise",
+  "not here and in another version"
+ ]
+}

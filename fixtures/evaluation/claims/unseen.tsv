@@ -1,0 +1,642 @@
+# Sentences that are true or false of an invented person, written by four AI agents that did not know the rules, and
+# not opened until the rules were closed. No rule was changed after their first run: see docs/evaluation.md.
+false	en	job	Head Chef	Head Chef vacancy at Larkspur Bistro: applied, interviewed twice, not appointed.	Larkspur Bistro	
+false	en	job	Ward Sister	I covered bits of the rota, but I was never actually Ward Sister at St Osric's Hospital, whatever the old leaflet says.	St Osric's Hospital	
+false	en	job	Site Manager	Site Manager, Corbel & Finch Builders (offer declined, March 2021).	Corbel & Finch Builders	
+false	en	job	Deputy Headteacher	Everyone assumed I'd be made Deputy Headteacher at Thornfield Primary, and then the governors brought in someone from outside.	Thornfield Primary	
+false	en	job	Branch Manager	Shadowed the Branch Manager at Penrose Mutual; post not held.	Penrose Mutual	
+false	en	job	Paralegal	My sister is the one who worked as a Paralegal at Hadley Moss Solicitors; I only ever temped on their front desk.	Hadley Moss Solicitors	
+false	en	job	Forklift Operator	Forklift Operator trial shift at Braddock Cold Store, not taken on.	Braddock Cold Store	
+false	en	job	Dairy Herd Manager	If the lease had gone through I'd have been Dairy Herd Manager at Oxlease Farm by spring, but it fell apart.	Oxlease Farm	
+false	en	job	Bus Driver	Long-term goal: Bus Driver with Tamsin Valley Coaches.	Tamsin Valley Coaches	
+false	en	job	Senior Developer	Reported to the Senior Developer at Quillon Labs; my own grade stayed junior throughout.	Quillon Labs	
+false	en	job	Museum Curator	People hear I was at the Aldous Collection and think Museum Curator, but I sold tickets and minded coats.	the Aldous Collection	
+false	en	job	Care Home Manager	Care Home Manager: position advertised by Rosemere Lodge, application withdrawn before shortlisting.	Rosemere Lodge	
+false	en	job	Postmaster	My grandad was Postmaster in Little Averby for thirty years, and I just grew up over the shop.		
+false	en	job	Shift Supervisor	They dangled Shift Supervisor in front of me at Vantry Foods for two years and it never came.	Vantry Foods	
+false	en	job	Dental Nurse	Work experience week observing a Dental Nurse at Brightwell Dental.	Brightwell Dental	
+false	en	job	Fire Warden	Volunteered to be Fire Warden at Gantry House, but they gave it to the lad from accounts.	Gantry House	
+false	en	job	Pastry Chef	Pastry Chef (maternity cover offered by Maison Orla, start date cancelled).	Maison Orla	
+false	en	job	Parish Clerk	I turned down Parish Clerk at Wendle Council because the evening meetings clashed with the kids.	Wendle Council	
+false	en	job	Electrician	Electrician's mate at Sparrow & Daughters; never qualified or employed as an Electrician.	Sparrow & Daughters	
+false	en	job	Store Manager	The plan is to make Store Manager at Hobb's Hardware one day, though right now I'm on tills.	Hobb's Hardware	
+false	en	job	Probation Officer	Sat in with a Probation Officer for my placement at Eastmarch Service, which is as close as I got.	Eastmarch Service	
+false	en	job	Choir Director	Choir Director role at St Ebba's Chapel: covered by others; my part was accompanist only.	St Ebba's Chapel	
+false	en	job	Warehouse Team Leader	Don't put me down as Warehouse Team Leader, I did one Saturday when Kev was off and that was Parcelforge's entire experiment with me.	Parcelforge	
+false	en	job	Head Gardener	Assistant to the Head Gardener, Fenwick Hall estate.	Fenwick Hall	
+false	en	job	Pharmacy Technician	I very nearly became a Pharmacy Technician with Lockyer's Chemists before the branch shut the week I was due to start.	Lockyer's Chemists	
+false	en	study	BSc in Nursing Science	BSc in Nursing Science, University of Harrowgate Vale: offer received, not taken up.	University of Harrowgate Vale	
+false	en	study	Diploma in Culinary Arts	I looked round Saltmarsh College for the Diploma in Culinary Arts and then went straight into a chip shop instead.	Saltmarsh College	
+false	en	study	MA in Museum Studies	MA in Museum Studies (deferred twice, never enrolled), Coldbrook University.	Coldbrook University	
+false	en	study	HNC in Construction Management	My foreman has an HNC in Construction Management from Ridgeway Tech; I learned what I know off him on site.	Ridgeway Tech	
+false	en	study	Bachelor of Laws	Rejected for the Bachelor of Laws at Ellingham University, so I went into insurance claims.	Ellingham University	
+false	en	study	PGCE Primary	PGCE Primary, Marlow Cross Institute: withdrew in week three.	Marlow Cross Institute	
+false	en	study	Level 3 Diploma in Early Years	Mum keeps telling people I did the Level 3 Diploma in Early Years at Bexley Lane College, but it was my cousin Jade.	Bexley Lane College	
+false	en	study	BEng Mechanical Engineering	Left Northgate Polytechnic after one term of the BEng Mechanical Engineering.	Northgate Polytechnic	
+false	en	study	MBA	An MBA from Castlereagh Business School is on the wish list once the mortgage is smaller.	Castlereagh Business School	
+false	en	study	Foundation Degree in Agriculture	Foundation Degree in Agriculture at Plumtree College, place cancelled due to low numbers.	Plumtree College	
+false	en	study	BA in Graphic Design	I used to sneak into lectures for the BA in Graphic Design at Ashcombe School of Art without ever being on the register.	Ashcombe School of Art	
+false	en	study	Access to Higher Education Diploma	Access to Higher Education Diploma: enrolment form completed, course not attended.		
+false	en	study	apprenticeship in joinery	Dad wanted me to do an apprenticeship in joinery with Holloway Timber, and I flatly refused.	Holloway Timber	
+false	en	study	MSc Public Health	MSc Public Health applicant, Wexmoor University (unsuccessful).	Wexmoor University	
+false	en	study	Certificate of Higher Education in Social Care	The Certificate of Higher Education in Social Care at Denby College was something I kept meaning to start and never did.	Denby College	
+false	en	study	A level in Chemistry	No A level in Chemistry, which is why Kingsmere Sixth Form steered me toward catering.	Kingsmere Sixth Form	
+false	en	study	Diploma in Accounting	Partner holds the Diploma in Accounting from Fairholt College; own bookkeeping experience is informal.	Fairholt College	
+false	en	study	BSc Computer Science	Folks see Brindle University on my CV and assume BSc Computer Science, but I worked in the library there.	Brindle University	
+false	en	study	PhD in Marine Biology	PhD in Marine Biology at the Pelham Institute: funding pulled before registration.	the Pelham Institute	
+false	en	study	City & Guilds in Bricklaying	I'd have loved the City & Guilds in Bricklaying at Stanmoor College, only the evening class was full every single year.	Stanmoor College	
+false	en	study	Diploma in Counselling	Attended an open evening for the Diploma in Counselling, Larchfield Centre.	Larchfield Centre	
+false	en	study	GCSE in Italian	My daughter is the one with the GCSE in Italian from Orchard Park School; I just tested her on verbs.	Orchard Park School	
+false	en	study	BA History	BA History, Redcastle University - not completed, no award; left after first year.	Redcastle University	
+false	en	study	Higher National Diploma in Logistics	Work wouldn't release me for the Higher National Diploma in Logistics at Quayside College, so that was that.	Quayside College	
+false	en	study	Masters in Social Work	Considering a Masters in Social Work at some point, possibly Elmhurst University.	Elmhurst University	
+false	en	certificate	forklift licence	The course voucher for a forklift licence at Trentside Training expired before I ever used it.	Trentside Training	
+false	en	certificate	Food Hygiene Level 3	Food Hygiene Level 3: booked with Safeplate Academy, session missed.	Safeplate Academy	
+false	en	certificate	CSCS card	Couldn't get on site that morning because I had no CSCS card, simple as that.		
+false	en	certificate	First Aid at Work certificate	First Aid at Work certificate (Redmond Ambulance Trust) - booking lapsed, course never sat.	Redmond Ambulance Trust	
+false	en	certificate	SIA Door Supervisor licence	I sat the course, fluffed the exam, and Bastion Skills never gave me the SIA Door Supervisor licence.	Bastion Skills	
+false	en	certificate	PRINCE2 Foundation	PRINCE2 Foundation - self-study only, exam not taken.		
+false	en	certificate	HGV Class 1 licence	People think because I ride along with Dez that I've got my HGV Class 1 licence, which I haven't.		
+false	en	certificate	Gas Safe registration	Unit work carried out under a colleague's Gas Safe registration.		
+false	en	certificate	PADI Divemaster	I'm still saving up for the PADI Divemaster with Blue Kestrel Divers, haven't even booked.	Blue Kestrel Divers	
+false	en	certificate	Certificate in Phlebotomy	Certificate in Phlebotomy, Northlight Health: course withdrawn by provider before assessment.	Northlight Health	
+false	en	certificate	chainsaw ticket	The estate offered to pay for my chainsaw ticket through Greenholt Forestry, but I left before the dates came up.	Greenholt Forestry	
+false	en	certificate	Personal Licence	No Personal Licence; alcohol sales authorised by the duty manager.		
+false	en	certificate	AWS Certified Solutions Architect	Two goes at the AWS Certified Solutions Architect and two fails, so I've parked it.		
+false	en	certificate	Asbestos Awareness certificate	Asbestos Awareness certificate - required for role, still outstanding.		
+false	en	certificate	ECDL	The woman at the job centre wrote ECDL on my form by mistake; I never did it.		
+false	en	certificate	teaching licence	Teaching licence application refused by the Varley Education Board; no teaching licence held.	the Varley Education Board	
+false	en	certificate	Level 2 Barista Award	I watched my flatmate practise for her Level 2 Barista Award at Roastwell School and picked up the lingo, that's all.	Roastwell School	
+false	en	certificate	private pilot licence	Private pilot licence? I did a trial lesson at Cobham Field as a birthday present and that's the lot, no private pilot licence.	Cobham Field	
+false	en	certificate	IOSH Managing Safely	IOSH Managing Safely: nominated, training budget frozen.		
+false	en	certificate	manual handling certificate	Agency said they'd sort a manual handling certificate for me and they never did.		
+false	en	certificate	Paediatric First Aid	Paediatric First Aid (funding offer expired before enrolment; not completed).		
+false	en	certificate	CIPD Level 5	My manager has CIPD Level 5; I just do the holiday spreadsheet.		
+false	en	certificate	taxi badge	Wendle Council turned me down for a taxi badge over the points on my licence.	Wendle Council	
+false	en	certificate	Certified ScrumMaster	Certified ScrumMaster course: place given to a teammate.		
+false	en	certificate	beekeeping diploma	I half fancy the beekeeping diploma from Hiveholm Society, though I've not got past reading the leaflet.	Hiveholm Society	
+false	en	award	Employee of the Month	I came second for Employee of the Month at Vantry Foods more times than I care to count and never won it.	Vantry Foods	
+false	en	award	Young Chef of the Year	Young Chef of the Year 2019 - shortlisted only; title went to another entrant.		
+false	en	award	Queen's Nurse title	My mentor holds the Queen's Nurse title, and I'm just lucky to have trained under her.		
+false	en	award	Golden Trowel	Golden Trowel, Midshire Builders Guild: nominated, not awarded.	Midshire Builders Guild	
+false	en	award	Teacher of the Year	The kids made me a cardboard trophy, but Teacher of the Year at Thornfield Primary went to Mr Odum.	Thornfield Primary	
+false	en	award	Dean's List	Missed the Dean's List at Coldbrook University by two marks.	Coldbrook University	
+false	en	award	Best Window Display	The shop next door walked off with Best Window Display from Averby Traders, again.	Averby Traders	
+false	en	award	Long Service Award	Left Penrose Mutual four months short of the Long Service Award.	Penrose Mutual	
+false	en	award	Rural Innovation Prize	We put in for the Rural Innovation Prize and heard nothing back from the Oxlease Trust.	the Oxlease Trust	
+false	en	award	Bursary for Excellence	Bursary for Excellence (Ellingham University) - application unsuccessful.	Ellingham University	
+false	en	award	Community Hero Award	I asked them to take my name off the Community Hero Award list, so Wendle Council gave it to the lollipop man.	Wendle Council	
+false	en	award	Apprentice of the Year	Apprentice of the Year, Holloway Timber: awarded to a colleague, D. Sefton.	Holloway Timber	
+false	en	award	Salesperson of the Quarter	You'd think with those figures I'd have been Salesperson of the Quarter, but they scrapped it that year at Hobb's Hardware.	Hobb's Hardware	
+false	en	award	Poetry Medal	Judge's table volunteer for the Poetry Medal, Ashcombe Festival.	Ashcombe Festival	
+false	en	award	Great Taste Star	Our chutney was entered for a Great Taste Star and got polite feedback instead.		
+false	en	award	Safe Driver Award	Safe Driver Award forfeited following a depot shunt, Tamsin Valley Coaches.	Tamsin Valley Coaches	
+false	en	award	Volunteer of the Year	My wife is the Volunteer of the Year at Rosemere Lodge; I drive her there.	Rosemere Lodge	
+false	en	award	Hackathon Winner	Hackathon Winner is the dream; at the Quillon Labs one my demo wouldn't even load.	Quillon Labs	
+false	en	award	Police Commendation	Recommended for a Police Commendation; recommendation not approved.		
+false	en	award	scholarship	They offered the scholarship to the girl ahead of me on the reserve list, not to me, at Saltmarsh College.	Saltmarsh College	
+false	en	did	Xero	Invoices handled by the outside accountant in Xero; my part was filing the paper copies.		
+false	en	did	Sage	I was meant to learn Sage at the garage but the owner never let anyone near it.		
+false	en	did	AutoCAD	No hands-on AutoCAD; marked up printed drawings for the drafting team.		
+false	en	did	Photoshop	My nephew does all the Photoshop for our bakery posters, I just tell him what colour.		
+false	en	did	Salesforce	Salesforce rollout cancelled before any staff, me included, received a login.		
+false	en	did	Excel	Never touched Excel on that job, it was all chalk on a board in the cold room.		
+false	en	did	Epic	Ward uses Epic; as a porter I had no access to it.		
+false	en	did	SAP	The stock was booked into SAP by the day shift, and I only unloaded the lorries.		
+false	en	did	Revit	Revit training: scheduled, then dropped when the contract ended.		
+false	en	did	QuickBooks	We talked about moving the farm books to QuickBooks and stuck with the shoebox.		
+false	en	did	Figma	Figma files produced by the agency; reviewed exported PDFs only.		
+false	en	did	Python	I'd love to say I wrote Python there, but the closest I got was watching Anil do it over his shoulder.		
+false	en	did	Canva	Turned down the offer of a Canva account and drew the menus by hand.		
+false	en	did	SIMS	Cover supervisor without SIMS access; registers taken on paper.		
+false	en	did	Jira	Honestly, Jira was the project manager's baby; I gave her updates in the corridor and she typed them in.		
+false	en	did	Shopify	Shopify store proposed for the gift shop; proposal not approved.		
+false	en	did	Sibelius	The arrangements came to me already set in Sibelius by the music librarian; I just handed out parts.		
+false	en	did	SolidWorks	SolidWorks listed on the job advert; role in practice was deburring and packing.		
+false	en	did	Tableau	A trial of Tableau ran out before I got round to opening it.		
+false	en	did	Toast	The till was Toast in the new branch, but I stayed at the old one with the cash drawer.		
+false	en	did	LexisNexis	Research requests involving LexisNexis passed to the trainee solicitor.		
+false	en	did	Moodle	I refused to put my lessons on Moodle and, to be fair, the head let me get away with it.		
+false	en	did	MATLAB	No practical experience of MATLAB.		
+false	en	did	WordPress	The parish website runs on WordPress; updates are the webmaster's job, not the clerk's.		
+false	en	did	Primavera P6	Planner maintained the programme in Primavera P6 while I ran the concrete pours.		
+false	en	did	HubSpot	HubSpot: seen in a demo, never used in post.		
+false	en	did	Lightroom	Weddings were edited in Lightroom by the second shooter, not by me.		
+false	en	did	Power BI	Keen to get started with Power BI if someone will show me.		
+false	en	did	PowerPoint	I managed three years of staff briefings without once opening PowerPoint.		
+false	en	did	Docker	Application containerised with Docker by the platform team; my remit was manual testing.		
+false	en	did		Annual accounts prepared entirely by Marsh & Lowe, our external accountants.		
+false	en	did		The rewiring was all done by a contractor while we were shut; I came back to working sockets.		
+false	en	did		Menu redesign: completed by the incoming chef after my departure.		
+false	en	did		My predecessor wrote the whole safeguarding policy and I simply inherited the folder.		
+false	en	did		Allergen audit carried out by the county inspector.		
+false	en	did		We had a lovely new rota system by January, and every bit of it was Shona's work.		
+false	en	did		Website translation outsourced to a freelance agency.		
+false	en	did		Lambing that spring was handled by the relief shepherd because I was laid up with my back.		
+false	en	did		Fleet maintenance contracted out to Cray Motors.		
+false	en	did		I'd left for Canada before anyone began cataloguing the archive, so that one's nothing to do with me.		
+false	en	did		Patient discharge letters typed and sent by the medical secretaries.		
+false	en	did		Honestly the marquee went up while I was still stuck in traffic, the scouts did the lot.		
+false	en	did		Year-end stocktake: performed by an external counting firm.		
+false	en	did		Somebody from head office came and did our whole shop refit over a weekend.		
+false	en	did		The grant bid was written from start to finish by the director; I heard about it at the party.		
+false	en	led	Led the kitchen refit	Assisted during the kitchen refit, which was led by the area manager.		
+false	en	led	Led a team of porters	I was one of a team of porters; Big Mo led us and I was glad to let him.		
+false	en	led	Led the school trip	Offered to lead the school trip, but it was cancelled for snow.		
+false	en	led	Led the night shift	Night shift member; the night shift was led by the charge nurse.		
+false	en	led	Led the harvest crew	My brother led the harvest crew that year while I drove the trailer.		
+false	en	led	Led software migration	Software migration: consulted on test cases; led by an outside contractor.		
+false	en	led	Led the union negotiations	I sat at the back during the union negotiations that Carol led.		
+false	en	led	Led the scaffold gang	Never led the scaffold gang, despite being the oldest on it.		
+false	en	led	Led the fundraising campaign	Declined the chance to lead the fundraising campaign.		
+false	en	led	Led the library relocation	Library relocation led by the county team; branch staff packed crates.		
+false	en	led	Led the sales floor	They had me down to lead the sales floor over Christmas, then I broke my ankle and Theo led it.		
+false	en	led	Led the choir tour	Hoping to lead a choir tour one day; so far I've only sung on the choir tour.		
+false	en	led	Managed the depot	Acted as clerk at the depot; never managed it.		
+false	en	led	Supervised the trainees	I was one of the trainees, not the person who supervised them.		
+false	en	led	Headed the legal team	Paralegal support to the legal team headed by R. Anand.		
+false	en	led	Ran the allergy clinic	Folk assume I ran the allergy clinic, but Dr. Pell ran it and I booked the slots.		
+false	en	led	Oversaw the bridge repairs	Traffic marshal for bridge repairs overseen by the county engineer.		
+false	en	led	Chaired the parents' association	Nearly chaired the parents' association, then lost the vote by three.		
+false	en	led	Coordinated the vaccination drive	Volunteer steward, vaccination drive (coordinated by the surgery's practice manager).		
+false	en	led	Directed the summer play	Painted flats for the summer play, directed by Mrs. Quayle.		
+false	it	job	Coordinatore infermieristico	Candidatura a Coordinatore infermieristico presso Casa di Cura Villa Ortensia: non selezionato.	Casa di Cura Villa Ortensia	
+false	it	job	Capo partita ai primi	Capo partita ai primi alla Trattoria del Mulino Storto: posizione offerta e rifiutata per motivi familiari.	Trattoria del Mulino Storto	
+false	it	job	Capocantiere	Mai stato Capocantiere: in Edilizia Brambati Sorelle ho sempre lavorato come manovale.	Edilizia Brambati Sorelle	
+false	it	job	Responsabile amministrativo	Affiancamento al Responsabile amministrativo di Ferrotubi Valsenna (ruolo non ricoperto).	Ferrotubi Valsenna	
+false	it	job	Store manager	Obiettivo professionale: diventare Store manager in un punto vendita Calzature Pelliccioni.	Calzature Pelliccioni	
+false	it	job	Vicepreside	Referente orario all'Istituto Comprensivo Gino Albarelli, senza nomina a Vicepreside.	Istituto Comprensivo Gino Albarelli	
+false	it	job	Capoturno	Periodo di prova da Capoturno in Conserve Maranello Bruni non superato.	Conserve Maranello Bruni	
+false	it	job	Fattore	Il Fattore della Tenuta Poggio Ranocchio era mio zio, io andavo solo a vendemmiare a settembre.	Tenuta Poggio Ranocchio	
+false	it	job	Autista di autoarticolati	Selezione per Autista di autoarticolati in Trasporti Quagliarella ancora in corso, nessuna assunzione finora.	Trasporti Quagliarella	
+false	it	job	Sviluppatore backend	Proposta di assunzione come Sviluppatore backend ricevuta da Nuvolari Sistemi e declinata.	Nuvolari Sistemi	
+false	it	job	Praticante avvocato	Avevo concordato di entrare come Praticante avvocato allo Studio Legale Fontanesi, poi lo studio ha chiuso prima che cominciassi.	Studio Legale Fontanesi	
+false	it	job	Curatrice	Ho fatto la guardasala al Museo Civico di Borgo Ambrato; la Curatrice era un'altra persona e io le portavo il caffè.	Museo Civico di Borgo Ambrato	
+false	it	job	Operatore socio-sanitario	Volontario in RSA Il Glicine, non inquadrato come Operatore socio-sanitario.	RSA Il Glicine	
+false	it	job	Assistente sociale	Al Comune di Roccavetusta stavo allo sportello, e la gente mi scambiava per l'Assistente sociale, cosa che non sono mai stata.	Comune di Roccavetusta	
+false	it	job	Pasticciere	Stage di osservazione di due giorni in Pasticceria Zuccalà, senza assunzione come Pasticciere.	Pasticceria Zuccalà	
+false	it	job	Direttore di filiale	Mi avevano promesso il posto di Direttore di filiale alla Cassa Rurale di Montelupino, ma è andato a un collega arrivato da fuori.	Cassa Rurale di Montelupino	
+false	it	job	Magazziniere carrellista	Magazziniere carrellista presso Logistica Ventaglio: contratto mai firmato.	Logistica Ventaglio	
+false	it	job	Guardia giurata	Da ragazzo sognavo di fare la Guardia giurata per Vigilanza Astori, poi ho preso tutt'altra strada senza mai entrarci.	Vigilanza Astori	
+false	it	job	Igienista dentale	In graduatoria come Igienista dentale al Poliambulatorio San Teodoro, mai chiamata in servizio.	Poliambulatorio San Teodoro	
+false	it	job	Maître di sala	Sostituire il Maître di sala dell'Hotel Belvedere Corsini? Me l'hanno chiesto e ho detto di no, sono rimasto cameriere.	Hotel Belvedere Corsini	
+false	it	job	Tecnico di laboratorio	Concorso per Tecnico di laboratorio presso ASL Val Perlata: idoneo non vincitore.	ASL Val Perlata	
+false	it	job	Caporeparto macelleria	Il mio compagno è Caporeparto macelleria da Supermercati Girasole, io lì ho solo fatto la spesa.	Supermercati Girasole	
+false	it	job	Geometra di cantiere	Collaborazione da Geometra di cantiere con Impresa Sottocorno prevista per il prossimo anno, non ancora avviata.	Impresa Sottocorno	
+false	it	job	Bibliotecaria	Lavoro per la cooperativa delle pulizie, non sono la Bibliotecaria della Biblioteca Ludovica Serra anche se ci passo tutte le sere.	Biblioteca Ludovica Serra	
+false	it	job	Project manager	Supporto documentale al Project manager in Ingegneria Delta Orsini, senza mai assumerne il ruolo.	Ingegneria Delta Orsini	
+false	it	study	Laurea magistrale in Farmacia	Laurea magistrale in Farmacia, Università di Castelmarino: percorso interrotto al terzo anno, titolo non conseguito.	Università di Castelmarino	
+false	it	study	Diploma di perito agrario	Diploma di perito agrario mai preso: ho lasciato l'Istituto Agrario Bonfiglioli in quarta per aiutare in stalla.	Istituto Agrario Bonfiglioli	
+false	it	study	Master in Gestione delle Risorse Umane	Ammesso al Master in Gestione delle Risorse Umane di Alta Scuola Pirandoni, iscrizione non perfezionata.	Alta Scuola Pirandoni	
+false	it	study	Laurea triennale in Infermieristica	Mia figlia sta per finire la Laurea triennale in Infermieristica all'Ateneo di Sanvitale; io ho la terza media.	Ateneo di Sanvitale	
+false	it	study	Corso serale di ragioneria	Corso serale di ragioneria all'Istituto Manzetti: frequentate solo le prime tre settimane, poi abbandonato.	Istituto Manzetti	
+false	it	study	Dottorato in Chimica industriale	Dottorato in Chimica industriale al Politecnico di Val d'Ora: domanda presentata, non ammesso.	Politecnico di Val d'Ora	
+false	it	study	Diploma alberghiero	Il Diploma alberghiero dell'Istituto Cortesi mi manca, in cucina ho imparato tutto sul campo.	Istituto Cortesi	
+false	it	study	Laurea in Giurisprudenza	Esami sostenuti per la Laurea in Giurisprudenza presso Università degli Studi di Pietralba: 11 su 27, studi non completati.	Università degli Studi di Pietralba	
+false	it	study	Scuola di specializzazione in Psicoterapia	Vorrei iscrivermi un giorno alla Scuola di specializzazione in Psicoterapia del Centro Studi Aurelia, per ora non ci sono i soldi.	Centro Studi Aurelia	
+false	it	study	Diploma di conservatorio in pianoforte	Ho studiato da privatista, niente Diploma di conservatorio in pianoforte al Conservatorio Tartaglia.	Conservatorio Tartaglia	
+false	it	study	Corso ITS in meccatronica	Corso ITS in meccatronica (ITS Meccanica Padana): posto assegnato e lasciato a un altro candidato per rinuncia.	ITS Meccanica Padana	
+false	it	study	Laurea in Architettura	Mi chiamano l'architetto per scherzo, ma la Laurea in Architettura allo IUAS di Terranera non l'ho mai finita.	IUAS di Terranera	
+false	it	study	MBA part-time	MBA part-time presso Borsari Business School: solo partecipazione all'open day.	Borsari Business School	
+false	it	study	Liceo linguistico	Liceo linguistico Elsa Varani: due anni e poi passaggio a un altro indirizzo, senza diploma linguistico.	Elsa Varani	
+false	it	study	Laurea triennale in Scienze dell'educazione	Per la Laurea triennale in Scienze dell'educazione all'Università di Fiumelungo mi ero solo informata, poi è nato il secondo figlio e non mi sono iscritta.	Università di Fiumelungo	
+false	it	study	Qualifica triennale di elettricista	Qualifica triennale di elettricista, CFP Don Raimondi: esame finale non sostenuto.	CFP Don Raimondi	
+false	it	study	Corso di laurea in Informatica	Test d'ingresso per il Corso di laurea in Informatica dell'Università di Monteferro non superato.	Università di Monteferro	
+false	it	study	Scuola di osteopatia	La Scuola di osteopatia Leonardi l'ha fatta il mio socio, io mi occupo solo delle prenotazioni.	Leonardi	
+false	it	study	Master di secondo livello in Diritto tributario	Master di secondo livello in Diritto tributario presso Fondazione Ugo Settimi: non frequentato, borsa di studio persa.	Fondazione Ugo Settimi	
+false	it	study	Diploma di grafica pubblicitaria	A scuola di grafica ci andava il mio gemello: il Diploma di grafica pubblicitaria dell'Istituto Rinaldi è suo, non mio.	Istituto Rinaldi	
+false	it	study	Laurea in Scienze forestali	Laurea in Scienze forestali prevista dal bando: requisito che non possiedo, pur avendo lavorato per Consorzio Boschi Alti.		
+false	it	study	Accademia di Belle Arti	Ho sfiorato l'Accademia di Belle Arti Clementi: ammesso, ma quell'autunno ero già in fabbrica e non ho mai cominciato.		
+false	it	study	Corso di sommelier	Corso di sommelier dell'Enoteca Scuola Vinarelli: regalo ricevuto e mai utilizzato.	Enoteca Scuola Vinarelli	
+false	it	study	Laurea magistrale in Lingue per il turismo	Non ho la Laurea magistrale in Lingue per il turismo: all'Università di Porto Sereno mi sono fermata alla triennale.	Università di Porto Sereno	
+false	it	study	Seminario teologico	Il Seminario teologico di San Brunone l'ho visitato con la parrocchia, studiarci mai.	San Brunone	
+false	it	certificate	patentino del muletto	Il patentino del muletto rilasciato da Formasicura Lombarda è scaduto e non l'ho rinnovato.	Formasicura Lombarda	
+false	it	certificate	Certificazione PMP	Certificazione PMP (Istituto Project Italia): esame in programma, non ancora sostenuto.	Istituto Project Italia	
+false	it	certificate	attestato HACCP	Al bar l'attestato HACCP dell'ente Ascom Valdarno ce l'ha la titolare, a me non l'hanno mai fatto fare.	Ascom Valdarno	
+false	it	certificate	Certificato CELTA	Certificato CELTA presso Lingua Aperta School: corso ritirato dopo la prima settimana.	Lingua Aperta School	
+false	it	certificate	Abilitazione PES/PAV	Abilitazione PES/PAV di Elettroforma Srl non posseduta.	Elettroforma Srl	
+false	it	certificate	patente nautica	La patente nautica alla Scuola Vela Maestrale l'ho tentata due volte e due volte bocciato.	Scuola Vela Maestrale	
+false	it	certificate	certificazione Cisco CCNA	Preparazione alla certificazione Cisco CCNA con NetAcademy Ferri, senza sostenere l'esame.	NetAcademy Ferri	
+false	it	certificate	Brevetto di bagnino	Brevetto di bagnino della Società Salvamento Adriatica: decaduto, oggi non sono più abilitato e non lo dichiaro.	Società Salvamento Adriatica	
+false	it	certificate	certificato BLSD	Ho assistito al corso dei colleghi per il certificato BLSD della Croce Ambra, ma io non ho fatto la prova.	Croce Ambra	
+false	it	certificate	Cambridge C1 Advanced	Cambridge C1 Advanced: punteggio insufficiente nella sessione presso British Point Verona.	British Point Verona	
+false	it	certificate	patentino fitosanitario	In azienda il patentino fitosanitario del Consorzio Agrario Lodigiano era di mio padre, e con lui se n'è andato.	Consorzio Agrario Lodigiano	
+false	it	certificate	Qualifica di saldatore TIG	Qualifica di saldatore TIG presso Istituto Saldatura Vicentino: prove non superate.		
+false	it	certificate	Certificazione AWS Solutions Architect	Certificazione AWS Solutions Architect in piano per il prossimo anno con CloudLab Torino, non ottenuta.	CloudLab Torino	
+false	it	certificate	attestato antincendio	Mi ero segnata per l'attestato antincendio di Sicurlavoro Marche, poi quel giorno avevo la febbre e non ci sono andata.	Sicurlavoro Marche	
+false	it	certificate	Abilitazione alla professione di commercialista	Abilitazione alla professione di commercialista: esame di Stato all'Università di Castelnero non superato.	Università di Castelnero	
+false	it	certificate	CQC merci	La CQC merci dell'Autoscuola Pedretti costa troppo, per adesso guido solo il furgone e non ce l'ho.	Autoscuola Pedretti	
+false	it	certificate	Certificazione ECDL Full	Certificazione ECDL Full (Centro Informatico Sabino): conseguiti solo due moduli su sette.	Centro Informatico Sabino	
+false	it	certificate	patentino di gommista	Il patentino di gommista dell'Officina Scuola Ferrante? Quello è di mio cognato, io cambio solo le mie.	Officina Scuola Ferrante	
+false	it	certificate	Certificato DITALS	Certificato DITALS dell'Ateneo per Stranieri di Collefiorito richiesto dall'annuncio e non in mio possesso.	Ateneo per Stranieri di Collefiorito	
+false	it	certificate	diploma di istruttore di nuoto	Il diploma di istruttore di nuoto della Federazione Acque Liete me l'avevano proposto, ho preferito continuare in segreteria senza prenderlo.	Federazione Acque Liete	
+false	it	certificate	Abilitazione per lavori in quota	Abilitazione per lavori in quota (Edilscuola Prato): revocata alla scadenza, non aggiornata.	Edilscuola Prato	
+false	it	certificate	certificazione Six Sigma Green Belt	Ho visto qualche video sulla certificazione Six Sigma Green Belt di Qualitas Academy, niente di più.	Qualitas Academy	
+false	it	certificate	Qualifica di accompagnatore turistico	Qualifica di accompagnatore turistico della Provincia di Rivachiara: domanda respinta.	Provincia di Rivachiara	
+false	it	certificate	tesserino di agente immobiliare	Lavorando in agenzia tutti pensano che abbia il tesserino di agente immobiliare della Camera di Commercio di Alborea, ma rispondo solo al telefono.	Camera di Commercio di Alborea	
+false	it	certificate	Certificato di massaggiatore sportivo	Certificato di massaggiatore sportivo, Scuola Kinesis Umbra: corso pagato e annullato prima dell'avvio.	Scuola Kinesis Umbra	
+false	it	award	Premio Panettone d'Oro	Premio Panettone d'Oro della Confraternita dei Fornai: candidatura senza vittoria.	Confraternita dei Fornai	
+false	it	award	Venditore dell'anno	Venditore dell'anno in Autosalone Benassi l'hanno dato a Carla, io ero secondo.	Autosalone Benassi	
+false	it	award	borsa di merito Ettore Lanzi	Borsa di merito Ettore Lanzi: non assegnata nel mio caso, la borsa di merito Ettore Lanzi andò a un compagno della Fondazione Lanzi.	Fondazione Lanzi	
+false	it	award	Menzione speciale della giuria	Finalista al concorso di Teatro Sottosopra, nessuna Menzione speciale della giuria.	Teatro Sottosopra	
+false	it	award	Stella al merito del lavoro	La Stella al merito del lavoro la ricevette mio nonno dalla Prefettura di Castelbruno, io ne conservo solo la medaglia.	Prefettura di Castelbruno	
+false	it	award	Premio Innovazione	Premio Innovazione di Confartigiani Brianza: nomination ritirata prima della selezione.	Confartigiani Brianza	
+false	it	award	Chiave d'argento	Mi piacerebbe prima o poi vincere la Chiave d'argento dell'Associazione Portieri d'Albergo, per ora non mi ha nemmeno candidato nessuno.	Associazione Portieri d'Albergo	
+false	it	award	Medaglia di bronzo al concorso Pizza in Piazza	Medaglia di bronzo al concorso Pizza in Piazza di Pro Loco Sarnello: ottenuta dalla pizzeria accanto, non dalla nostra squadra.	Pro Loco Sarnello	
+false	it	award	Premio Florence Rossetti	Proposta dal reparto per il Premio Florence Rossetti dell'Ordine Infermieri di Valbruna, non l'ho avuto.	Ordine Infermieri di Valbruna	
+false	it	award	encomio solenne	Nessun encomio solenne dal Comando di Polizia Locale di Riva: solo un grazie a voce del comandante.	Comando di Polizia Locale di Riva	
+false	it	award	Miglior tesi dell'anno	Miglior tesi dell'anno, Rotary di Montechiaro: concorso al quale non ho partecipato per scadenza dei termini.	Rotary di Montechiaro	
+false	it	award	Bandiera Verde	La Bandiera Verde di Agricoltori Uniti è andata al podere confinante, al nostro niente.	Agricoltori Uniti	
+false	it	award	Premio Giovani Traduttori	Premio Giovani Traduttori delle Edizioni Marzapane: partecipazione senza piazzamento.	Edizioni Marzapane	
+false	it	award	Dipendente del mese	Da Mobili Faraboschi il cartello Dipendente del mese non ha mai avuto la mia foto, e va benissimo così.	Mobili Faraboschi	
+false	it	award	Forchetta rossa	Forchetta rossa della Guida Sapori Erranti assegnata al ristorante dopo la mia uscita, non a me.	Guida Sapori Erranti	
+false	it	award	Premio Sicurezza in cantiere	Il Premio Sicurezza in cantiere di Cassa Edile Ligure lo aspettavamo, poi hanno annullato l'edizione.	Cassa Edile Ligure	
+false	it	award	Cavalierato al merito	Cavalierato al merito della Repubblica di Fantasia Contadina: onorificenza mai conferita.	Repubblica di Fantasia Contadina	
+false	it	award	Premio Maestro d'ascia	Il Premio Maestro d'ascia del Cantiere Navale Orlandi l'ho visto consegnare al mio capo, io reggevo la targa per la foto.	Cantiere Navale Orlandi	
+false	it	award	primo premio per il software gestionale	Hackathon di Digitale Irpino: il primo premio per il software gestionale è sfumato all'ultima votazione.	Digitale Irpino	
+false	it	award	Ambrogino del volontariato	Rifiutato l'Ambrogino del volontariato proposto dalla Consulta di Quartiere Nord, non lo risulto tra i miei premi.	Consulta di Quartiere Nord	
+false	it	did	AutoCAD	Disegni in AutoCAD affidati allo studio esterno; il mio compito era solo portarli in cantiere.		
+false	it	did	SAP	Nessuna esperienza diretta con SAP: le bolle le compilavo a mano.		
+false	it	did	Excel	Excel lo apriva la mia collega, io le dettavo le giacenze.		
+false	it	did	Photoshop	Ritocco con Photoshop: mai svolto, mansione del grafico.		
+false	it	did	Python	Il corso di Python è nella lista dei buoni propositi da tre anni, non ho ancora scritto una riga.		
+false	it	did	Zucchetti	Elaborazione paghe su Zucchetti gestita dal consulente esterno, non da me.		
+false	it	did	TeamSystem	In studio c'era TeamSystem, però la contabilità non l'ho mai toccata.		
+false	it	did	Salesforce	Salesforce: solo demo del fornitore, nessun utilizzo.		
+false	it	did	Revit	Mi avevano promesso la formazione su Revit, poi il budget è saltato e sono rimasta alle tavole di carta.		
+false	it	did	Docker	Ambienti Docker predisposti dal team infrastruttura, senza mio intervento.		
+false	it	did	Figma	Figma lo conosco di nome e poco più, i bozzetti li faccio a matita.		
+false	it	did	Moodle	Piattaforma Moodle non utilizzata nelle mie classi.		
+false	it	did	Arca Evolution	L'agenzia voleva qualcuno pratico di Arca Evolution e ho dovuto ammettere che non l'avevo mai visto.		
+false	it	did	WordPress	Sito in WordPress realizzato da un'agenzia; io fornivo soltanto le foto dei piatti.		
+false	it	did	QGIS	Valutato QGIS per la mappatura dei vigneti, mai adottato.		
+false	it	did	SolidWorks	Quello bravo con SolidWorks era Ivano, io stavo alla pressa e basta.		
+false	it	did	Kubernetes	Kubernetes: fuori dal mio ambito, non ho competenze operative.		
+false	it	did	Gamma	Del gestionale Gamma ho visto solo la schermata di accesso, la password non me l'hanno mai data.		
+false	it	did	PowerPoint	Presentazioni PowerPoint preparate dalla segreteria, non dal sottoscritto.		
+false	it	did	MATLAB	MATLAB studiato da altri nel gruppo, mai impiegato nelle mie prove.		
+false	it	did	Mailchimp	Avevo cominciato a informarmi su Mailchimp per la newsletter della libreria, ma non è mai partito niente.		
+false	it	did	Tableau	Licenza Tableau scaduta prima del mio arrivo: nessun report prodotto con quello strumento.		
+false	it	did	OpenDental	Allo studio usano OpenDental in segreteria, io sono alla poltrona e non ci metto mano.		
+false	it	did	Primavera P6	Cronoprogrammi in Primavera P6: non di mia competenza.		
+false	it	did	Linux	Se mi chiede di Linux, le dico la verità: non l'ho mai installato né usato per lavoro.		
+false	it	did	Canva	Locandine in Canva curate dagli stagisti, senza il mio contributo.		
+false	it	did	Jira	Prova di Jira annullata dal cliente, quindi non ci ho mai lavorato.		
+false	it	did	Easyfatt	Le fatture con Easyfatt le faceva mia moglie, io al massimo scaricavo la merce.		
+false	it	did	HEC-RAS	Simulazioni idrauliche con HEC-RAS: delegate integralmente a un consulente.		
+false	it	did	Cubase	Cubase ce l'ha il fonico, io suono e me ne vado.		
+false	it	did		Inventario annuale eseguito interamente da una ditta esterna.		
+false	it	did		La potatura del frutteto la facevano i braccianti del vicino, io stavo a guardare dalla finestra dell'ufficio.		
+false	it	did		Progettazione dell'impianto elettrico curata dal perito dell'impresa, non da me.		
+false	it	did		I turni di reparto li compilava la caposala, a me arrivavano già fatti.		
+false	it	did		Menu degli allergeni redatto dallo chef precedente.		
+false	it	did		Il ricorso lo scrisse per intero l'avvocata Molinari, io mi limitai a sapere che era stato depositato.		
+false	it	did		Migrazione del server di posta svolta da un fornitore, senza il mio coinvolgimento.		
+false	it	did		La recita di fine anno l'hanno messa in piedi le altre maestre mentre ero in maternità.		
+false	it	did		Manutenzione straordinaria della caldaia affidata al centro assistenza.		
+false	it	did		Il restauro dell'affresco è tutto merito della squadra di Firenze, noi custodi aprivamo e chiudevamo il portone.		
+false	it	did		Bilancio sociale della cooperativa: stesura completa a cura di un consulente.		
+false	it	did		Quel tetto l'ha rifatto mio fratello da solo, io quell'estate lavoravo al mare.		
+false	it	did		Campagna di richiamo vaccinale condotta dal personale dell'ASL, non dal nostro ambulatorio.		
+false	it	did		Le vetrine di Natale? Opera della vetrinista, mai messo un festone in vita mia lì dentro.		
+false	it	did		Collaudo delle linee di imbottigliamento eseguito dai tecnici del costruttore.		
+false	it	led	Guidato il rifacimento	Non ho guidato il rifacimento della cucina: quello è stato il lavoro dello chef, io pelavo patate.		
+false	it	led	Coordinato il trasloco	Il trasloco dell'archivio comunale lo ha coordinato la dirigente; non sono io ad aver coordinato il trasloco.		
+false	it	led	Gestito un team	Mai gestito un team: in officina rispondo soltanto del mio banco.		
+false	it	led	Diretto il coro	Ho cantato per anni in parrocchia, ma non ho mai diretto il coro.		
+false	it	led	Supervisionato i lavori	Supervisionato i lavori: no, li ha seguiti il direttore tecnico e io archiviavo i verbali.		
+false	it	led	Guidato la migrazione	Avrei dovuto aver guidato la migrazione al nuovo gestionale, ma il progetto è stato cancellato prima di partire.		
+false	it	led	Coordinato i volontari	Affiancamento a chi ha coordinato i volontari della mensa, senza responsabilità proprie.		
+false	it	led	Gestito il magazzino	Il magazzino non l'ho gestito io, ho solo coperto la pausa pranzo del responsabile.		
+false	it	led	Diretto la fienagione	Si potrebbe pensare che abbia diretto la fienagione, invece guidavo il trattore dove mi diceva il mezzadro.		
+false	it	led	Guidato la trattativa sindacale	Guidato la trattativa sindacale il delegato anziano; la mia presenza era da semplice uditore.		
+false	it	led	Organizzato e condotto le riunioni	Proposta di affidarmi il ruolo per cui avrei organizzato e condotto le riunioni di équipe: rifiutata.		
+false	it	led	Capitanato la squadra	Alla gara di soccorso non ho capitanato la squadra, ero la riserva.		
+false	it	led	Coordinato il cantiere	Coordinato il cantiere di via Roncaglia: incarico di un altro geometra, non mio.		
+false	it	led	Guidato il reparto	Che io abbia guidato il reparto durante l'emergenza è una leggenda, c'era la dottoressa Sironi e io eseguivo.		
+false	it	led	Gestito la campagna	Gestito la campagna promozionale: attività interamente dell'ufficio marketing, non mia.		
+false	it	led	Supervisionato gli apprendisti	Nel salone non ho supervisionato gli apprendisti, anche se qualche consiglio sul phon l'ho dato.		
+false	it	led	Diretto lo spettacolo	La compagnia mi aveva chiesto se volevo aver diretto lo spettacolo di primavera in locandina senza averlo fatto, e ho detto di no.		
+false	it	led	Coordinato le spedizioni	Coordinato le spedizioni natalizie: solo in programma per l'anno venturo.		
+false	it	led	Guidato l'audit	L'audit di qualità l'avrebbe dovuto preparare il mio gruppo, ma non ho guidato l'audit: ero in ferie.		
+false	it	led	Gestito la transizione	Gestito la transizione al registro elettronico? Macché, ci ha pensato il collega di matematica.		
+true	en	job	Staff Nurse	Staff Nurse, Ashgrove Community Hospital, Mar 2018 - present	Ashgrove Community Hospital	
+true	en	job	Sous Chef	Sous Chef | The Copper Ladle, Whitby | 2019–2023	The Copper Ladle	
+true	en	job	Site Foreman	Site Foreman at Brannock & Sons Construction (June 2015 to Aug 2021)	Brannock & Sons Construction	
+true	en	job	Office Administrator	2020 - 2022: Office Administrator, Pellway Insurance Brokers	Pellway Insurance Brokers	
+true	en	job	ASSISTANT STORE MANAGER	ASSISTANT STORE MANAGER – Hollins Homeware, Leeds (FT)  09/2016–01/2020	Hollins Homeware	
+true	en	job	Year 4 Class Teacher	Year 4 Class Teacher, St. Oda's Primary School, Sept 2017 – July 2022	St. Oda's Primary School	
+true	en	job	CNC Machine Operator	CNC Machine Operator - Varnley Precision Ltd. - nights, 4 on 4 off - 2014-2019	Varnley Precision Ltd.	
+true	en	job	Dairy Herd Assistant	Dairy Herd Assistant, Low Fell Farm (seasonal, 2012 & 2013)	Low Fell Farm	
+true	en	job	HGV Class 1 Driver	HGV Class 1 Driver @ Keldray Haulage, 2016 to date	Keldray Haulage	
+true	en	job	Junior Software Developer	Junior Software Developer, Quillet Labs — Remote — Jan 2022 to Oct 2023	Quillet Labs	
+true	en	job	Paralegal	Paralegal, Residential Conveyancing, Marrow Finch Solicitors, 2019-21	Marrow Finch Solicitors	
+true	en	job	Collections Assistant	Collections Assistant (part-time, 22.5 hrs) – Tidewater Maritime Museum	Tidewater Maritime Museum	
+true	en	job	Home Care Worker	Home Care Worker | BrightHearth Care | Apr 2020 - Present	BrightHearth Care	
+true	en	job	Revenues and Benefits Officer	Revenues and Benefits Officer, Carrowmere Borough Council (2013–2018)	Carrowmere Borough Council	
+true	en	job	Apprentice Electrician	Apprentice Electrician, J. Ostrowe Electrical, 2017 - 2020	J. Ostrowe Electrical	
+true	en	job	Head Barista	I was Head Barista at Fennel Street Coffee for about two and a half years before I moved up north.	Fennel Street Coffee	
+true	en	job	Pharmacy Dispenser	So after college I got a job as a Pharmacy Dispenser at Nettleby Chemists, and I stayed there nearly six years.	Nettleby Chemists	
+true	en	job	bus driver	I've been a bus driver with Greyfold Transit since 2011, mostly on the school runs and the 42.	Greyfold Transit	
+true	en	job	teaching assistant	Before this I worked as a teaching assistant at Larkhill Academy, one-to-one with a lad in Year 9.	Larkhill Academy	
+true	en	job	warehouse team leader	My last role was warehouse team leader at Ombry Logistics, on the late shift.	Ombry Logistics	
+true	en	job	Veterinary Receptionist	Veterinary Receptionist, Paws & Claws Surgery (maternity cover, 11 months)	Paws & Claws Surgery	
+true	en	job	Quality Control Technician	Sep 2021 – Feb 2024   Quality Control Technician   Selwyn Foods plc	Selwyn Foods plc	
+true	en	job	Freelance Illustrator	Freelance Illustrator, self-employed, 2015 onwards		
+true	en	job	Senior Lettings Negotiator	Senior Lettings Negotiator, Arden Vale Estates, Bristol. Promoted after 14 months.	Arden Vale Estates	
+true	en	job	Security Officer	Security Officer (SIA licensed), Northgate Retail Park, contracted via Halberd Guarding	Halberd Guarding	
+true	en	study	BSc (Hons) Adult Nursing	BSc (Hons) Adult Nursing, University of Wrenfield, 2:1, 2017	University of Wrenfield	
+true	en	study	Level 3 Diploma in Professional Cookery	Level 3 Diploma in Professional Cookery – Saltmarsh College (2016)	Saltmarsh College	
+true	en	study	HNC in Construction Management	HNC in Construction Management, Drayford Technical College, day release 2018-2020	Drayford Technical College	
+true	en	study	A-levels in Biology, Chemistry and Maths	A-levels in Biology, Chemistry and Maths (A, B, B), Hexley Sixth Form	Hexley Sixth Form	
+true	en	study	BA English Literature and History	BA English Literature and History | Calloway University | First Class	Calloway University	
+true	en	study	PGCE Primary	PGCE Primary (with QTS), Institute of Education at Morvale, 2016-17	Institute of Education at Morvale	
+true	en	study	LLB Law	LLB Law, University of East Harrow, graduated 2018	University of East Harrow	
+true	en	study	MSc Data Science	MSc Data Science (part-time), Kingsmere University, 2024 - present	Kingsmere University	ongoing
+true	en	study	Level 2 Diploma in Agriculture	Level 2 Diploma in Agriculture, Rowan Land-Based College, Distinction	Rowan Land-Based College	
+true	en	study	GCSEs	9 GCSEs incl. English and Maths, Thornby High School, 2009	Thornby High School	
+true	en	study	Foundation Degree in Early Years	Currently studying: Foundation Degree in Early Years at Bexmoor College, evenings	Bexmoor College	ongoing
+true	en	study	NVQ Level 3 in Electrotechnical Services	NVQ Level 3 in Electrotechnical Services; Penrow Skills Centre; completed 2020	Penrow Skills Centre	
+true	en	study	Higher National Diploma in Computing	Higher National Diploma in Computing - Ashcombe Polytechnic - Merit	Ashcombe Polytechnic	
+true	en	study	MA Museum Studies	MA Museum Studies, University of Calder Bay (dissertation on community archives)	University of Calder Bay	
+true	en	study	Access to Higher Education Diploma (Health)	Access to Higher Education Diploma (Health), Westholme Adult Learning, 2019	Westholme Adult Learning	
+true	en	study	Certificate in Bookkeeping	I did a Certificate in Bookkeeping at night school at Orley College while the kids were small.	Orley College	
+true	en	study	degree in mechanical engineering	I've got a degree in mechanical engineering from Stanmoor University, finished in 2014.	Stanmoor University	
+true	en	study	Open University degree in psychology	I'm still working through an Open University degree in psychology, two modules to go.	Open University	ongoing
+true	en	study	Level 3 in Health and Social Care	I finished my Level 3 in Health and Social Care at Fairlop College the summer before last.	Fairlop College	
+true	en	study	City & Guilds Diploma in Bricklaying	City & Guilds Diploma in Bricklaying (Level 2), Mossgate College, 2011–2013	Mossgate College	
+true	en	certificate	Level 2 Food Hygiene Certificate	Level 2 Food Hygiene Certificate (Highfern Training, renewed 2023)	Highfern Training	
+true	en	certificate	CSCS Skilled Worker Card	CSCS Skilled Worker Card, valid to 2027		
+true	en	certificate	First Aid at Work	First Aid at Work (3-day), St Aubin Training Services, exp. 05/2025	St Aubin Training Services	
+true	en	certificate	IPAF 3a & 3b	IPAF 3a & 3b – mobile elevating work platforms		
+true	en	certificate	Counterbalance Forklift Licence	Counterbalance Forklift Licence, RTITB accredited, obtained at Ombry Logistics	Ombry Logistics	
+true	en	certificate	PA1 and PA6 spraying certificates	PA1 and PA6 spraying certificates		
+true	en	certificate	AAT Level 3 Diploma in Accounting	AAT Level 3 Diploma in Accounting, Brightwell Finance School, 2021	Brightwell Finance School	
+true	en	certificate	PRINCE2 Foundation	PRINCE2 Foundation (2019)		
+true	en	certificate	Driver CPC	Driver CPC: 35 hrs periodic training up to date		
+true	en	certificate	18th Edition Wiring Regulations	18th Edition Wiring Regulations (BS 7671) - Penrow Skills Centre	Penrow Skills Centre	
+true	en	certificate	Certificate in Manual Handling	Certificate in Manual Handling and People Moving, issued by BrightHearth Care	BrightHearth Care	
+true	en	certificate	Enhanced DBS certificate	Enhanced DBS certificate, on the update service		
+true	en	certificate	Personal Licence	I got my Personal Licence through Carrowmere Borough Council when I started running the bar on weekends.	Carrowmere Borough Council	
+true	en	certificate	Level 3 Paediatric First Aid	I also hold Level 3 Paediatric First Aid, I did that with Little Acorns Training last spring.	Little Acorns Training	
+true	en	certificate	AWS Certified Cloud Practitioner	AWS Certified Cloud Practitioner — passed Nov 2022		
+true	en	award	Employee of the Month	Employee of the Month, March 2021, Hollins Homeware	Hollins Homeware	
+true	en	award	Apprentice of the Year	Apprentice of the Year 2019 – J. Ostrowe Electrical	J. Ostrowe Electrical	
+true	en	award	Chef's Medal	Awarded the Chef's Medal at Saltmarsh College for highest practical mark.	Saltmarsh College	
+true	en	award	Safe Driver Award	Safe Driver Award (10 years, no at-fault incidents), Keldray Haulage	Keldray Haulage	
+true	en	award	Dean's List	Dean's List, Kingsmere University, 2023/24	Kingsmere University	
+true	en	award	Silver Award for Customer Care	Silver Award for Customer Care – Arden Vale Estates annual staff awards	Arden Vale Estates	
+true	en	award	Carer of the Year	Named Carer of the Year by BrightHearth Care, 2022 (nominated by two families)	BrightHearth Care	
+true	en	award	Duke of Edinburgh Gold Award	Duke of Edinburgh Gold Award, 2010		
+true	en	award	Unsung Hero award	Funny story, I actually won the Unsung Hero award at Larkhill Academy the year I left.	Larkhill Academy	
+true	en	award	Highly Commended	Highly Commended, Best Young Stockman, Fellside Agricultural Show	Fellside Agricultural Show	
+true	en	did		Carried out medication rounds for a 28-bed elderly care ward, days and nights.		
+true	en	did	EMIS Web	Booked appts and updated patient records in EMIS Web (approx. 60 calls a day).		
+true	en	did		Prepped veg, sauces and stocks for up to 140 covers on Sundays.		
+true	en	did		Daily fridge/freezer temp checks; allergen matrix kept up to date.		
+true	en	did	AutoCAD	Drew up revised drainage layouts in AutoCAD for two housing plots.		
+true	en	did		Laid blockwork and facing brick on a 36-unit development, incl. garden walls.		
+true	en	did	Sage 50,Excel	Processed supplier invoices in Sage 50 and reconciled statements in Excel.		
+true	en	did	Xero	Monthly VAT returns + payroll for 14 staff using Xero		
+true	en	did		Cashing up, banking, and end-of-day Z reports.		
+true	en	did		Merchandised seasonal displays; upsold warranties (top 3 in region, Q4).		
+true	en	did	Google Classroom	Set and marked homework through Google Classroom for a class of 31.		
+true	en	did		Planned phonics lessons and ran small-group reading interventions 3x weekly.		
+true	en	did	Fanuc	Set, ran and proved out parts on Fanuc controlled lathes, tolerances to ±0.01mm.		
+true	en	did	SAP	Booked finished goods into SAP at end of each shift.		
+true	en	did		Milking 180 Holsteins twice daily, plus calf rearing and mucking out.		
+true	en	did	John Deere Operations Center	Logged field work and spray records in John Deere Operations Center.		
+true	en	did		Multi-drop deliveries across the North West, up to 18 drops/day, ADR loads.		
+true	en	did	Microlise	Completed walk-round checks and defect reports on the Microlise handheld.		
+true	en	did	React,TypeScript	Built the customer account pages in React and TypeScript.		
+true	en	did	PostgreSQL	Rewrote slow PostgreSQL queries, cutting report load from 40s to 3s.		
+true	en	did	Jenkins,Docker	Moved our nightly builds from Jenkins to Docker-based runners.		
+true	en	did	Git	Code reviews, bug fixing, releases tagged in Git.		
+true	en	did	Clio	Opened new matters and kept time recording current in Clio.		
+true	en	did		Drafted TR1s, raised searches, reported on title to buyers.		
+true	en	did		Condition-checked and repacked loaned objects (ceramics, textiles, ship models).		
+true	en	did	Adlib	Catalogued 1,200 photographs in Adlib with provenance notes.		
+true	en	did		Personal care, meal prep and meds prompts for 6-7 clients per round.		
+true	en	did		Wrote up visit notes and flagged safeguarding concerns to the duty manager.		
+true	en	did		Assessed discretionary hardship claims; ~45 cases a week.		
+true	en	did	Northgate Revenues	Amended council tax accounts and issued new bills using Northgate Revenues.		
+true	en	did		1st & 2nd fix on new builds; consumer unit changes; test sheets.		
+true	en	did	Square	Ran the till on Square and did the weekly milk and bean order.		
+true	en	did	ProScript	Labelled and assembled scripts on ProScript, then passed them for accuracy check.		
+true	en	did		Restocked shelves, rotated dates, dealt with returns.		
+true	en	did	RoadRunner	Planned school-run timings in RoadRunner and fed back on problem stops.		
+true	en	did		Kept vehicle clean, issued tickets, helped wheelchair users board.		
+true	en	did	Manhattan WMS	Picked and packed to 99.6% accuracy using Manhattan WMS.		
+true	en	did		Sampled product every 30 mins: weights, seals, metal detector verification.		
+true	en	did	Minitab	Produced SPC charts in Minitab for the weekly quality meeting.		
+true	en	did	Procreate,Adobe Illustrator	Illustrated two picture books in Procreate, with cover lettering finished in Adobe Illustrator.		
+true	en	did	InDesign	Laid out a 48pp exhibition leaflet in InDesign.		
+true	en	did	Reapit	Arranged viewings, referencing and check-ins; all logged on Reapit.		
+true	en	did		Night patrols, key holding, CCTV monitoring, incident log.		
+true	en	did	Canva	Designed the salon's price lists and Instagram posts in Canva.		
+true	en	did		Cut, coloured and styled; built up a regular client book of about 90.		
+true	en	did		MOT prep, brake and clutch replacement, diagnostics on light commercials.		
+true	en	did	Autodata	Looked up torque settings and service schedules in Autodata.		
+true	en	did	Outlook	Managed two directors' diaries in Outlook & booked all travel.		
+true	en	did		Franking, filing, reception cover, ordering stationery.		
+true	en	did	PowerPoint,Teams	Delivered induction sessions over Teams with my own PowerPoint decks.		
+true	en	did		Sewed alterations and repairs - hems, zips, bridal bustles.		
+true	en	did	Revit	Modelled the MEP coordination for a school extension in Revit.		
+true	en	did		Grounds maintenance for 11 council parks: mowing, strimming, hedge cutting, litter.		
+true	en	did		Sterilised instruments and set up surgery between patients.		
+true	en	did	R4	Charted and took notes chairside in R4 while the dentist worked.		
+true	en	did		Honestly most of my day was changing beds, bathing residents and just sitting with them.		
+true	en	did		I did all the pastry and desserts myself, about sixty a night on a weekend.		
+true	en	did	Tableau	I built the sales dashboards in Tableau that the area managers still use.		
+true	en	did		I used to strip and refit kitchens, mostly for housing association properties.		
+true	en	did	Zendesk	I answered customer tickets in Zendesk, maybe fifty or sixty a day at Christmas.		
+true	en	did	Python	I wrote a little Python script that renamed and sorted all our survey photos.		
+true	en	did		On a typical shift I'd triage walk-ins, take obs and do dressings.		
+true	en	did		I looked after the allotment project and taught the residents how to grow salad crops.		
+true	en	did	QuickBooks	I did the books on QuickBooks for my brother's plastering firm, quarterly returns and all.		
+true	en	did		I ran the Friday fish delivery round on my own, about seventy households.		
+true	en	did		Then I went round the units fixing snags before handover.		
+true	en	did	SolidWorks	I redesigned the jig in SolidWorks and it took about a minute off every changeover.		
+true	en	did		Translated discharge leaflets into Polish for the outpatient clinic.		
+true	en	did	WordPress,Mailchimp	Updated the theatre website in WordPress; sent monthly newsletter via Mailchimp (3,400 subscribers).		
+true	en	led		Led a team of 8 HCAs on nights, incl. rotas and supervisions.		
+true	en	led		Ran the kitchen in the head chef's absence (brigade of 5).		
+true	en	led		Supervised 12 operatives and 3 subcontractors across two sites; chaired toolbox talks.		
+true	en	led		Line managed four admin staff: 1:1s, appraisals, holiday cover.		
+true	en	led		Head of Year group of three teachers; coordinated the Y4 residential.		
+true	en	led		Shift lead for packing line 3 (14 people), handovers and target tracking.		
+true	en	led		Managed the whole refit of the shop floor from quotes to reopening, £42k budget.		
+true	en	led		Mentored two apprentices through to qualification.		
+true	en	led		Sole charge of lambing for 420 ewes, directing two seasonal workers.		
+true	en	led		I was in charge of the Saturday team, usually six of us, and I trained every new starter.		
+true	en	led		I headed up the move to the new case system, start to finish, for the whole office.		
+true	en	led		Coordinated a volunteer crew of 25 for the summer arts festival.		
+true	en	helped		Assisted the physio with patient transfers and mobility exercises.		
+true	en	helped		Helped out front of house when we were short, clearing and running food.		
+true	en	helped	SharePoint	Supported the migration of 6 yrs of HR files to SharePoint.		
+true	en	helped		Part of the crew that re-roofed the old corn exchange.		
+true	en	helped	Jira	Contributed to sprint planning and triaged the backlog in Jira alongside the product owner.		
+true	en	helped		I helped the librarian run the under-fives rhyme time every Tuesday.		
+true	en	helped	Excel	Assisted with the annual stock take, keying counts into Excel.		
+true	en	helped		I pitched in on the flu jab clinics, checking people in and doing the paperwork.		
+true	en	did		Portioned and plated meals for 300 pupils & washed down the servery afterwards.		
+true	it	job	Infermiera	Infermiera, RSA Villa dei Tigli (Pavia) – marzo 2018 / oggi	RSA Villa dei Tigli	
+true	it	job	Aiuto cuoco	Aiuto cuoco presso Trattoria Da Berto, 2019-2021	Trattoria Da Berto	
+true	it	job	Muratore specializzato	Muratore specializzato - Edilnova Carpenteria S.r.l. - dal 2012 al 2020	Edilnova Carpenteria S.r.l.	
+true	it	job	Impiegata amministrativa	2016 – 2023  Impiegata amministrativa · Studio Rag. Ferlini & Associati	Studio Rag. Ferlini & Associati	
+true	it	job	Commesso di ferramenta	Commesso di ferramenta, Ferramenta Il Bullone, Cuneo (part-time, 24h/sett.)	Ferramenta Il Bullone	
+true	it	job	Collaboratrice scolastica	Collaboratrice scolastica – I.C. "Rosa Parini" di Collefiume, supplenze 2020/21 e 2021/22	I.C. "Rosa Parini" di Collefiume	
+true	it	job	Operaio addetto al confezionamento	Operaio addetto al confezionamento, Pastificio Molinari Sud, turni su 3 (06-14 / 14-22 / 22-06)	Pastificio Molinari Sud	
+true	it	job	Bracciante agricolo stagionale	Bracciante agricolo stagionale | Az. Agr. Podere Sant'Elmo | vendemmie 2017, 2018, 2019	Az. Agr. Podere Sant'Elmo	
+true	it	job	Autista di autobus di linea	Autista di autobus di linea - Trasporti Valverde S.p.A. (da settembre 2015)	Trasporti Valverde S.p.A.	
+true	it	job	Sviluppatore back-end	Sviluppatore back-end @ Nuvolaria Software, Torino, 01/2021 - 06/2024	Nuvolaria Software	
+true	it	job	Praticante avvocato	Praticante avvocato presso lo Studio Legale Bassani-Orlandi (18 mesi)	Studio Legale Bassani-Orlandi	
+true	it	job	Bibliotecaria	Bibliotecaria, Biblioteca civica di Montalbo, contratto a tempo determinato 2022-2023.	Biblioteca civica di Montalbo	
+true	it	job	Operatore socio-sanitario	Operatore socio-sanitario – Cooperativa Sociale L'Aquilone, assistenza domiciliare, 2014→2022	Cooperativa Sociale L'Aquilone	
+true	it	job	Vigile del fuoco volontario	Vigile del fuoco volontario presso il Distaccamento di Roccaverde dal 2011	Distaccamento di Roccaverde	
+true	it	job	Barista	Ho fatto la Barista al Caffè Centrale Mirò per quasi quattro anni, soprattutto il turno del mattino.	Caffè Centrale Mirò	
+true	it	job	magazziniere	Sono stato magazziniere da Logistica Fratelli Danesi dal 2019 fino all'anno scorso, poi il magazzino si è trasferito.	Logistica Fratelli Danesi	
+true	it	job	receptionist notturno	Guardi, il mio ultimo posto è stato come receptionist notturno all'Hotel Belvedere Azzurro, due stagioni intere.	Hotel Belvedere Azzurro	
+true	it	job	Parrucchiera	Parrucchiera, Salone "Ciocche Ribelli", Ancona. Apprendistato e poi assunzione (2013-2019)	Salone "Ciocche Ribelli"	
+true	it	job	Tecnico di radiologia	Tecnico di radiologia – Poliambulatorio San Cosimo, Lecce, dal 04/2017 a oggi	Poliambulatorio San Cosimo	
+true	it	job	Geometra di cantiere	Geometra di cantiere c/o Impresa Costruzioni Zanella (2008-2016)	Impresa Costruzioni Zanella	
+true	it	job	Educatrice di asilo nido	Educatrice di asilo nido, Nido "Il Girotondo Blu" – sostituzione maternità, 11 mesi	Nido "Il Girotondo Blu"	
+true	it	job	Addetto allo sportello	Addetto allo sportello, Comune di Pratolungo, Ufficio Anagrafe (concorso 2019)	Comune di Pratolungo	
+true	it	job	fornaio	All'inizio facevo il fornaio al Panificio Spiga d'Oro, attaccavo alle tre di notte.	Panificio Spiga d'Oro	
+true	it	job	Saldatore TIG	Saldatore TIG / Officine Meccaniche Bertoldi snc / 2020 - in corso	Officine Meccaniche Bertoldi snc	
+true	it	job	Guida museale	Guida museale presso il Museo della Seta di Borgo Alto, weekend e festivi, 2021-2022	Museo della Seta di Borgo Alto	
+true	it	study	Diploma di perito meccanico	Diploma di perito meccanico, ITIS "G. Ferraris Nuovo", 2009 - voto 78/100	ITIS "G. Ferraris Nuovo"	
+true	it	study	Laurea triennale in Lettere	Laurea triennale in Lettere – Università degli Studi di Castelmora, 2015	Università degli Studi di Castelmora	
+true	it	study	Laurea magistrale in Giurisprudenza	2019: Laurea magistrale in Giurisprudenza, Ateneo di Vallechiara, 104/110	Ateneo di Vallechiara	
+true	it	study	Diploma alberghiero, indirizzo cucina	Diploma alberghiero, indirizzo cucina (IPSSAR Martini-Lodi, 2018)	IPSSAR Martini-Lodi	
+true	it	study	Licenza media	Licenza media conseguita presso la Scuola Secondaria "E. Loi" nel 1996	Scuola Secondaria "E. Loi"	
+true	it	study	Laurea in Infermieristica	Laurea in Infermieristica, Università di Monte Sereno, tesi sulle lesioni da pressione	Università di Monte Sereno	
+true	it	study	Diploma di ragioneria	Ho preso il Diploma di ragioneria all'Istituto Einaudi Bassa nel 2004, alle serali.	Istituto Einaudi Bassa	
+true	it	study	Master di II livello in Sicurezza informatica	Master di II livello in Sicurezza informatica — Politecnico di Serravalle (2022)	Politecnico di Serravalle	
+true	it	study	Qualifica triennale di operatore elettrico	Qualifica triennale di operatore elettrico, CFP Don Alberti, 2014	CFP Don Alberti	
+true	it	study	Corso di laurea in Scienze dell'educazione	Iscritta al Corso di laurea in Scienze dell'educazione presso l'Università di Fontanelle (2° anno, in corso)	Università di Fontanelle	ongoing
+true	it	study	diploma serale di perito agrario	Sto ancora frequentando il diploma serale di perito agrario all'Istituto Agrario Le Querce, mi manca un anno.	Istituto Agrario Le Querce	ongoing
+true	it	study	Dottorato di ricerca in Chimica	Dottorato di ricerca in Chimica, Università di Castelmora – dal 2024, tuttora in corso	Università di Castelmora	ongoing
+true	it	study	Laurea magistrale in Architettura	Laurea magistrale in Architettura (laureanda), Ateneo di Vallechiara; discussione prevista luglio 2027	Ateneo di Vallechiara	ongoing
+true	it	study	Diploma di liceo scientifico	Diploma di liceo scientifico - Liceo "Ada Lenti" - 2011	Liceo "Ada Lenti"	
+true	it	study	Diploma di conservatorio in pianoforte	Diploma di conservatorio in pianoforte, Conservatorio Arcangeli di Romasco, 2007	Conservatorio Arcangeli di Romasco	
+true	it	study	corso per operatore socio-sanitario	Poi ho fatto il corso per operatore socio-sanitario all'ente Formazione Ponte, mille ore con il tirocinio.	Formazione Ponte	
+true	it	study	Maturità classica	Maturità classica, Liceo Ginnasio "T. Varni" (60/60)	Liceo Ginnasio "T. Varni"	
+true	it	study	ITS in Logistica e trasporti	ITS in Logistica e trasporti, Fondazione ITS Mare Aperto, biennio 2019-21.	Fondazione ITS Mare Aperto	
+true	it	study	Laurea triennale in Fisioterapia	Laurea triennale in Fisioterapia - Univ. di Monte Sereno - 110 e lode	Univ. di Monte Sereno	
+true	it	study	Diploma di grafica pubblicitaria	Diploma di grafica pubblicitaria presso l'Istituto Professionale Colori Vivi, anno 2017	Istituto Professionale Colori Vivi	
+true	it	certificate	Attestato HACCP	Attestato HACCP (rinnovo 2025), rilasciato da Sicurform Italia	Sicurform Italia	
+true	it	certificate	Patentino per carrello elevatore	Patentino per carrello elevatore – ente Formasicuro, 03/2023	Formasicuro	
+true	it	certificate	Corso antincendio rischio medio	Corso antincendio rischio medio, 8 ore, CPT Edile di Cuneo	CPT Edile di Cuneo	
+true	it	certificate	ECDL Full Standard	ECDL Full Standard conseguita presso il Centro Studi Alfa Nord (2012)	Centro Studi Alfa Nord	
+true	it	certificate	Certificazione Cambridge B2 First	Certificazione Cambridge B2 First, sede d'esame British Corner School, 2019	British Corner School	
+true	it	certificate	abilitazione PES-PAV	Ho l'abilitazione PES-PAV per i lavori elettrici, me l'ha data Elettroform Lab l'anno scorso.	Elettroform Lab	
+true	it	certificate	BLSD per operatori laici	BLSD per operatori laici - Associazione Cuore Pronto - valido fino al 2027	Associazione Cuore Pronto	
+true	it	certificate	Patentino fitosanitario	Patentino fitosanitario (uso e acquisto), Consorzio Agrario Pianalta	Consorzio Agrario Pianalta	
+true	it	certificate	CQC merci	CQC merci, Autoscuola Il Volante, scadenza 09/2028	Autoscuola Il Volante	
+true	it	certificate	AWS Certified Cloud Practitioner	AWS Certified Cloud Practitioner (2023)		
+true	it	certificate	Certificato di addetto al primo soccorso	Certificato di addetto al primo soccorso aziendale gruppo B, Studio Medilav	Studio Medilav	
+true	it	certificate	corso PLE	Ho fatto anche il corso PLE, quello per le piattaforme aeree, con la Scuola Edile Valmarina.	Scuola Edile Valmarina	
+true	it	certificate	DITALS di I livello	DITALS di I livello, Centro Lingue Ponte Vecchio di Borgo Alto, 2021	Centro Lingue Ponte Vecchio di Borgo Alto	
+true	it	certificate	SAB	SAB per la somministrazione di alimenti e bevande – Confesercenti Valverde	Confesercenti Valverde	
+true	it	certificate	Attestato di frequenza per preposti	Attestato di frequenza per preposti (D.Lgs. 81/08), Sicurform Italia, 12h	Sicurform Italia	
+true	it	award	Primo premio "Pane dell'anno"	Primo premio "Pane dell'anno" alla Fiera dei Sapori di Collefiume, 2019	Fiera dei Sapori di Collefiume	
+true	it	award	Borsa di studio per merito	Borsa di studio per merito assegnata dalla Fondazione Carlo Vinti (a.a. 2013/14)	Fondazione Carlo Vinti	
+true	it	award	Encomio solenne	Encomio solenne del Comune di Pratolungo per l'intervento durante l'alluvione del 2023	Comune di Pratolungo	
+true	it	award	Dipendente dell'anno	Dipendente dell'anno 2022 – Supermercati Risparmio Più	Supermercati Risparmio Più	
+true	it	award	Menzione speciale	Menzione speciale al concorso letterario "Righe di Lago" (2020)	concorso letterario "Righe di Lago"	
+true	it	award	secondo posto	Nel 2018 ho preso il secondo posto al trofeo regionale di acconciatura organizzato da Accademia Forbici d'Argento.	Accademia Forbici d'Argento	
+true	it	award	Premio Sicurezza in Cantiere	Premio Sicurezza in Cantiere, conferito da Impresa Costruzioni Zanella, 2015	Impresa Costruzioni Zanella	
+true	it	award	Premio di laurea "M. Sereni"	Premio di laurea "M. Sereni", Ordine degli Ingegneri di Serravalle	Ordine degli Ingegneri di Serravalle	
+true	it	award	Medaglia d'oro	Medaglia d'oro per 50 donazioni, AVIS di Roccaverde	AVIS di Roccaverde	
+true	it	award	premio qualità	Due anni fa l'azienda, la Officine Meccaniche Bertoldi, mi ha dato il premio qualità perché avevo zero scarti.	Officine Meccaniche Bertoldi	
+true	it	did		Somministrazione della terapia orale e intramuscolare a 30 ospiti per turno.		
+true	it	did	SAP	Registrazione di circa 200 fatture passive al mese in SAP.		
+true	it	did	Excel	Preparavo i turni del personale su Excel, ferie e permessi compresi.		
+true	it	did		Preparazione della linea antipasti e pulizia della cella frigo a fine servizio.		
+true	it	did	AutoCAD	Rilievi in cantiere e restituzione delle planimetrie con AutoCAD.		
+true	it	did	Revit,Navisworks	Modellazione BIM con Revit e controllo delle interferenze in Navisworks.		
+true	it	did		Posa di piastrelle e gres grande formato (fino a 120x240).		
+true	it	did	Zucchetti	Elaborazione di 85 cedolini mensili con Zucchetti.		
+true	it	did		Carico/scarico bancali, inventario a rotazione, controllo DDT.		
+true	it	did	Danea Easyfatt	Emettevo scontrini e fatture con Danea Easyfatt.		
+true	it	did	Python,Docker	Ho scritto i servizi di importazione ordini in Python e li ho messi in container Docker.		
+true	it	did	PostgreSQL	Ottimizzazione delle query su PostgreSQL: report notturno sceso da 40 a 6 min.		
+true	it	did		Mungitura di 70 capi due volte al giorno e cura della stalla.		
+true	it	did		Guida di autoarticolato su tratte Italia-Austria-Slovenia, circa 110.000 km/anno.		
+true	it	did	Sebina	Catalogazione di 1.200 volumi del fondo locale in Sebina.		
+true	it	did		Igiene, mobilizzazione e imboccamento di anziani non autosufficienti.		
+true	it	did	Canva	Realizzavo le locandine degli eventi della biblioteca con Canva.		
+true	it	did	Photoshop,InDesign	Impaginazione del catalogo stagionale (64 pp.) con InDesign; ritocco foto in Photoshop.		
+true	it	did		Accoglienza clienti, check-in/out, gestione della cassa notturna.		
+true	it	did		In pratica tagliavo, piegavo e saldavo le lamiere seguendo il disegno del cliente.		
+true	it	did	SolidWorks	Disegnavo gli stampi in SolidWorks e poi li portavo in officina.		
+true	it	did		Redazione di atti di citazione, comparse e ricorsi per decreto ingiuntivo.		
+true	it	did	Consolle Avvocato	Deposito telematico degli atti tramite Consolle Avvocato.		
+true	it	did		Potatura invernale di vigneto e frutteto (meli, peschi).		
+true	it	did	Gmail,Google Calendar	Gestione dell'agenda del titolare con Google Calendar e delle richieste arrivate su Gmail.		
+true	it	did		Taglio, colore, piega: in media 10 clienti al giorno.		
+true	it	did	WordPress	Aggiornamento del sito della parrocchia in WordPress.		
+true	it	did		Al banco facevo caffè, cappuccini, aperitivi e tenevo in ordine il magazzino delle bibite.		
+true	it	did	Jira	Apertura e chiusura dei ticket in Jira, con SLA a 24 h.		
+true	it	did	Git,Jenkins	Versionamento con Git e rilascio automatico tramite Jenkins.		
+true	it	did		Manutenzione ordinaria di caldaie e climatizzatori presso privati.		
+true	it	did		Sorveglianza all'ingresso, pulizia delle aule e fotocopie per i docenti.		
+true	it	did	PACS	Esecuzione di RX e TC, archiviazione delle immagini su PACS.		
+true	it	did		Cablaggio di quadri elettrici industriali secondo schema, collaudo finale.		
+true	it	did	MailUp	Invio della newsletter mensile ai soci con MailUp (circa 3.000 iscritti).		
+true	it	did		Consegne in furgone nel centro storico, 60-80 colli al giorno.		
+true	it	did	Tableau	Costruzione di cruscotti vendite in Tableau per la direzione commerciale.		
+true	it	did		Impasto, formatura e cottura di pane, focacce e grissini.		
+true	it	did	Moodle	Caricavo le dispense e i test su Moodle per i corsi serali.		
+true	it	did		Allestimento vetrine e scaffali secondo il planogramma, rotazione FIFO delle scadenze.		
+true	it	did	HACCP Manager	Compilazione dei registri delle temperature su HACCP Manager.		
+true	it	did		Sinceramente il grosso del mio lavoro era rispondere al telefono e fissare le visite.		
+true	it	did	Arduino	Ho costruito con Arduino un piccolo sistema che avvisa quando la serra supera i 35 °C.		
+true	it	did		Verniciatura a spruzzo di infissi in legno e persiane.		
+true	it	did	React,TypeScript	Sviluppo dell'area riservata clienti in React e TypeScript.		
+true	it	did	Primus	Computi metrici estimativi redatti con Primus.		
+true	it	did		Attività di doposcuola per 12 bambini della primaria, 3 pomeriggi a settimana.		
+true	it	did	Salesforce	Inserivo i contatti e le trattative in Salesforce dopo ogni visita.		
+true	it	did		Controllo visivo dei pezzi a fine linea e segnalazione delle non conformità.		
+true	it	did	QGIS	Cartografia dei sentieri comunali in QGIS.		
+true	it	did		Cucinavo per la mensa scolastica, circa 250 pasti, con attenzione alle diete speciali.		
+true	it	did	Teamsystem	Tenuta della contabilità semplificata di una quarantina di ditte individuali con Teamsystem.		
+true	it	did		Sutura di teli in pelle su macchina piana e a colonna.		
+true	it	did	Audacity	Montaggio delle audioguide con Audacity.		
+true	it	did		Sportello al pubblico: rilascio carte d'identità e certificati anagrafici.		
+true	it	did	Excel,Access	Ho rifatto l'archivio dei pazienti passando dai fogli Excel a un database Access.		
+true	it	did		Tosatura, lavaggio e toelettatura di cani di taglia piccola e media.		
+true	it	did	Cisco Packet Tracer	Simulazione della nuova rete di laboratorio con Cisco Packet Tracer.		
+true	it	did		Stiro e piegatura della biancheria d'albergo, fino a 400 pezzi a turno.		
+true	it	did	OBS	Curavo le dirette del consiglio comunale usando OBS.		
+true	it	did		Mi occupavo dei prelievi ematici al mattino, poi delle medicazioni.		
+true	it	did	CUP Web	Prenotazione di esami e visite specialistiche tramite CUP Web.		
+true	it	did		Scavo, sottofondi e getto di massetti; all'occorrenza anche ponteggi.		
+true	it	did	MATLAB	Analisi delle vibrazioni dei cuscinetti con script MATLAB.		
+true	it	did		Traduzione IT>EN di manuali d'uso per macchine agricole (ca. 40.000 parole).		
+true	it	did	Lightroom	Post-produzione delle foto dei matrimoni con Lightroom.		
+true	it	did		Raccolta differenziata porta a porta e spazzamento meccanizzato nel turno delle 5.		
+true	it	did	Power BI	Report settimanali sugli scarti di reparto in Power BI.		
+true	it	did		Orlo, cerniere, riparazioni varie: facevo un po' di tutto in sartoria.		
+true	it	did	MedicalBox	Aggiornamento delle cartelle cliniche dei pazienti in MedicalBox.		
+true	it	led		Coordinavo una squadra di 6 magazzinieri sul turno pomeridiano.		
+true	it	led		Responsabile di cucina per banchetti fino a 180 coperti, con 4 persone in brigata.		
+true	it	led		Capocantiere nella ristrutturazione di una palazzina di 12 alloggi.		
+true	it	led		Ho diretto il coro parrocchiale per sette anni, una trentina di voci.		
+true	it	led		Gestione di un team di 5 sviluppatori: pianificazione degli sprint e code review.		
+true	it	led		Coordinatrice infermieristica del reparto di lungodegenza (22 letti, 14 operatori).		
+true	it	led		Quando il titolare era via, il negozio lo mandavo avanti io, con due commesse e uno stagista.		
+true	it	led		Supervisione di 3 apprendisti in officina.		
+true	it	led		Organizzazione e direzione dei campi estivi comunali: 9 animatori, 70 iscritti.		
+true	it	led		Guidato il passaggio della segreteria dall'archivio cartaceo a quello digitale.		
+true	it	led		Caposquadra raccolta: assegnavo i filari a 15 stagionali e tenevo il conto delle cassette.		
+true	it	led		Ho avuto la responsabilità dello sportello, con quattro colleghi sotto di me.		
+true	it	helped		Ho dato una mano a organizzare la sagra del paese, soprattutto in cucina.		
+true	it	helped	Excel	Collaborazione alla stesura del bilancio preventivo in Excel insieme alla responsabile.		
+true	it	helped		Supporto al veterinario durante le visite e gli interventi in ambulatorio.		
+true	it	helped	AutoCAD	Partecipazione al progetto di recupero del mercato coperto, curando alcune tavole in AutoCAD.		
+true	it	helped		Affiancamento al capo officina nella revisione di motori diesel.		
+true	it	helped	Jira,Confluence	Ho partecipato alla migrazione del gestionale, documentando i test su Confluence e i bug in Jira.		
+true	it	helped		Assistenza alla maestra durante le uscite didattiche e in mensa.		
+true	it	helped		Contribuito all'inventario straordinario di fine anno (circa 8.000 articoli).		

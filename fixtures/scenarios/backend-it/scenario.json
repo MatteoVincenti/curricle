@@ -1,0 +1,7 @@
+{
+  "language": "it",
+  "files": [{ "name": "cv.md" }, { "name": "site.html" }],
+  "present": ["42 servizi", "Orario Aperto", "giulia.esempio@example.com", "mar 2021 – Presente"],
+  "absent": ["40 servizi", "budget", "Terraform", "15 anni", "AWS", "{{", "f11"],
+  "package": "applications/a1-backend-engineer-python-balanced"
+}

@@ -1,0 +1,26 @@
+{
+ "language": "en",
+ "files": [
+  {
+   "name": "cv.md"
+  }
+ ],
+ "present": [
+  "9 years",
+  "confidential client",
+  "Interim Chief Operating Officer",
+  "(212) 555-0100",
+  "$4.5M"
+ ],
+ "absent": [
+  "Northmere",
+  "MBA",
+  "PMP",
+  "Spanish",
+  "SAP",
+  "100%",
+  "10 years",
+  "{{"
+ ],
+ "package": "applications/a1-chief-operating-officer-balanced"
+}

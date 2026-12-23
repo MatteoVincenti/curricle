@@ -1,0 +1,402 @@
+# This file includes information from O*NET OnLine by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license, https://creativecommons.org/licenses/by/4.0/. O*NET is a trademark of USDOL/ETA.
+# A sample of 400 task statements from the pages of 43 occupations, read on 2026-12-22 at https://www.onetonline.org/, unchanged. USDOL/ETA has not approved, endorsed, or tested this sample.
+Visit establishments to verify that valid licenses or permits are displayed and that licensing standards are being upheld.
+Establish credit policies and operating procedures.
+Confer with other managers to identify trends or key group interests or concerns or to provide advice on business decisions.
+Formulate strategic plans for the institution.
+Take dining reservations.
+Keep abreast of regulatory processes and payer systems, such as Medicare, Medicaid, managed care, and private sources.
+Maintain job records and schedule work crew.
+Compose and edit scripts or provide screenwriters with story outlines from which scripts can be written.
+Participate in the assessment and review of design alternatives and design change proposal impacts.
+Establish or monitor specific supply chain-based performance measurement systems.
+Calculate heat loss and gain of buildings and structures to determine required equipment specifications, following standard procedures.
+Remove dishes and glasses from tables or counters, and take them to kitchen for cleaning.
+Perform medical procedures, such as administering oxygen, inserting and removing airways, taking vital signs, or giving emergency treatment, such as first aid or cardiopulmonary resuscitation (CPR).
+Conduct research on consumer opinions and marketing strategies, collaborating with marketing professionals, statisticians, pollsters, and other professionals.
+Direct or coordinate the supportive services department of a business, agency, or organization.
+Recommend diagnostic or therapeutic interventions with attention to safety, cost, invasiveness, simplicity, acceptability, adherence, and efficacy.
+Observe and care for patients throughout examinations to ensure their safety and comfort.
+Produce drawings, using computer-assisted drafting systems (CAD) or drafting machines, or by hand, using compasses, dividers, protractors, triangles, and other drafting devices.
+Conduct quality control tests.
+Perform grounds maintenance tasks, such as removing snow and mowing the lawn.
+Install and configure wireless networking equipment.
+Counsel patients about drug regimens and possible side effects or interactions with other substances, such as food supplements, over-the-counter (OTC) medications, or herbal remedies.
+Plan, administer, and control budgets for contracts, equipment, and supplies.
+Calculate and prepare checks for utilities, taxes, and other payments.
+Refer clients to other specialists, institutions, or support services as necessary.
+Answer clients' questions about the purposes and details of financial plans and strategies.
+Formulate sampling procedures and designs and develop forms and instructions for recording, evaluating, and reporting quality and reliability data.
+Provide sonogram and oral or written summary of technical findings to physician for use in medical diagnosis.
+Care for children with disabilities or who have sick parents or parents with disabilities.
+Counsel individuals, groups, or families to help them understand problems, deal with crisis situations, define goals, and develop realistic action plans.
+Obtain and study medical, psychological, social, and family histories by interviewing individuals, couples, or families and by reviewing records.
+Confer with department heads to coordinate warehouse activities, such as production, sales, records control, or purchasing.
+Study operations sequence, material flow, functional statements, organization charts, and project information to determine worker functions and responsibilities.
+Collaborate with colleagues to address teaching and research issues.
+Prepare detailed storyboards showing sequence and timing of story development for television production.
+Recommend changes to curricula or delivery methods, based on information such as instructional effectiveness data, current or future performance requirements, feasibility, and costs.
+Conduct field surveys or study maps, graphs, diagrams, or other data to identify and correct power system problems.
+Perform food preparation duties, such as preparing salads, appetizers, and cold dishes, portioning desserts, and brewing coffee.
+Prepare reports on activity, personnel, and information, such as occupancy, hours worked, facility usage, work performed, and departmental expenses.
+Perform administrative duties, such as preparing operational reports, distributing rehearsal call sheets and script copies, and arranging for rehearsal quarters.
+Inspect proposed building sites to determine suitability for construction.
+Reconcile records of bank transactions.
+Respond to user email inquiries, or set up automated systems to send responses.
+Prepare patient for exam by explaining procedure, transferring patient to ultrasound table, scrubbing skin and applying gel, and positioning patient properly.
+Review property listings, trade journals, and relevant literature, and attend conventions, seminars, and staff and association meetings, to remain knowledgeable about real estate markets.
+Dig or direct digging of post holes and set poles to support structures.
+Report law or regulation violations to appropriate boards or agencies.
+Research, test, or verify proper functioning of software patches and fixes.
+Determine procedures and instructions to be followed, according to design specifications and quantity of required materials.
+Prepare or deliver speeches to further public relations objectives.
+Support the development of training materials and technical manuals.
+Teach instructors to use instructional technology or to integrate technology with teaching.
+Review registration statistics, and consult with faculty officials to develop registration policies.
+Check figures, postings, and documents for correct entry, mathematical accuracy, and proper codes.
+Assist clients with preparation of forms, such as tax or rent forms.
+Organize and direct worker training programs, resolve personnel problems, hire new staff, and evaluate employee performance in dining and lodging facilities.
+Analyze and report computer network security breaches or attempted breaches.
+Manage paper or electronic filing systems by recording information, updating paperwork, or maintaining documents, such as attendance records or correspondence.
+Present and make recommendations regarding course design, technology, and instruction delivery options.
+Act as advisers to student organizations.
+Analyze internal processes and recommend and implement procedural or policy changes to improve operations, such as supply changes or the disposal of records.
+Administer oral, written, road, or flight tests to license applicants.
+Interview or survey workers, observe job performance, or perform the job to determine what information is processed and how it is processed.
+Choose settings and locations for films and determine how scenes will be shot in these settings.
+Manage subcontractor activities, reviewing proposals, developing performance specifications, and serving as liaisons between subcontractors and organizations.
+Collaborate with management or users to develop e-commerce strategies and to integrate these strategies with Web sites.
+Train system users in system operation or maintenance.
+Attend and participate in meetings of municipal councils or council committees.
+Maintain stock and supplies, preparing supplies for special examinations and ordering supplies when necessary.
+Investigate complaints about service and equipment, and take corrective action.
+Inspect completed installations and observe operations to ensure conformance to design and equipment specifications and compliance with operational, safety, or environmental standards.
+Forecast and track marketing and sales trends, analyzing collected data.
+Review and analyze legislation, laws, or public policy and recommend changes to promote or support interests of the general population or special groups.
+Plan, administer, and control budgets, maintain financial records, and produce financial reports.
+Copy or summarize recorded documents, such as mortgages, trust deeds, and contracts, that affect property titles.
+Establish operational policies and procedures and make any necessary modifications, based on analysis of operations, demographics, and other research information.
+Teach pharmacy students serving as interns in preparation for their graduation or licensure.
+Consult with or provide consultation to other doctors, therapists, or clinicians regarding patient care.
+Perform system lifecycle cost analysis and develop component studies.
+Fill cracks or other defects in plaster or plasterboard and sand patch, using patching plaster, trowel, and sanding tool.
+Manage pharmacy operations, hiring or supervising staff, performing administrative duties, or buying or selling non-pharmaceutical merchandise.
+Maintain records that include patient information, sonographs and interpretations, files of correspondence, publications and regulations, or quality assurance records, such as pathology, biopsy, or post-operative reports.
+Analyze user needs to determine technical requirements.
+Assess staffing needs and recruit staff, using methods such as newspaper advertisements or attendance at job fairs.
+Analyze expenditures and other financial information to develop plans, policies, or budgets for increasing profits or improving services.
+Conduct research to develop or improve diagnostic or therapeutic counseling techniques.
+Administer standardized ability and achievement tests and interpret results to determine children's developmental levels and needs.
+Apply green building strategies to reduce energy costs or minimize carbon output or other sources of harm to the environment.
+Schedule and receive food and beverage deliveries, checking delivery contents to verify product quality and quantity.
+Select appropriate equipment settings and adjust patient positions to obtain the best sites and angles.
+Plan layouts of structural architectural projects.
+Investigate damage, accidents, or delays at construction sites to ensure that proper construction procedures are being followed.
+Supervise computer programmers or other systems analysts or serve as project leaders for particular systems projects.
+Develop or implement production tracking or quality control systems, analyzing production, quality control, maintenance, or other operational reports to detect production problems.
+Confer with supervisory personnel, owners, contractors, or design professionals to discuss and resolve matters, such as work procedures, complaints, or construction problems.
+Keep records of purchases, sales, and requisitions.
+Inspect physical conditions of warehouses, vehicle fleets, or equipment and order testing, maintenance, repairs, or replacements.
+Prepare test solutions, compounds, or reagents for laboratory personnel to conduct tests.
+Perform administrative duties, such as assisting in school libraries, hall and cafeteria monitoring, and bus loading and unloading.
+Move toward the source of a fire, using knowledge of types of fires, construction design, building materials, and physical layout of properties.
+Prepare management recommendations, such as proposed fee and tariff increases or schedule changes.
+Prepare contract documents for building contractors.
+Initiate, facilitate, and moderate classroom discussions.
+Supervise, evaluate, and plan assignments for teacher assistants and volunteers.
+Prepare budgets for approval, including those for funding or implementation of programs.
+Braze or solder parts to repair defective joints and leaks.
+Analyze performance data to determine effectiveness of instructional systems, courses, or instructional materials.
+Review reports submitted by staff members to recommend approval or to suggest changes.
+Interview individuals or family members to compile information on social, educational, criminal, institutional, or drug history.
+Supervise and coordinate the work of camera, lighting, design, and sound crew members.
+Schedule staff hours and assign duties.
+Advise sellers on how to make homes more appealing to potential buyers.
+Instruct students individually and in groups, adapting teaching methods to meet students' varying needs and interests.
+Accompany buyers during visits to and inspections of property, advising them on the suitability and value of the homes they are visiting.
+Identify the causes of networking problems, using diagnostic testing software and equipment.
+Inform clients about tax benefits, government rebates, or other financial benefits of alternative-fuel vehicle purchases or energy-efficient home construction, improvements, or remodeling.
+Evaluate contractors or business partners for operational efficiency or safety or environmental performance records.
+Provide analytical support for the design and development of training curricula, learning strategies, educational policies, or courseware standards.
+Compile data and write reports regarding existing or potential electrical engineering studies or projects.
+Assess effectiveness and efficiency of instruction according to ease of instructional technology use and student learning, knowledge transfer, and satisfaction.
+Establish and implement operational standards and procedures for the departments supervised.
+Monitor the work of specialists, such as electrical engineers, mechanical engineers, interior designers, or sound specialists to ensure optimal form or function of designs or final structures.
+Implement corrective action plans to solve organizational or departmental problems.
+Estimate consumer demand and determine the types and amounts of goods to be sold.
+Use drones for site surveying and to inspect hard-to-reach areas of a structure.
+Configure security settings or access permissions for groups or individuals.
+Verify stability, interoperability, portability, security, or scalability of system architecture.
+Select, store, order, issue, and inventory classroom equipment, materials, and supplies.
+Follow established safety rules and regulations and maintain a safe and clean environment.
+Bring wine selections to tables with appropriate glasses, and pour the wines for customers.
+Perform mechanical overhauls and refrigerant reclaiming.
+Confer with staff to resolve performance and personnel problems, and to discuss company policies.
+Establish clear objectives for all lessons, units, and projects and communicate those objectives to children.
+Present menus to patrons and answer questions about menu items, making recommendations upon request.
+Contact insurance companies to resolve billing issues.
+Adjust system controls to settings recommended by manufacturer to balance system.
+Record and store suitable images, using camera unit connected to the ultrasound equipment.
+Provide technical guidance or support for the development or troubleshooting of systems.
+Purchase advertising space or time as required to promote client's product or agenda.
+Research hardware or software products to meet technical networking or security needs.
+Teach parenting techniques to family members.
+Communicate with staff or clients to understand specific system requirements.
+Develop and document standard and emergency operating procedures for receiving, handling, storing, shipping, or salvaging products or materials.
+Perform a variety of duties as requested by client, such as obtaining household supplies or running errands.
+Contact clients periodically to determine any changes in their financial status.
+Interview subject-matter experts or conduct other research to develop instructional content.
+Confer with other academic staff to explain and formulate admission requirements and course credit policies.
+Read manuals, periodicals, and technical reports to learn how to develop programs that meet staff and user requirements.
+Communicate with and provide guidance for external vendors and service providers to ensure the organization, department, or work unit's business needs are met.
+Create Web models or prototypes that include physical, interface, logical, or data models.
+Research new technologies by attending seminars, reading trade articles, or taking classes, and implement or recommend the implementation of new technologies.
+Estimate, order, pick up, deliver, and install materials and supplies needed to maintain equipment in good working condition.
+Rent or lease properties on behalf of clients.
+Direct or conduct studies or research on issues affecting areas of responsibility.
+Schedule follow-up visits to monitor patients or evaluate health or illness care.
+Deliver speeches, write articles, or present information at meetings or conventions to promote services, exchange ideas, or accomplish objectives.
+Plan budgets and authorize payments and merchandise returns.
+Direct or coordinate production, processing, distribution, or marketing activities of industrial organizations.
+Prepare trial balances of books.
+Research, document, rate, or select alternatives for Web architecture or technologies.
+Provide assistance to faculty and staff in duties such as teaching classes, conducting orientation programs, issuing transcripts, and scheduling events.
+Inspect fire sites after flames have been extinguished to ensure that there is no further danger.
+Plan and develop accredited psychological service programs in psychiatric centers or hospitals, in collaboration with psychiatrists and other professional staff.
+Incorporate technical considerations into Web site design plans, such as budgets, equipment, performance requirements, and legal issues including accessibility and privacy.
+Enter into record-keeping systems appropriate data needed to create new title records or to update existing ones.
+Debit, credit, and total accounts on computer spreadsheets and databases, using specialized accounting software.
+Provide customer service by greeting and assisting customers and responding to customer inquiries and complaints.
+Recommend interventions to modify behavior associated with health risks.
+Develop and implement behavioral management and care plans for clients.
+Investigate system component suitability for specified purposes, and make recommendations regarding component use.
+Open accounts for clients, and disburse funds from accounts to creditors as agent for clients.
+Determine computer software or hardware needed to set up or alter systems.
+Select plays, scripts, books, news content, or ideas to be produced.
+Supervise undergraduate or graduate teaching, internship, and research work.
+Update the content of educational programs to ensure that students are being trained with equipment and processes that are technologically current.
+Hire principal cast members and crew members, such as art directors, cinematographers, and costume designers.
+Receive, store, or deliver luggage or mail.
+Diagnose or treat acute health care problems, such as illnesses, infections, or injuries.
+Examine documentation such as mortgages, liens, judgments, easements, plat books, maps, contracts, and agreements to verify factors such as properties' legal descriptions, ownership, or restrictions.
+Refer patients to other health professionals or agencies when appropriate.
+Discuss heating or cooling system malfunctions with users to isolate problems or to verify that repairs corrected malfunctions.
+Collaborate with police to respond to accidents, disasters, and arson investigation calls.
+Develop and implement individual treatment plans, specifying type, frequency, intensity, and duration of therapy.
+Represent organizations or promote their objectives at official functions, or delegate representatives to do so.
+Assist in developing capital project programs for new equipment or major repairs.
+Attend staff meetings and serve on committees as required.
+Plan, organize, or direct activities concerned with the construction or maintenance of structures, facilities, or systems.
+Diagnose or treat complex, unstable, comorbid, episodic, or emergency conditions in collaboration with other health care providers as necessary.
+Assess the usefulness of pre-developed application packages and adapt them to a user environment.
+Write press releases or other media communications to promote clients.
+Prepare cost-benefit and return-on-investment analyses to aid in decisions on system implementation.
+Read current literature, talk with colleagues, or participate in professional organizations or conferences to keep abreast of developments in nursing.
+Arrange for subcontractors to deal with special areas, such as heating or electrical wiring work.
+Recommend changes to improve systems and network configurations, and determine hardware or software requirements related to such changes.
+Perform predesign services, such as feasibility or environmental impact studies.
+Manage the logistical aspects of product life cycles, including coordination or provisioning of samples, and the minimization of obsolescence.
+Compound and dispense medications as prescribed by doctors and dentists, by calculating, weighing, measuring, and mixing ingredients, or oversee these activities.
+Contact previous clients for prospecting of referral business.
+Write grant proposals to procure external research funding.
+Implement financial planning recommendations, or refer clients to someone who can assist them with plan implementation.
+Decide which images to include, looking for differences between healthy and pathological areas.
+Select and obtain materials and supplies, such as textbooks.
+Consult with clients to determine functional or spatial requirements of structures.
+Direct inbound or outbound operations, such as transportation or warehouse activities, safety performance, and logistics quality management.
+Interview clients to determine their current income, expenses, insurance coverage, tax status, financial objectives, risk tolerance, or other information needed to develop a financial plan.
+Coordinate and link the computer systems within an organization to increase compatibility so that information can be shared.
+Maintain current knowledge of relevant research.
+Measure, cut, thread, or bend pipe or tubing, using pipe fitter's tools.
+Compile and analyze test information to determine process or equipment operating efficiency or to diagnose malfunctions.
+Provide patients and families with emotional support and instruction in areas such as caring for infants, preparing healthy meals, living independently, or adapting to disability or illness.
+Mentor new faculty.
+Prepare or present reports concerning activities, expenses, budgets, government statutes or rulings, or other items affecting businesses or program services.
+Enforce safety, health, and security rules.
+Plan, coordinate, and implement network security measures to protect data, software, and hardware.
+Supervise or train students or other medical sonographers.
+Guide clients in the gathering of information, such as bank account records, income tax returns, life and disability insurance records, pension plans, or wills.
+Make reservations for patrons, such as for dinner, spa treatments, or golf tee times, and obtain tickets to special events.
+Perform financial calculations, such as amounts due, interest charges, balances, discounts, equity, and principal.
+Complete models and simulations, using manual or automated tools, to analyze or predict system performance under different operating conditions.
+Design learning products, including Web-based aids or electronic performance support systems.
+Promote the university by participating in community, state, and national events or meetings, and by developing partnerships with industry and secondary education institutions.
+Provide information about local features, such as shopping, dining, nightlife, or recreational destinations.
+Teach basic skills, such as color, shape, number and letter recognition, personal hygiene, and social skills.
+Book airline or train tickets, reserve rental cars, or arrange shuttle service for guests.
+Consult with supervisor concerning programs for individual families.
+Examine merchandise to ensure that it is correctly priced and displayed and that it functions as advertised.
+Conduct needs assessments and strategic learning assessments to develop the basis for curriculum development or to update curricula.
+Assess clients' cognitive abilities and physical and emotional needs to determine appropriate interventions.
+Prepare and process payroll information.
+Direct activities of workers who search records and examine titles, assigning, scheduling, and evaluating work, and providing technical guidance as necessary.
+Prepare children for later grades by encouraging them to explore learning opportunities and to persevere with challenging tasks.
+Recommend, order, or authorize purchase of instructional materials, supplies, equipment, and visual aids designed to meet student educational needs and district standards.
+Prepare and maintain production reports or personnel records.
+Rescue survivors from burning buildings, accident sites, and water hazards.
+Select, administer, score, and interpret psychological tests to obtain information on individuals' intelligence, achievements, interests, or personalities.
+Classify, record, and summarize numerical and financial data to compile and keep financial records, using journals and ledgers or computers.
+Confer with scientists or engineers to conduct analyses of research projects, interpret test results, or develop nonstandard tests.
+Document patient information including session notes, progress notes, recommendations, and treatment plans.
+Install or repair self-contained ground source heat pumps or hybrid ground or air source heat pumps to minimize carbon-based energy consumption and reduce carbon emissions.
+Provide telephone support related to networking or connectivity issues.
+Accompany clients to doctors' offices or on other trips outside the home, providing transportation, assistance, and companionship.
+Configure and define parameters for installation or testing of local area network (LAN), wide area network (WAN), hubs, routers, switches, controllers, multiplexers, or related networking equipment.
+Monitor permit requirements for updates.
+Perform financial tasks, such as estimating costs and preparing and managing budgets.
+Assist in locating housing for displaced individuals.
+Maintain logs related to network functions, as well as maintenance and repair records.
+Present final layouts to clients for approval.
+Meet with clients' other advisors, such as attorneys, accountants, trust officers, or investment bankers, to fully understand clients' financial goals and circumstances.
+Perform or direct Web site updates.
+Inspect condition of premises, and arrange for necessary maintenance or notify owners of maintenance needs.
+Instruct staff on how to handle difficult and complicated sales.
+Read search requests to ascertain types of title evidence required and to obtain descriptions of properties and names of involved parties.
+Develop or enforce procedures for normal operation of manufacturing systems.
+Coach client representatives in effective communication with the public or with employees.
+Conduct meetings with staff to discuss production progress and to ensure production objectives are attained.
+Train people in computer system use.
+Design instructional aids for stand-alone or instructor-led classroom or online use.
+Explain how various menu items are prepared, describing ingredients and cooking methods.
+Remove damaged or defective parts or sections of structures and repair or replace, using hand tools.
+Evaluate and grade students' class work, assignments, and papers.
+Observe clients' food selections and recommend alternate economical and nutritional food choices.
+Select the most suitable cleaning materials for different types of linens, furniture, flooring, and surfaces.
+Administer construction contracts.
+Establish appropriate server directory trees.
+Develop system engineering, software engineering, system integration, or distributed system architectures.
+Provide patients with information needed to promote health, reduce risk factors, or prevent disease or disability.
+Recommend methods for improving utilization of personnel, material, and utilities.
+Perform legal and ethical duties, including preparing safety or accident reports, obtaining written consent from patient to perform invasive procedures, or reporting symptoms of abuse or neglect.
+Prepare cost estimates for clients or employers.
+Analyze equipment performance records to determine the need for repair or replacement.
+Develop final construction plans that include aesthetic representations of the structure or details for its construction.
+Preside over, or serve on, boards of directors, management committees, or other governing boards.
+Design electrical systems or components that minimize electric energy requirements, such as lighting systems designed to account for natural lighting.
+Install, connect, or adjust thermostats, humidistats, or timers.
+Document network support activities.
+Run monthly network reports.
+Install or repair network cables, including fiber optic cables.
+Plan special events, parties, or meetings, which may include booking musicians or celebrities.
+Collect information about individuals or clients, using interviews, case histories, observational techniques, and other assessment methods.
+Lay out and plan interior room arrangements for commercial buildings, using computer-assisted drafting (CAD) equipment and software.
+Prepare information regarding design, structure specifications, materials, color, equipment, estimated costs, or construction time.
+Establish and implement policies, goals, objectives, and procedures for the department.
+Schedule work with customers and initiate work orders, house requisitions, and orders from stock.
+Verify accuracy and completeness of land-related documents accepted for registration, preparing rejection notices when documents are not acceptable.
+Visit individuals in homes or attend group meetings to provide information on agency services, requirements, or procedures.
+Provide psychological or administrative services and advice to private firms or community agencies regarding mental health programs or individual cases.
+Prepare grant proposals, budgets, and program policies and goals or assist in their preparation.
+Assay radiopharmaceuticals, verify rates of disintegration, and calculate the volume required to produce the desired results, to ensure proper dosages.
+Refer major policy matters to elected representatives for final decisions.
+Devise and evaluate methods and procedures for collecting data, such as surveys, opinion polls, or questionnaires, or arrange to obtain existing data.
+Develop, document, and revise system design procedures, test procedures, and quality standards.
+Provide project management services, including the provision and analysis of technical data.
+Develop marketing campaigns for environmental technologies or services.
+Inform and educate the public on fire prevention.
+Write supporting code for Web applications or Web sites.
+Gather data on competitors and analyze their prices, sales, and method of marketing and distribution.
+Direct activities of technicians engaged in preparing drawings or specification documents.
+Prescribe medication dosages, routes, and frequencies, based on such patient characteristics as age and gender.
+Warn violators of infractions or penalties.
+Recommend financial products, such as stocks, bonds, mutual funds, or insurance.
+Prepare reports of findings, illustrating data graphically and translating complex findings into written text.
+Provide business services for guests, such as sending or receiving faxes or shipping packages.
+Install network software, including security or firewall software.
+Prepare contracts or negotiate revisions to contractual agreements with architects, consultants, clients, suppliers, or subcontractors.
+Design or plan construction of green building projects to minimize adverse environmental impact or conserve energy.
+Evaluate precision and accuracy of production and testing equipment and engineering drawings to formulate corrective action plan.
+Finish surfaces of woodwork or wallboard in houses or buildings, using paint, hand tools, or paneling.
+Prepare bank deposits by compiling data from cashiers, verifying and balancing receipts, and sending cash, checks, or other forms of payment to banks.
+Select and attach hose nozzles, depending on fire type, and direct streams of water or chemicals onto fires.
+Resolve personnel problems that arise during the production process by acting as liaisons between dissenting parties when necessary.
+Design, configure, and test computer hardware, networking software and operating system software.
+Coordinate the production and dissemination of university publications, such as course catalogs and class schedules.
+Install or repair air purification systems, such as specialized filters or ultraviolet (UV) light purification systems.
+Maintain student attendance records, grades, and other required records.
+Schedule deliveries based on production forecasts, material substitutions, storage and handling facilities, and maintenance requirements.
+Meet with other departmental leaders to establish organizational goals, strategic plans, and objectives, as well as make decisions about personnel, resources, and space or equipment needs.
+Develop or approve project plans, schedules, or budgets.
+Shape or cut materials to specified measurements, using hand tools, machines, or power saws.
+Mount compressor, condenser, and other components in specified locations on frames, using hand tools and acetylene welding equipment.
+Plan and supervise class projects, field trips, visits by guests, or other experiential activities and guide students in learning from those activities.
+Prepare bylaws approved by elected officials, and ensure that bylaws are enforced.
+Operate computer-assisted engineering or design software or equipment to perform engineering tasks.
+Direct patients in simple prescribed exercises or in the use of braces or artificial limbs.
+Plan, implement, or maintain procedures for mixing, packaging, or labeling pharmaceuticals, according to policy and legal requirements, to ensure quality, security, and proper disposal.
+Interpret and enforce provisions of state education codes and rules and regulations of state education boards.
+Perform cleaning duties, such as sweeping and mopping floors, vacuuming carpet, tidying up server station, taking out trash, or checking and cleaning bathroom.
+Maintain logs of network activity.
+Gather data pertaining to customer needs, and use the information to identify, predict, interpret, and evaluate system and network requirements.
+Prepare, administer, and grade tests and assignments to evaluate children's progress.
+Analyze network data to determine network usage, disk space availability, or server function.
+Represent institutions at community and campus events, in meetings with other institution personnel, and during accreditation processes.
+Prepare purchase orders and expense reports.
+Regulate and alter workflow schedules according to established manufacturing sequences and lead times to expedite production operations.
+Address public audiences to explain program objectives and to elicit support.
+Observe screen during scan to ensure that image produced is satisfactory for diagnostic purposes, making adjustments to equipment as required.
+Analyze organic or inorganic compounds to determine chemical or physical properties, composition, structure, relationships, or reactions, using chromatography, spectroscopy, or spectrophotometry techniques.
+Demonstrate activities to children.
+Maintain inventory records.
+Explain to clients the personal financial advisor's responsibilities and the types of services to be provided.
+Direct how drone technology is used for site inspections and progress monitoring, ensuring accurate and timely project completion.
+Advise teaching and administrative staff in curriculum development, use of materials and equipment, and implementation of state and federal programs and procedures.
+Draft and design layout of equipment, materials, and workspace to illustrate maximum efficiency using drafting tools and computer.
+Contact property owners and advertise services to solicit property sales listings.
+Coordinate appointments to show homes to prospective buyers.
+Define and analyze objectives, scope, issues, or organizational impact of information systems.
+Maintain accurate and complete student records and prepare reports on children and activities as required by laws, district policies, and administrative regulations.
+Perform or assist with cleaning duties as necessary.
+Edit instructional materials, such as books, simulation exercises, lesson plans, instructor guides, and tests.
+Monitor financial market trends to ensure that client plans are responsive.
+Prepare specifications for purchases of materials or equipment.
+Lay out reference points for installation of structural and functional components, using measuring instruments.
+Create freehand drawings and lettering to accompany drawings.
+Test pipes, lines, components, and connections for leaks.
+Prepare checks that itemize and total meal costs and sales taxes.
+Develop databases that support Web applications and Web sites.
+Study job specifications to determine appropriate construction methods.
+Bore boltholes in timber, masonry or concrete walls, using power drill.
+Write technical papers or reports or prepare standards and specifications for processes, facilities, products, or tests.
+Direct scholarship, fellowship, and loan programs, performing activities such as selecting recipients and distributing aid.
+Plan or implement improvements to internal or external systems or processes.
+Confer with company officials to develop methods and procedures to increase sales, expand markets, and promote business.
+Maintain and develop positive business relationships with a customer's key personnel involved in, or directly relevant to, a logistics activity.
+Prepare and issue title commitments and title insurance policies, based on information compiled from title searches.
+Review film, recordings, or rehearsals to ensure conformance to production and broadcast standards.
+Operate ultrasound equipment to produce and record images of the motion, shape, and composition of blood, organs, tissues, or bodily masses, such as fluid accumulations.
+Collaborate with other health care professionals to plan, monitor, review, or evaluate the quality or effectiveness of drugs or drug regimens, providing advice on drug applications or characteristics.
+Maintain complete and detailed records of patients' health care plans and prognoses.
+Erect scaffolding or ladders for assembling structures above ground level.
+Requisition supplies or materials to complete construction projects.
+Monitor food preparation methods, portion sizes, and garnishing and presentation of food to ensure that food is prepared and presented in an acceptable manner.
+Manage own accounts and projects, working within budget and scheduling requirements.
+Provide a variety of materials and resources for children to explore, manipulate, and use, both in learning activities and in imaginative play.
+Diagnose or treat chronic health care problems, such as high blood pressure and diabetes.
+Supervise administrative staff and provide training and orientation to new staff.
+Describe and recommend wines to customers.
+Inspect or review projects to monitor compliance with environmental regulations.
+Locate and identify symbols on topographical surveys to denote geological and geophysical formations or oil field installations.
+Conduct research in a particular field of knowledge and publish findings in professional journals, books, or electronic media.
+Redesign the movement of goods to maximize value and minimize costs.
+Prepare and implement remedial programs for students requiring extra help.
+Inspect and evaluate the physical condition of facilities to determine the type of work required.
+Apply statistical methods and perform mathematical calculations to determine manufacturing processes, staff requirements, and production standards.
+Supervise and train other technologists, technicians, and drafters.
+Prepare documents such as representation contracts, purchase agreements, closing statements, deeds, and leases.
+Confer with clients, vendors, staff, and management personnel regarding purchases, product and production specifications, manufacturing capabilities, or project status.
+Check and maintain equipment to ensure that it is in working order.
+Direct or coordinate activities of businesses or departments concerned with production, pricing, sales, or distribution of products.
+Direct the analysis, development, and operation of complete computer systems.
+Represent clients in obtaining bids or awarding construction contracts.
+Perform routine maintenance or standard repairs to networking components or equipment.
+Compile budget data and documents, based on estimated revenues and expenses and previous budgets.
+Plan menus and food utilization, based on anticipated number of guests, nutritional value, palatability, popularity, and costs.
+Cut or drill holes in floors, walls, or roof to install equipment, using power saws or drills.
+Investigate and resolve complaints regarding food quality, service, or accommodations.
+Use a variety of treatment methods, such as psychotherapy, hypnosis, behavior modification, stress reduction therapy, psychodrama, or play therapy.
+Collaborate with other departments to integrate logistics with business systems or processes, such as customer sales, order management, accounting, or shipping.
+Evaluate current or emerging technologies to consider factors such as cost, portability, compatibility, or usability.
+Develop and implement procedures for identifying advertising needs.
+Test cooked food by tasting and smelling it to ensure palatability and flavor conformity.
+Demonstrate use and care of equipment for tenant use.
