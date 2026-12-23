@@ -5,9 +5,10 @@ use std::ops::Range;
 /// Words whose final dot does not end a sentence.
 const ABBREVIATIONS: &[&str] = &[
     "s.r.l", "s.p.a", "s.n.c", "s.a.s", "dott", "dr", "ing", "prof", "avv", "sig", "mr", "mrs", "ms", "inc",
-    "ltd", "co", "corp", "e.g", "i.e", "es", "ecc", "etc", "approx", "ca", "no", "nr", "vs", "gen", "feb",
-    "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic", "jan", "jun", "jul", "aug", "sep",
-    "sept", "oct", "dec", "art", "pag", "tel", "rif", "ref", "ph.d", "m.sc", "b.sc", "st",
+    "ltd", "co", "corp", "e.g", "i.e", "es", "ecc", "etc", "approx", "avg", "incl", "excl", "dept", "scad",
+    "sez", "ca", "no", "nr", "vs", "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott",
+    "nov", "dic", "jan", "jun", "jul", "aug", "sep", "sept", "oct", "dec", "art", "pag", "tel", "rif", "ref",
+    "ph.d", "m.sc", "b.sc", "st",
 ];
 
 /// Byte ranges of the sentences and list items of a text, without surrounding whitespace.

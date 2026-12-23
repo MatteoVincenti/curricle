@@ -393,6 +393,11 @@ fn unit_at(text: &str) -> Option<(Unit, usize, bool)> {
         }
     }
     let word: String = text.chars().take_while(|c| c.is_alphabetic()).collect();
+    // "Three second-year classes" have no seconds.
+    let after = &text[word.len()..];
+    if word.eq_ignore_ascii_case("second") && (after.starts_with('-') || after.starts_with(" year")) {
+        return None;
+    }
     let unit = match word.to_lowercase().as_str() {
         "percent" | "percento" | "pct" => Unit::Percent,
         "eur" | "euro" | "euros" => Unit::Eur,

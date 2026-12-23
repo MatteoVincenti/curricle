@@ -32,6 +32,29 @@ impl Lang {
         }
     }
 
+    /// Whether a text is mostly in a language that the rules do not know. Only small words that neither English nor
+    /// Italian has are counted. Portuguese and Italian share "e", so it counts for neither.
+    pub fn foreign(text: &str) -> bool {
+        const OTHERS: &[&str] = &[
+            "los", "las", "el", "y", "para", "por", "desde", "hasta", "muy", "años", "les", "des", "et",
+            "du", "aux", "avec", "pour", "dans", "chez", "depuis", "und", "der", "das", "mit", "für", "von",
+            "im", "bei", "zur", "zum", "als", "seit", "os", "dos", "pelo", "em", "uma", "anos", "het", "een",
+            "voor", "bij", "naar", "w", "na", "się", "oraz", "och", "med", "til", "og", "på", "și", "cu",
+            "din", "ve", "ao", "aos", "pela", "até", "não",
+        ];
+        const OURS: &[&str] = &[
+            "the", "and", "of", "to", "for", "with", "at", "from", "by", "was", "il", "gli", "di", "della",
+            "dei", "delle", "per", "con", "nel", "nella", "presso", "sono", "ho", "ai", "dal",
+        ];
+        let (mut theirs, mut ours) = (0usize, 0usize);
+        for word in text.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()) {
+            let word = word.to_lowercase();
+            theirs += usize::from(OTHERS.contains(&word.as_str()));
+            ours += usize::from(OURS.contains(&word.as_str()));
+        }
+        theirs >= 3 && theirs > ours
+    }
+
     /// Guess the language of a text from its function words. `None` when the text gives no clear answer.
     pub fn detect(text: &str) -> Option<Self> {
         const EN: &[&str] = &[
@@ -66,6 +89,26 @@ mod tests {
         assert_eq!(Lang::detect("Led the migration of the platform to Kubernetes"), Some(Lang::En));
         assert_eq!(Lang::detect("Ho guidato la migrazione della piattaforma per il cliente"), Some(Lang::It));
         assert_eq!(Lang::detect("Rust, Kubernetes, PostgreSQL"), None);
+    }
+
+    #[test]
+    fn a_language_without_rules_is_noticed() {
+        for text in [
+            "Gestión de los pedidos y del almacén para el restaurante desde 2019",
+            "Gestion des commandes et du stock pour les restaurants",
+            "Planung der Schichten und Bestellungen für das Lager",
+            "Preparação de pratos e sobremesas, limpeza e caixa, e compras para o bar e para as mesas, desde 2019",
+        ] {
+            assert!(Lang::foreign(text), "{text}");
+        }
+        for text in [
+            "Los Angeles, Las Vegas: managed the shops and the orders of the group",
+            "Gestione degli ordini del ristorante e dei fornitori, con report per il titolare",
+            "Rust, Kubernetes, PostgreSQL",
+            "Opened the branches of Los Angeles, Las Vegas and El Paso, and trained the staff of the group",
+        ] {
+            assert!(!Lang::foreign(text), "{text}");
+        }
     }
 
     #[test]
