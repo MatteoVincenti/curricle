@@ -52,6 +52,10 @@ jobs:
         run: |
           cargo xtask privacy
           cargo xtask verify
+      # A file that a later commit removes, and a commit message, reach the repository all the same.
+      - name: Privacy of every commit
+        if: github.event_name == 'pull_request'
+        run: cargo xtask privacy --commits HEAD^1..HEAD^2
 
   test:
     name: Test on ${{ matrix.name }}

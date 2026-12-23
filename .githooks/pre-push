@@ -1,3 +1,4 @@
 #!/bin/sh
+# Git gives the references on standard input: the commits are read, not the working folder.
 set -e
-cargo xtask privacy
+cargo xtask privacy --pushed

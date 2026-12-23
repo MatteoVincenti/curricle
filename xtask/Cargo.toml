@@ -12,5 +12,11 @@ regex = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 
+[dev-dependencies]
+# The skeleton of `new rule` is read with the format of the rules themselves.
+curricle-text = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+
 [lints]
 workspace = true

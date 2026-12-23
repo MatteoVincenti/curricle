@@ -113,6 +113,28 @@ fn schemas() -> Result<Vec<(String, String)>> {
     names.lines().map(|name| Ok((format!("docs/schemas/{name}.json"), run(&["schema", name])?))).collect()
 }
 
+/// A rule with every field of the format, ready to be filled in. It loads as it is, and the tests of the
+/// catalogue fail until it has its examples.
+fn skeleton(name: &str) -> String {
+    format!(
+        r#"
+[[rule]]
+id = "{name}"
+name = ""
+why = ""
+hint = ""
+category = ""
+severity = "warning"
+roles = ["summary", "bullet"]
+detection = {{ kind = "phrase", patterns = [] }}
+examples = []
+counterexamples = []
+false_positive = ""
+source = "editorial"
+"#
+    )
+}
+
 pub(crate) fn new(kind: &str, name: &str) -> Result {
     if !Regex::new("^[a-z][a-z0-9-]{2,40}$").map_err(|e| e.to_string())?.is_match(name) {
         return Err("the name uses small letters, digits and hyphens".into());
@@ -124,10 +146,7 @@ pub(crate) fn new(kind: &str, name: &str) -> Result {
             if rules.contains(&format!("id = \"{name}\"")) {
                 return Err(format!("{name} exists already"));
             }
-            let _ = write!(
-                rules,
-                "\n[[rule]]\nid = \"{name}\"\nseverity = \"warning\"\nsource = \"\"\nhint = \"\"\nphrases = []\nmatches = []\npasses = []\n"
-            );
+            rules.push_str(&skeleton(name));
             write(path, &rules)?;
             println!(
                 "added to {path}. Fill in every field: the tests fail while an example is missing. The same rule for Italian goes in it.toml"
@@ -173,6 +192,9 @@ pub(crate) fn eval() -> Result {
             "--test",
             "evaluation",
             "--",
+            // Only the report: other ignored tests of that file show open bugs and fail on purpose.
+            "report",
+            "--exact",
             "--ignored",
             "--nocapture",
         ],
@@ -284,4 +306,26 @@ pub(crate) fn licenses() -> Result {
 /// Used by the release check.
 pub(crate) fn exists(path: &str) -> bool {
     root().join(path).is_file()
+}
+
+#[cfg(test)]
+mod tests {
+    use curricle_text::lint::Rule;
+
+    use super::skeleton;
+
+    #[derive(serde::Deserialize)]
+    struct RuleFile {
+        rule: Vec<Rule>,
+    }
+
+    #[test]
+    fn a_new_rule_is_in_the_format_of_the_catalogue() {
+        let file: Result<RuleFile, _> = toml::from_str(&skeleton("my-rule"));
+        let rules = file.map_err(|e| e.to_string());
+        assert_eq!(
+            rules.map(|f| f.rule.into_iter().map(|r| r.id).collect()),
+            Ok(vec!["my-rule".to_string()])
+        );
+    }
 }
