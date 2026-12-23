@@ -84,7 +84,7 @@ fn knowledge_ready(career: &Career) -> bool {
 }
 
 /// Entries and facts that wait for the person, entries first.
-fn proposed(career: &Career) -> Vec<String> {
+pub(crate) fn proposed(career: &Career) -> Vec<String> {
     let entries =
         career.entries.iter().filter(|e| e.decision.status == Status::Proposed).map(|e| e.id.clone());
     let facts = career.facts.iter().filter(|f| f.decision.status == Status::Proposed);
@@ -112,14 +112,17 @@ pub fn next(career: &Career, today: YearMonth) -> Step {
 
 /// The next step, whoever may answer it. In strict mode [`next`] hides the approvals from the agent.
 pub fn pending(career: &Career, today: YearMonth) -> Step {
-    if let Some(kind) = career.requests.first() {
+    // A reading or a rewriting that was asked for waits until the version that they work on is written.
+    let written = career.application().is_some_and(|app| current_draft(app).is_some());
+    let ready = |k: &&TaskKind| written || !matches!(k, TaskKind::Review { .. } | TaskKind::Revise);
+    if let Some(kind) = career.requests.iter().find(ready) {
         return Step::Task(kind.clone());
     }
     if documents(career) == 0 {
         return Step::Wait {
             reason: "need_documents",
             message: "Ask the person for the files or public pages that describe their work: an old resume, a LinkedIn export, a personal site. Then import them.".into(),
-            argv: argv(&["ingest", "<file or address>"]),
+            argv: argv(&["ingest", "<file, folder or address>"]),
         };
     }
     if let Some(step) = knowledge(career) {
@@ -164,7 +167,7 @@ fn knowledge(career: &Career) -> Option<Step> {
         return Some(Step::Wait {
             reason: "need_documents",
             message: "The person said that there are more documents. Ask for them and import them; if there are none left, run `curricle ingest --done`.".into(),
-            argv: argv(&["ingest", "<file or address>"]),
+            argv: argv(&["ingest", "<file, folder or address>"]),
         });
     }
     None
@@ -207,7 +210,7 @@ fn application(career: &Career, app: &Application, today: YearMonth) -> Step {
     }
     let Some(draft) = current_draft(app) else { return Step::Task(TaskKind::Compose) };
     let hash = draft.resume.hash();
-    let approved = draft.decision.approved(&hash);
+    let approved = draft.decision.approved(&resume::seen_hash(career, app, &draft.resume));
     let broken = resume::assemble(career, app, draft, today, Stage::Preview).is_err();
     if broken || (!approved && draft.input != compose_input(career, app)) {
         return Step::Task(TaskKind::Compose);
@@ -252,7 +255,11 @@ fn finish(career: &Career, app: &Application, draft: &Draft, today: YearMonth) -
         return Step::Task(TaskKind::ConfirmFinal);
     }
     match &draft.exported {
-        Some(folder) => Step::Done { message: format!("The application package is in {folder}.") },
+        Some(folder) => Step::Done {
+            message: format!(
+                "The application package is in {folder}. For a change, of the text or of a fact: `curricle refine \"<their words>\"`."
+            ),
+        },
         None => Step::Run { argv: argv(&["export"]), why: "Write the application package.".into() },
     }
 }

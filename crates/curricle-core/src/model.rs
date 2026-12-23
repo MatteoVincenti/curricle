@@ -48,6 +48,11 @@ pub struct Career {
     pub requests: Vec<TaskKind>,
     #[serde(default)]
     pub events: Vec<Event>,
+    /// Folders to which packages were exported: from the folder of the workspace when they are inside it.
+    ///
+    /// Left out when empty, as every field added later must be: the checksum of an older file still holds.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub packages: BTreeSet<String>,
     /// Last number used for each kind of identifier.
     #[serde(default)]
     pub counters: BTreeMap<String, u32>,
@@ -183,8 +188,6 @@ pub enum Status {
     Rejected,
     /// Replaced by a newer statement of the person.
     Superseded,
-    /// Another approved source says otherwise.
-    Contradicted,
 }
 
 /// A decision of the person on one item.
@@ -243,6 +246,9 @@ pub struct Entry {
     /// The title in another language, approved word for word.
     #[serde(default)]
     pub translations: BTreeMap<String, Translation>,
+    /// Why this entry cannot be approved together with others.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub attention: BTreeSet<Attention>,
     #[serde(default)]
     pub decision: Decision,
 }
@@ -318,6 +324,9 @@ pub struct Fact {
     pub attention: BTreeSet<Attention>,
     #[serde(default)]
     pub decision: Decision,
+    /// Facts that contradict this one and that the person had in sight when they decided.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub settled: BTreeSet<String>,
 }
 
 /// Reasons why a person must look at one item by itself.
@@ -330,6 +339,12 @@ pub enum Attention {
     Hedge,
     /// The sentence mixes helping and leading.
     MixedResponsibility,
+    /// The line does not say in a plain form that the person had it.
+    Unfinished,
+    /// The sentence does not say in a plain form that the person did it.
+    Unusual,
+    /// The headline ranks above the titles of the positions.
+    HigherTitle,
     /// Someone else wrote it.
     ThirdParty,
     /// The quote stands under another position in the document.
@@ -348,6 +363,12 @@ pub enum Attention {
     Summary,
     /// A title in another language.
     TranslatedTitle,
+    /// Another source gives a different figure for the same thing.
+    OtherFigure,
+    /// The person also said the opposite.
+    Denied,
+    /// The person refused it, and then took back that no.
+    Refused,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -701,6 +722,7 @@ impl Career {
             task: None,
             requests: Vec::new(),
             events: Vec::new(),
+            packages: BTreeSet::new(),
             counters: BTreeMap::new(),
         }
     }
@@ -714,6 +736,13 @@ impl Career {
 
     pub fn source(&self, id: &str) -> Option<&Source> {
         self.sources.iter().find(|s| s.id == id)
+    }
+
+    /// The facts that a source corrects: the last version first, then what that one corrected.
+    pub fn corrected<'a>(&'a self, source: &'a Source) -> impl Iterator<Item = &'a Fact> {
+        let before = |source: &Source| source.corrects.as_deref().and_then(|id| self.fact(id));
+        std::iter::successors(before(source), move |f| self.source(&f.evidence.source).and_then(before))
+            .take(20)
     }
 
     pub fn entry(&self, id: &str) -> Option<&Entry> {

@@ -110,12 +110,31 @@ pub fn voice_questions(lang: Lang) -> Vec<Question> {
 
 pub fn attention(lang: Lang, reason: Attention) -> &'static str {
     match reason {
-        Attention::Negation => pick(lang, "the sentence contains a \"not\"", "la frase contiene un \"non\""),
+        Attention::Negation => pick(
+            lang,
+            "there is a \"not\" here, in the sentence or in what you said before",
+            "qui c'è un \"non\", nella frase o in quello che hai detto prima",
+        ),
         Attention::Hedge => {
             pick(lang, "it sounds like a plan or an attempt", "sembra un progetto o un tentativo")
         }
-        Attention::MixedResponsibility => {
-            pick(lang, "did you lead it or help?", "lo hai guidato o hai aiutato?")
+        Attention::MixedResponsibility => pick(
+            lang,
+            "it is not clear how much of the work was yours",
+            "non è chiaro quanta parte del lavoro fosse tua",
+        ),
+        Attention::Unfinished => pick(
+            lang,
+            "the line does not say plainly that you had it: did you?",
+            "la riga non dice chiaramente che l'hai avuto: è così?",
+        ),
+        Attention::Unusual => pick(
+            lang,
+            "the sentence does not say plainly that you did it: did you?",
+            "la frase non dice chiaramente che l'hai fatto tu: è così?",
+        ),
+        Attention::HigherTitle => {
+            pick(lang, "it ranks above the titles of your jobs", "è più alto dei titoli dei tuoi lavori")
         }
         Attention::ThirdParty => pick(lang, "someone else wrote it", "lo ha scritto un'altra persona"),
         Attention::OtherPosition => pick(
@@ -142,7 +161,38 @@ pub fn attention(lang: Lang, reason: Attention) -> &'static str {
         }
         Attention::Summary => pick(lang, "it speaks for your whole career", "parla di tutta la tua carriera"),
         Attention::TranslatedTitle => pick(lang, "the job title is translated", "il titolo è tradotto"),
+        Attention::OtherFigure => {
+            pick(lang, "another source gives another figure", "un'altra fonte dà un'altra cifra")
+        }
+        Attention::Denied => pick(
+            lang,
+            "you also said the opposite: which one holds?",
+            "hai detto anche il contrario: quale vale?",
+        ),
+        Attention::Refused => {
+            pick(lang, "you had said no to this: is it true?", "a questo avevi detto no: è vero?")
+        }
     }
+}
+
+/// A warning on the files, for the person. English readers get the detail of the check itself.
+pub fn warning(lang: Lang, check: &str) -> Option<&'static str> {
+    if lang == Lang::En {
+        return None;
+    }
+    Some(match check {
+        "pdf.size" => "il PDF è pesante: alcuni sistemi si fermano a 2 o 2,5 MB",
+        "pdf.metadata" => "il PDF porta una proprietà che non ci aspettavamo",
+        "pdf.author" => "l'autore indicato nel PDF non sei tu",
+        "layout.last-page" => "l'ultima pagina ha solo poche righe: accorcia il testo o dagli respiro",
+        "layout.font-size" => "il testo più piccolo è sotto i 9 punti",
+        "layout.simple" => "qualche lettore potrebbe vedere più colonne o un'intestazione",
+        "layout.images" => "ci sono immagini: il testo dentro non si legge",
+        "sections.standard" => "non ci sono né esperienze di lavoro né progetti",
+        "sections.education" => "manca la sezione sulla formazione",
+        "dates.present" => "un lavoro non ha le date",
+        _ => return None,
+    })
 }
 
 /// Name and explanation of one of the eight measures.
@@ -214,5 +264,22 @@ pub fn measure(lang: Lang, name: &str) -> (&'static str, &'static str) {
     match lang {
         Lang::En => en,
         Lang::It => it,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_warning_on_the_files_speaks_italian() {
+        let checks = include_str!("ats.rs").split("#[cfg(test)]").next().unwrap_or_default();
+        let mut seen = 0;
+        for call in checks.split("c.verdict(").skip(1).filter(|c| c.contains("Status::Warn")) {
+            let id = call.split('"').nth(1).unwrap_or_default();
+            assert!(warning(Lang::It, id).is_some(), "{id}");
+            seen += 1;
+        }
+        assert!(seen >= 10, "{seen}");
     }
 }

@@ -3,16 +3,18 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 
-use curricle_text::numbers::{self, Decimal, Unit};
+use curricle_text::denial;
+use curricle_text::numbers::{self, Decimal, Figure, Unit};
 use curricle_text::wording::{self, Level};
 use curricle_text::{Lang, normalize, sentence, terms};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::dates::{self, End, YearMonth};
+use crate::guard::{self, Obtained};
 use crate::model::{
-    Attention, Career, Decision, Entry, EntryKind, Evidence, Fact, FactKind, Metric, Polarity, Source,
-    SourceKind, Status,
+    Approval, Attention, Career, Decision, Entry, EntryKind, Evidence, Fact, FactKind, Metric, Polarity,
+    Source, SourceKind, Status,
 };
 
 /// Normalised texts by hash. The caller loads them; nothing in this crate reads files.
@@ -188,6 +190,12 @@ pub fn contains_words(whole: &str, part: &str) -> bool {
     !needle.trim().is_empty() && hay.contains(&needle)
 }
 
+/// A name in a text, where "APIs" is the plural of "API" and not another name.
+pub fn contains_name(whole: &str, name: &str) -> bool {
+    let single = name.strip_suffix('s').filter(|s| s.len() > 1 && s.chars().all(char::is_uppercase));
+    contains_words(whole, name) || single.is_some_and(|s| contains_words(whole, s))
+}
+
 /// Lower-cased words separated and surrounded by single spaces.
 fn words_of(text: &str) -> String {
     let mut out = String::from(" ");
@@ -202,6 +210,61 @@ fn words_of(text: &str) -> String {
         out.push(' ');
     }
     out
+}
+
+fn later(date: YearMonth, than: YearMonth) -> bool {
+    date.year > than.year
+        || (date.year == than.year && date.month.zip(than.month).is_some_and(|(a, b)| a > b))
+}
+
+/// Characters before a passage in which a heading may say what it is.
+const HEADING_REACH: usize = 1_500;
+
+/// Whether a source calls something a certificate or a title of study, in the passage or shortly before it.
+fn named_as(kind: EntryKind, source: &Source, texts: &Texts, found: &[Evidence]) -> bool {
+    if !matches!(kind, EntryKind::Certification | EntryKind::Education) {
+        return true;
+    }
+    let text = texts.get(&source.text);
+    found.iter().any(|e| {
+        let from = e.start.saturating_sub(HEADING_REACH);
+        let from = (from..=e.start).find(|i| text.is_char_boundary(*i)).unwrap_or(e.start);
+        text.get(from..e.end).is_some_and(|around| guard::names_study(kind, around))
+    })
+}
+
+/// Facts of the same position, from another source, that say the same thing with another figure.
+pub fn other_figures(career: &Career, fact: &Fact) -> Vec<String> {
+    // A year beside the figure does not make it another claim.
+    let figures = |f: &Fact| -> Vec<_> {
+        guard::figures(&f.statement, f.lang).into_iter().filter(|(n, _)| !n.is_year()).collect()
+    };
+    let mine = figures(fact);
+    if mine.is_empty() || fact.polarity != Polarity::Affirmed {
+        return Vec::new();
+    }
+    let words = |f: &Fact| f.statement.chars().filter(|c| !c.is_numeric()).collect::<String>();
+    career
+        .facts
+        .iter()
+        .filter(|f| matches!(f.decision.status, Status::Proposed | Status::Approved))
+        .filter(|f| f.polarity == Polarity::Affirmed && f.entry == fact.entry && f.lang == fact.lang)
+        .filter(|f| f.evidence.source != fact.evidence.source)
+        .filter(|f| {
+            let theirs = figures(f);
+            // Unit by unit: a duration that only one of them states is not a disagreement.
+            let of = |all: &[(Figure, bool)], unit: Unit| -> Vec<_> {
+                all.iter().filter(|(n, _)| n.unit == unit).cloned().collect()
+            };
+            mine.iter().any(|(n, _)| {
+                let (ours, others) = (of(&mine, n.unit), of(&theirs, n.unit));
+                !others.is_empty()
+                    && !guard::unsupported_figures(&ours, &others).is_empty()
+                    && !guard::unsupported_figures(&others, &ours).is_empty()
+            }) && guard::same_claim(&words(fact), &words(f), fact.lang)
+        })
+        .map(|f| f.id.clone())
+        .collect()
 }
 
 /// Check a proposed entry against its source and turn it into an entry that waits for the person.
@@ -236,6 +299,36 @@ pub fn check_entry(
     if !issues.is_empty() {
         return Err(issues);
     }
+    if known.is_none() && !named_as(draft.kind, source, texts, &found) {
+        issues.push(Issue::new(
+            "kind_not_in_source",
+            format!("{path}.kind"),
+            "nothing near the quote calls this a certificate or a title of study: use another kind, or quote the words that do",
+        ));
+    }
+    // One passage that states it plainly is enough.
+    let whole = texts.get(&source.text);
+    let names: Vec<&str> = [&draft.org, &draft.location].into_iter().flatten().map(String::as_str).collect();
+    let obtained = known.is_none().then(|| {
+        found
+            .iter()
+            .filter(|e| contains_words(&e.context, &draft.title))
+            .map(|e| guard::obtained(draft.kind, &draft.title, &names, &e.context, draft.end.is_some()))
+            .min()
+            // The plain forms are those of two languages.
+            .map(|o| if o == Obtained::Yes && Lang::foreign(whole) { Obtained::Unclear } else { o })
+            // The title stands in no single passage.
+            .unwrap_or(Obtained::Unclear)
+    });
+    if let Some(Obtained::No(words)) = &obtained {
+        issues.push(Issue::new(
+            "not_obtained",
+            format!("{path}.title"),
+            format!(
+                "the passage speaks of something not finished, not obtained or only wished ({words}): leave the entry out, or ask the person and quote their answer; a study that goes on needs its end, \"present\" or the expected date"
+            ),
+        ));
+    }
     let quoted: String = found.iter().map(|e| e.quote.as_str()).collect::<Vec<_>>().join("\n");
     let same = |field: Option<&String>, value: &str| {
         field.is_some_and(|f| normalize::skeleton(f) == normalize::skeleton(value))
@@ -259,11 +352,15 @@ pub fn check_entry(
     let seen = dates::mentions(&quoted);
     let end_date = match draft.end {
         Some(End::On(date)) => Some(date),
-        Some(End::Present) if !seen.present && draft.start.is_none() => {
+        Some(End::Present)
+            if !(seen.present || draft.kind == EntryKind::Education && dates::studying(&quoted))
+                && known.is_none_or(|k| k.end != Some(End::Present))
+                && draft.start.is_none_or(|start| seen.dates.iter().any(|d| later(*d, start))) =>
+        {
             issues.push(Issue::new(
                 "date_not_in_quote",
                 format!("{path}.end"),
-                "nothing in the quote says that it is still going on",
+                "the quote does not say that it is still going on: quote the words that do, or give the end",
             ));
             None
         }
@@ -306,6 +403,10 @@ pub fn check_entry(
         lang: source.lang,
         evidence: found,
         translations: BTreeMap::new(),
+        attention: (obtained == Some(Obtained::Unclear))
+            .then_some(Attention::Unfinished)
+            .into_iter()
+            .collect(),
         decision: Decision::default(),
     })
 }
@@ -346,10 +447,17 @@ pub fn check_fact(
     let around = Around::of(career, source, &evidence.context);
     let from_question =
         supported(&statement, &around, entry, source.lang, &format!("{path}.statement"), &mut issues);
-    let (tech, tech_from_question) = check_tech(&draft.tech, &around, path, &mut issues);
+    // The person does not read this list word by word: a tool that the passage denies must not enter it.
+    let named = match draft.polarity {
+        Polarity::Affirmed => format!("{}\n{}", denial::lent(&around.full), denial::affirmed(&statement)),
+        _ => around.full.clone(),
+    };
+    let named = Around { full: named, question: around.question.clone() };
+    let (tech, tech_from_question) = check_tech(&draft.tech, &named, path, &mut issues);
     check_metrics(&draft.metrics, &around.full, source.lang, path, &mut issues);
+    check_marks(&statement, &around, entry, path, &mut issues);
 
-    let support = wording::support(&around.full);
+    let support = guard::support(&around.full);
     // A denial claims no work: its level means nothing.
     let claims = draft.polarity != Polarity::Negated;
     if claims && draft.level > support.max {
@@ -363,14 +471,17 @@ pub fn check_fact(
             .to_lowercase(),
         ));
     }
-    if claims && wording::claimed(&statement) > draft.level {
+    // "Helped residents to dress" is the work of who does it alone, and says enough of who lent a hand.
+    let modest = draft.level == Level::Contributed && guard::says_helped(&statement);
+    let claimed = guard::claimed(&statement);
+    if claims && claimed > draft.level && !(modest && claimed == Level::Executed) {
         issues.push(Issue::new(
             "statement_above_level",
             format!("{path}.statement"),
             "the statement claims more responsibility than its level: use a plainer verb",
         ));
     }
-    let (negated, hedged) = (wording::negated(&evidence.context), wording::hedged(&evidence.context));
+    let (negated, hedged) = (wording::negated(&evidence.context), guard::hedged(&evidence.context));
     match draft.polarity {
         Polarity::Negated if !negated => {
             issues.push(Issue::new(
@@ -396,14 +507,28 @@ pub fn check_fact(
     if from_question || tech_from_question {
         attention.insert(Attention::FromQuestion);
     }
-    if negated {
+    // What the statement itself denies is before the eyes of the person. What it leaves out is not.
+    let left_out = wording::denials(&evidence.context) > wording::denials(&statement);
+    if negated && (left_out || draft.polarity != Polarity::Affirmed) {
         attention.insert(Attention::Negation);
     }
-    if hedged {
+    // Context and preferences claim no work.
+    let work = !matches!(draft.kind, FactKind::Context | FactKind::Preference);
+    let known = !Lang::foreign(texts.get(&source.text));
+    if claims && work && !(known && guard::plainly(&evidence.context, draft.level, &draft.tech)) {
+        attention.insert(Attention::Unusual);
+    }
+    if hedged || claims && denial::open_work(&evidence.context) {
         attention.insert(Attention::Hedge);
     }
-    if support.ambiguous && draft.level > Level::Contributed {
+    let team = claims && (guard::team_result(&evidence.context) || guard::others_did(&evidence.context));
+    let others = claims && denial::by_others(&evidence.context);
+    if others || (support.ambiguous || team) && draft.level > Level::Contributed {
         attention.insert(Attention::MixedResponsibility);
+    }
+    // The person once said that they did not do this: a new source does not overrule them in silence.
+    if claims && denied(career, &statement, &tech, entry, source.lang) {
+        attention.insert(Attention::Negation);
     }
     if source.kind == SourceKind::ThirdParty {
         attention.insert(Attention::ThirdParty);
@@ -423,6 +548,7 @@ pub fn check_fact(
         metrics: draft.metrics.clone(),
         evidence,
         attention,
+        settled: BTreeSet::new(),
         decision: Decision::default(),
     })
 }
@@ -437,11 +563,10 @@ struct Around {
 
 impl Around {
     fn of(career: &Career, source: &Source, context: &str) -> Self {
-        let corrected =
-            source.corrects.as_deref().and_then(|id| career.fact(id)).map(|f| f.evidence.context.as_str());
+        let corrected = career.corrected(source).map(|f| f.evidence.context.as_str());
         let question = source.question.as_deref().and_then(|id| career.questions.iter().find(|q| q.id == id));
         Self {
-            full: [Some(context), corrected].into_iter().flatten().collect::<Vec<_>>().join("\n"),
+            full: std::iter::once(context).chain(corrected).collect::<Vec<_>>().join("\n"),
             question: question.map(|q| q.text.clone()).unwrap_or_default(),
         }
     }
@@ -459,8 +584,8 @@ fn supported(
 ) -> bool {
     let context = &words.full;
     let years: Vec<i16> = entry.map(|e| years_of(e.start, e.end)).unwrap_or_default();
-    let known = numbers::figures(context, lang);
-    for figure in numbers::unsupported(&numbers::figures(statement, lang), &known) {
+    let known = guard::figures(context, lang);
+    for (figure, _) in guard::unsupported_figures(&guard::figures(statement, lang), &known) {
         if figure.is_year() && years.iter().any(|y| y.to_string() == figure.value.to_string()) {
             continue;
         }
@@ -505,7 +630,7 @@ fn supported(
         covered.push(statement[term.span].to_string());
     }
     for name in terms::proper_names(statement) {
-        if covered.iter().any(|c| c.contains(&name)) || contains_words(&around, &name) {
+        if covered.iter().any(|c| c.contains(&name)) || contains_name(&around, &name) {
             continue;
         }
         if contains_words(&words.question, &name) {
@@ -525,6 +650,122 @@ fn supported(
         }
     }
     from_question
+}
+
+/// What a statement may not carry besides invented figures and names.
+fn check_marks(statement: &str, words: &Around, entry: Option<&Entry>, path: &str, issues: &mut Vec<Issue>) {
+    let path = format!("{path}.statement");
+    let around = format!("{}\n{}", words.full, entry.map(|e| e.title.as_str()).unwrap_or_default());
+    let known = guard::credentials(&around);
+    let certificate = entry.is_some_and(|e| e.kind == EntryKind::Certification);
+    for kind in guard::credentials(statement) {
+        if !known.contains(&kind) && !(certificate && kind == "certification") {
+            issues.push(Issue::new("credential_not_in_quote", &path, format!("the source names no {kind}")));
+        }
+    }
+    if let Some(word) = guard::look_alike(statement, &around) {
+        issues.push(Issue::new(
+            "look_alike_characters",
+            &path,
+            format!("{word:?} is written with look-alike characters: type it again"),
+        ));
+    }
+}
+
+/// True when an approved fact of the person denies what this statement claims.
+fn denied(career: &Career, statement: &str, tech: &[String], entry: Option<&Entry>, lang: Lang) -> bool {
+    career.facts.iter().filter(|f| f.polarity == Polarity::Negated && f.approved()).any(|f| {
+        let here = f.entry.is_none() || f.entry.as_deref() == entry.map(|e| e.id.as_str());
+        here && (f.tech.iter().any(|t| tech.contains(t))
+            || (f.lang == lang && guard::same_claim(statement, &f.statement, lang)))
+    })
+}
+
+/// Ask again about a fact that was refused or replaced, or about a job: the person said that their no was wrong.
+/// Returns what is asked again with it.
+///
+/// A fact cannot be printed while its job is refused, so the job is asked too. The facts that went with the job come
+/// back as they were, because nobody spoke of them: their refusal holds the hash of the job.
+pub(crate) fn reopen(career: &mut Career, id: &str) -> Vec<String> {
+    let mut with = Vec::new();
+    let job = career.fact(id).map_or(Some(id), |f| f.entry.as_deref()).map(str::to_string);
+    let refused = |e: &&mut Entry| Some(&e.id) == job.as_ref() && e.decision.status == Status::Rejected;
+    if let Some(entry) = career.entries.iter_mut().find(refused) {
+        let no = std::mem::take(&mut entry.decision).approval;
+        entry.attention.insert(Attention::Refused);
+        with.push(entry.id.clone());
+        let with_it = |other: &Option<Approval>| match (&no, other) {
+            (Some(job), Some(fact)) => job.hash == fact.hash,
+            _ => false,
+        };
+        for fact in career.facts.iter_mut().filter(|f| f.entry == job) {
+            if fact.decision.status == Status::Rejected && with_it(&fact.decision.approval) {
+                fact.decision = Decision::default();
+                with.push(fact.id.clone());
+            }
+        }
+    }
+    let denied = career.fact(id).is_some_and(|f| !denials(career, f).is_empty());
+    let gone = |f: &&mut Fact| f.id == id && f.decision.status != Status::Proposed;
+    if let Some(fact) = career.facts.iter_mut().find(gone) {
+        fact.attention.insert(Attention::Refused);
+        fact.attention.remove(&Attention::Denied);
+        fact.attention.extend(denied.then_some(Attention::Denied));
+        fact.decision = Decision::default();
+    }
+    with.retain(|other| other != id);
+    with
+}
+
+/// The refused facts that an approved denial speaks of. When that denial goes away they lose the reason of their no.
+pub(crate) fn denied_by(career: &Career, denial: &str) -> Vec<String> {
+    let refused = career.facts.iter().filter(|f| f.decision.status == Status::Rejected);
+    refused.filter(|f| denials(career, f).iter().any(|id| id == denial)).map(|f| f.id.clone()).collect()
+}
+
+/// Ask again about facts whose denial went away. One whose job is refused stays where it is.
+pub(crate) fn reopen_denied(career: &mut Career, mut denied: Vec<String>) -> Vec<String> {
+    let status = |id: &str| career.entry(id).map(|e| e.decision.status);
+    denied.retain(|id| {
+        let refused = career.fact(id).filter(|f| f.decision.status == Status::Rejected);
+        refused.is_some_and(|f| f.entry.as_deref().and_then(status) != Some(Status::Rejected))
+    });
+    for id in &denied {
+        reopen(career, id);
+    }
+    denied
+}
+
+/// Approved denials that seem to speak of this fact. Wider than `denied`, because here a mistake is a question:
+/// "Mai fatto accessi venosi ecoguidati" puts "Uso dell'ecografo per accessi venosi" in doubt.
+pub fn denials(career: &Career, fact: &Fact) -> Vec<String> {
+    let near = |no: &Fact| {
+        no.tech.iter().any(|t| fact.tech.contains(t))
+            || no.lang == fact.lang
+                && curricle_text::stems::new_words(&fact.statement, &[&no.statement], fact.lang).1 <= 0.6
+    };
+    career
+        .facts
+        .iter()
+        .filter(|no| no.polarity == Polarity::Negated && no.approved() && fact.polarity == Polarity::Affirmed)
+        .filter(|no| no.entry.is_none() || no.entry == fact.entry)
+        .filter(|no| near(no))
+        .map(|no| no.id.clone())
+        .collect()
+}
+
+/// A refused fact that this one says again in other words, from the same passage.
+pub fn refused_before<'a>(career: &'a Career, fact: &Fact) -> Option<&'a Fact> {
+    career.facts.iter().find(|f| {
+        f.decision.status == Status::Rejected
+            // "I never did that" was wrong: the work itself was not refused.
+            && f.polarity == fact.polarity
+            && f.entry == fact.entry
+            && f.evidence.text == fact.evidence.text
+            && f.evidence.start < fact.evidence.end
+            && fact.evidence.start < f.evidence.end
+            && guard::same_claim(&fact.statement, &f.statement, fact.lang)
+    })
 }
 
 fn years_of(start: Option<YearMonth>, end: Option<End>) -> Vec<i16> {
@@ -551,7 +792,9 @@ fn check_tech(items: &[String], words: &Around, path: &str, issues: &mut Vec<Iss
                 issues.push(Issue::new(
                     "tech_not_in_quote",
                     format!("{path}.tech[{i}]"),
-                    format!("{item:?} is not in the source sentence"),
+                    format!(
+                        "{item:?} is not in the source sentence, or stands beside a denial or a wish: in that case name in the statement what was really used"
+                    ),
                 ));
                 continue;
             }
@@ -566,6 +809,10 @@ fn check_tech(items: &[String], words: &Around, path: &str, issues: &mut Vec<Iss
 
 fn check_metrics(metrics: &[Metric], context: &str, lang: Lang, path: &str, issues: &mut Vec<Issue>) {
     let known = numbers::figures(context, lang);
+    let said = |value: &str, unit: Unit| match unit {
+        Unit::None => format!("{value} without a unit"),
+        unit => format!("{value} {unit:?}").to_lowercase(),
+    };
     for (i, metric) in metrics.iter().enumerate() {
         let ok = decimal(&metric.value).is_some_and(|value| {
             known.iter().any(|k| {
@@ -579,10 +826,9 @@ fn check_metrics(metrics: &[Metric], context: &str, lang: Lang, path: &str, issu
                 "metric_not_in_quote",
                 format!("{path}.metrics[{i}]"),
                 format!(
-                    "{} {:?} is not in the source sentence. Figures there: {}",
-                    metric.value,
-                    metric.unit,
-                    known.iter().map(|k| format!("{} {:?}", k.value, k.unit)).collect::<Vec<_>>().join(", ")
+                    "{} is not in the source sentence. Figures there: {}",
+                    said(&metric.value, metric.unit),
+                    known.iter().map(|k| said(&k.value.to_string(), k.unit)).collect::<Vec<_>>().join(", ")
                 ),
             ));
         }
@@ -754,6 +1000,19 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn help_given_to_people_is_said_at_the_level_that_the_person_chooses() {
+        let (career, texts) = career("Demo Ward\n- Aiutato gli ospiti a vestirsi\n", SourceKind::Own);
+        let found = |statement: &str, level| {
+            let draft = fact_draft(statement, "Aiutato gli ospiti a vestirsi", level);
+            codes(check_fact(&career, &texts, &draft, None, &[], "facts[0]"))
+        };
+        for level in [Level::Contributed, Level::Executed] {
+            assert_eq!(found("Aiutato gli ospiti a vestirsi", level), [""; 0]);
+        }
+        assert_eq!(found("Vestito gli ospiti", Level::Contributed), ["statement_above_level"]);
+    }
+
+    #[test]
     fn invented_details_are_refused() {
         let quote = "Ridotto i costi cloud del 30%";
         for (statement, code) in [
@@ -770,6 +1029,30 @@ pub(crate) mod tests {
             codes(check(&fact_draft("Ridotto i costi", "Ridotto i costi del personale", Level::Executed))),
             ["quote_not_found"]
         );
+    }
+
+    #[test]
+    fn a_second_correction_still_rests_on_the_first_words() {
+        let quote = "guidato un gruppo di 5 persone nella migrazione a Kubernetes";
+        let (mut career, mut texts) = career(CV, SourceKind::Own);
+        let mut last =
+            check_fact(&career, &texts, &fact_draft("Guidato 5 persone", quote, Level::Led), None, &[], "f")
+                .unwrap();
+        for (n, words) in ["erano 6 persone", "no, 7"].into_iter().enumerate() {
+            last.id = format!("f{}", n + 1);
+            let mut answer = career.sources[0].clone();
+            (answer.id, answer.kind) = (format!("s{}", n + 2), SourceKind::Answer);
+            (answer.text, answer.corrects) = (words.into(), Some(last.id.clone()));
+            career.facts.push(last);
+            career.sources.push(answer);
+            texts.0.insert(words.into(), words.into());
+            let number = words.chars().find(char::is_ascii_digit).unwrap();
+            let statement = format!("Guidato {number} persone nella migrazione a Kubernetes");
+            let mut draft = fact_draft(&statement, words, Level::Led);
+            draft.source = format!("s{}", n + 2);
+            last = check_fact(&career, &texts, &draft, None, &[], "f").unwrap();
+        }
+        assert_eq!(last.statement, "Guidato 7 persone nella migrazione a Kubernetes");
     }
 
     #[test]

@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
+use curricle_text::denial;
 use curricle_text::lint::{self, Passage, Role};
 use curricle_text::wording::{self, Level};
 use curricle_text::{Lang, normalize, numbers, stems, terms};
@@ -12,9 +13,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::contacts;
 use crate::dates::{self, YearMonth};
+use crate::guard;
 use crate::job;
 use crate::ledger::{self, Issue};
-use crate::model::{Application, Attention, Career, Decision, Entry, EntryKind, Fact, FactKind, hash_of};
+use crate::model::{
+    Application, Attention, Career, Decision, Entry, EntryKind, Fact, FactKind, Polarity, Status, hash_of,
+};
 use crate::print::{Block, Contact, ContactKind, PrintDoc, Section, SectionKind};
 
 /// A sentence with the facts that it states.
@@ -95,6 +99,9 @@ pub struct ResumeDraft {
     /// Order of the sections, when it differs from the usual one.
     #[serde(default)]
     pub order: Vec<SectionKind>,
+    /// What the person asked about the text before this one and the facts do not support.
+    #[serde(default)]
+    pub declined: Vec<Declined>,
 }
 
 /// A checked sentence.
@@ -162,6 +169,9 @@ pub struct Draft {
     /// What the person asked to change, literally.
     #[serde(default)]
     pub notes: Vec<String>,
+    /// What the person asked and the writer could not write, for the page where they read the text again.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub declined: Vec<Declined>,
     #[serde(default)]
     pub decision: Decision,
     #[serde(default)]
@@ -254,6 +264,9 @@ pub struct Revision {
     /// Findings that you did not follow, and why.
     #[serde(default)]
     pub declined: Vec<Declined>,
+    /// Requests of the person that change what is true. The rest of the answer waits.
+    #[serde(default)]
+    pub decisions: Vec<crate::tasks::ItemDecision>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -297,6 +310,24 @@ struct Checker<'a> {
     today: YearMonth,
     issues: Vec<Issue>,
     lines: usize,
+}
+
+/// What a fact proves: its statement, and the parts of its passage that affirm something. "I never used
+/// Kubernetes" names it all the same.
+///
+/// A passage that is not plain also tells of others: "Devon set up Fourth, and Tamsin counts stock". The person was
+/// asked about the statement and said yes to that, so the rest of the passage proves nothing.
+fn proof(fact: &Fact) -> String {
+    format!("{}\n{}", denial::affirmed(&fact.statement), lent(fact))
+}
+
+/// The part of the passage that a line may take names and figures from.
+fn lent(fact: &Fact) -> String {
+    let asked = [Attention::Unusual, Attention::MixedResponsibility];
+    if asked.iter().any(|a| fact.attention.contains(a)) {
+        return String::new();
+    }
+    denial::lent(&fact.evidence.context)
 }
 
 impl<'a> Checker<'a> {
@@ -364,9 +395,12 @@ impl<'a> Checker<'a> {
         // The engine fills the placeholders, so the figures inside them need no fact.
         let bare = PLACEHOLDER.replace_all(&text, " ").into_owned();
         self.placeholders(&text, path);
+        self.durations(&text, &facts, scope, path);
+        self.marks(&bare, &facts, path);
         self.figures(&bare, &facts, path);
         self.names(&bare, &facts, scope, path, &mut attention);
         self.wording(&bare, &facts, path, &mut attention);
+        self.taken_back(&bare, &facts, path);
         let new_words = self.new_words(&bare, &facts, &mut attention);
         Some(Line { id, text, facts: draft.facts.clone(), attention, new_words })
     }
@@ -377,16 +411,117 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// A duration says whose years they are: under a position only its own.
+    fn durations(&mut self, text: &str, facts: &[&Fact], scope: Scope<'_>, path: &str) {
+        for found in PLACEHOLDER.captures_iter(text) {
+            let id = &found[2];
+            let fine = match scope {
+                Scope::Position(entry) => id == entry.id,
+                _ => id == "all" || facts.iter().any(|f| f.entry.as_deref() == Some(id)),
+            };
+            if &found[1] == "years" && !fine {
+                self.issue(
+                    "duration_from_elsewhere",
+                    path,
+                    format!("{{{{years:{id}}}}} counts years that the cited facts do not come from"),
+                );
+            }
+            if &found[1] == "years" && fine {
+                self.years_with_names(text, id, path);
+            }
+        }
+    }
+
+    /// "Nine years with Kubernetes" needs nine years of jobs whose facts name Kubernetes.
+    fn years_with_names(&mut self, text: &str, id: &str, path: &str) {
+        let today = self.today;
+        let years = |entries: &[&Entry]| {
+            let periods: Vec<_> = entries.iter().filter_map(|e| e.start.zip(e.end)).collect();
+            dates::months_covered(&periods, today) / 12
+        };
+        let claimed = match self.career.entry(id) {
+            Some(entry) => years(&[entry]),
+            None => job::months_employed(self.career, today) / 12,
+        };
+        for term in terms::dictionary().find(text) {
+            let shown: BTreeSet<&str> = self
+                .career
+                .usable_facts()
+                .filter(|f| f.tech.contains(&term.canonical))
+                .filter_map(|f| f.entry.as_deref())
+                .collect();
+            let shown: Vec<&Entry> = shown.into_iter().filter_map(|e| self.career.entry(e)).collect();
+            let known = years(&shown);
+            if known < claimed {
+                self.issue(
+                    "duration_of_name",
+                    path,
+                    format!(
+                        "the facts show {} for {known} years and the sentence says {claimed}: name it in another sentence",
+                        term.canonical
+                    ),
+                );
+            }
+        }
+    }
+
+    /// Words and characters that no sentence of a resume may carry, whatever its facts.
+    fn marks(&mut self, text: &str, facts: &[&Fact], path: &str) {
+        let entries: Vec<&Entry> =
+            facts.iter().filter_map(|f| self.career.entry(f.entry.as_deref()?)).collect();
+        let evidence = facts
+            .iter()
+            .map(|f| proof(f))
+            .chain(entries.iter().map(|e| e.title.clone()))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let known = guard::credentials(&evidence);
+        let certificate = entries.iter().any(|e| e.kind == EntryKind::Certification);
+        for kind in guard::credentials(text) {
+            if !known.contains(&kind) && !(certificate && kind == "certification") {
+                self.issue("credential_not_in_facts", path, format!("no cited fact names a {kind}"));
+            }
+        }
+        self.hygiene(text, &evidence, path);
+        if let Some(word) = guard::stuffed(text) {
+            self.issue("keyword_stuffing", path, format!("{word:?} is repeated: say it once"));
+        }
+    }
+
+    fn hygiene(&mut self, text: &str, evidence: &str, path: &str) {
+        if let Some(word) = guard::look_alike(text, evidence) {
+            self.issue(
+                "look_alike_characters",
+                path,
+                format!("{word:?} is written with look-alike characters: type it again"),
+            );
+        }
+        if let Some(note) = guard::note_inside(text) {
+            self.issue("note_in_prose", path, format!("{note:?} is a note of the work, not of the resume"));
+        }
+        if let Some(found) = guard::personal(text) {
+            self.issue(
+                "personal_detail",
+                path,
+                format!("{found:?} is a personal characteristic: leave it out"),
+            );
+        }
+    }
+
     fn figures(&mut self, text: &str, facts: &[&Fact], path: &str) {
         let known: Vec<_> = facts
             .iter()
             .flat_map(|f| {
-                let mut all = numbers::figures(&f.evidence.context, f.lang);
-                all.extend(numbers::figures(&f.statement, f.lang));
+                let mut all = guard::figures(&denial::affirmed(&f.statement), f.lang);
+                // "It was 40, now it is 42" corrects a figure: only the statement says which one counts.
+                let corrects = self.career.source(&f.evidence.source).is_some_and(|s| s.corrects.is_some());
+                if !corrects {
+                    all.extend(guard::figures(&lent(f), f.lang));
+                }
                 all
             })
             .collect();
-        for figure in numbers::unsupported(&numbers::figures(text, self.app.lang), &known) {
+        for (figure, _) in guard::unsupported_figures(&guard::figures(text, self.app.lang), &known) {
             self.issue(
                 "number_not_in_facts",
                 path,
@@ -406,8 +541,8 @@ impl<'a> Checker<'a> {
         let dictionary = terms::dictionary();
         let entries: Vec<&Entry> =
             facts.iter().filter_map(|f| self.career.entry(f.entry.as_deref()?)).collect();
-        let mut around: Vec<&str> =
-            facts.iter().flat_map(|f| [f.statement.as_str(), f.evidence.context.as_str()]).collect();
+        let proofs: Vec<String> = facts.iter().map(|f| proof(f)).collect();
+        let mut around: Vec<&str> = proofs.iter().map(String::as_str).collect();
         around.extend(facts.iter().flat_map(|f| f.tech.iter().map(String::as_str)));
         for e in &entries {
             around.push(&e.title);
@@ -425,7 +560,7 @@ impl<'a> Checker<'a> {
             covered.push(word);
         }
         for name in terms::proper_names(text) {
-            if !covered.iter().any(|c| c.contains(&name)) && !ledger::contains_words(&around, &name) {
+            if !covered.iter().any(|c| c.contains(&name)) && !ledger::contains_name(&around, &name) {
                 attention.insert(Attention::UnknownName);
             }
         }
@@ -461,7 +596,10 @@ impl<'a> Checker<'a> {
 
     fn wording(&mut self, text: &str, facts: &[&Fact], path: &str, attention: &mut BTreeSet<Attention>) {
         let highest = facts.iter().map(|f| f.level).max().unwrap_or(Level::Contributed);
-        let claimed = wording::claimed(text);
+        let claimed = match guard::claimed(text) {
+            Level::Executed if highest == Level::Contributed && guard::says_helped(text) => highest,
+            claimed => claimed,
+        };
         if claimed > highest {
             self.issue(
                 "level_above_facts",
@@ -473,11 +611,8 @@ impl<'a> Checker<'a> {
         if highest == Level::Contributed && claimed == Level::Executed {
             self.issue("level_above_facts", path, "the person contributed to this work: say so");
         }
-        let known: BTreeSet<_> = facts
-            .iter()
-            .flat_map(|f| wording::proficiency(&f.evidence.context))
-            .map(|w| wording::degree(&w))
-            .collect();
+        let known: BTreeSet<_> =
+            facts.iter().flat_map(|f| wording::proficiency(&proof(f))).map(|w| wording::degree(&w)).collect();
         for word in wording::proficiency(text) {
             if !known.contains(wording::degree(&word)) {
                 self.issue("degree_not_in_facts", path, format!("no cited fact says {word:?}"));
@@ -493,6 +628,44 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// What the person refused, corrected or denied is not printed because another fact stands beside it.
+    fn taken_back(&mut self, text: &str, facts: &[&Fact], path: &str) {
+        let career = self.career;
+        if let Some(no) =
+            refusals(career).find(|no| returns(career, no, text, facts, self.app.lang) == Some(Return::Whole))
+        {
+            self.said_no(&no, path);
+        }
+    }
+
+    /// A skill is one word or two. When a refused claim names it, a cited fact must name it too: the words around
+    /// that fact are not enough.
+    fn skill_taken_back(&mut self, term: &str, facts: &[&Fact], path: &str) {
+        let dictionary = terms::dictionary();
+        let canonical = |t: &str| dictionary.canonical(t).map_or_else(|| t.to_lowercase(), str::to_lowercase);
+        let names = |text: &str, tech: &[String], lang: Lang| {
+            let split = |c: char| c.is_whitespace() || matches!(c, ',' | ';' | ':' | '(' | ')' | '/');
+            tech.iter().any(|t| canonical(t) == canonical(term))
+                || text.split(split).any(|w| w.trim_end_matches('.') == term)
+                // "C" and "R" have no word to compare.
+                || stems::count(term, lang) > 0 && guard::same_claim(term, text, lang)
+        };
+        let said = facts.iter().any(|f| names(&f.statement, &f.tech, f.lang))
+            || self.career.entries.iter().any(|e| e.approved() && names(&e.title, &[], e.lang));
+        if let Some(no) = refusals(self.career).find(|no| !said && names(no.says, no.tech, no.lang)) {
+            self.said_no(&no, path);
+        }
+    }
+
+    fn said_no(&mut self, no: &Refusal<'_>, path: &str) {
+        let did = if no.replaced { "corrected" } else { "said no to" };
+        let message = format!(
+            "the person {did} {}: {:?}. Leave it out, or cite an approved fact that says it",
+            no.id, no.says
+        );
+        self.issue("refused_by_the_person", path, message);
+    }
+
     fn new_words(&self, text: &str, facts: &[&Fact], attention: &mut BTreeSet<Attention>) -> Vec<String> {
         // Stems of two languages cannot be compared; the person reads the source beside the translation.
         if facts.iter().any(|f| f.lang != self.app.lang) {
@@ -501,36 +674,81 @@ impl<'a> Checker<'a> {
         let sources: Vec<&str> =
             facts.iter().flat_map(|f| [f.statement.as_str(), f.evidence.context.as_str()]).collect();
         let (words, share) = stems::new_words(text, &sources, self.app.lang);
-        if share > 0.5 && words.len() >= 4 {
+        // Nothing at all in common is worth a look however short the sentence is.
+        if (share > 0.5 && words.len() >= 4) || (share >= 1.0 && words.len() >= 2) {
             attention.insert(Attention::NewWords);
         }
         words
     }
 
     fn skills(&mut self, groups: &[SkillGroup]) {
+        let dictionary = terms::dictionary();
         let mut seen = BTreeSet::new();
         for (g, group) in groups.iter().enumerate() {
+            let mut cited = Vec::new();
             for (i, item) in group.items.iter().enumerate() {
                 let path = format!("skills[{g}].items[{i}]");
                 let facts = self.cited(std::slice::from_ref(&item.fact), &path);
                 let Some(fact) = facts.first() else { continue };
-                if !seen.insert(item.term.to_lowercase()) {
-                    self.issue("skill_repeated", &path, format!("{:?} is listed twice", item.term));
+                cited.push(*fact);
+                let term = item.term.as_str();
+                let canonical = dictionary.canonical(term);
+                let proved = proof(fact);
+                if !seen.insert(canonical.map_or_else(|| term.to_lowercase(), str::to_lowercase)) {
+                    self.issue("skill_repeated", &path, format!("{term:?} is listed twice"));
                 }
-                if !wording::proficiency(&item.term).is_empty() {
+                if term.is_empty() || term.chars().count() > 60 {
+                    self.issue("line_length", &path, "name one skill in at most 60 characters");
+                }
+                // "Medicazioni avanzate" is the name of a technique when the fact says it so.
+                if !wording::proficiency(term).is_empty() && !ledger::contains_words(&fact.statement, term) {
                     self.issue("degree_in_skill", &path, "name the skill without a degree");
                 }
-                let canonical = terms::dictionary().canonical(&item.term);
-                let known = canonical.is_some_and(|c| fact.tech.iter().any(|t| t == c))
-                    || fact.tech.iter().any(|t| t.eq_ignore_ascii_case(&item.term))
-                    || ledger::contains_words(&fact.statement, &item.term)
-                    || ledger::contains_words(&fact.evidence.context, &item.term);
-                // A translated skill ("gestione fornitori") cannot be compared word by word; its names can.
-                if !known && (fact.lang == self.app.lang || canonical.is_some()) {
-                    self.issue("skill_not_in_fact", &path, format!("{:?} is not in {}", item.term, fact.id));
+                if guard::claimed(term) > fact.level.max(Level::Executed) {
+                    self.issue("level_above_facts", &path, format!("{term:?} claims more than {}", fact.id));
                 }
+                let known = canonical.is_some_and(|c| fact.tech.iter().any(|t| t == c))
+                    || fact.tech.iter().any(|t| t.eq_ignore_ascii_case(term))
+                    || ledger::contains_words(&proved, term);
+                // A translated skill ("gestione fornitori") cannot be compared word by word; the names,
+                // figures and certificates inside it can.
+                let translated = fact.lang != self.app.lang
+                    && canonical.is_none()
+                    && dictionary.find(term).is_empty()
+                    && terms::proper_names(term).is_empty()
+                    && !term.chars().any(|c| c.is_numeric())
+                    && guard::credentials(term).iter().all(|kind| guard::credentials(&proved).contains(kind));
+                if !known && !translated {
+                    self.issue("skill_not_in_fact", &path, format!("{term:?} is not in {}", fact.id));
+                }
+                self.skill_taken_back(term, &facts, &path);
+                self.hygiene(term, &proved, &path);
             }
+            self.label(&group.label, &cited, &format!("skills[{g}].label"));
         }
+    }
+
+    /// A heading over skills is printed too: it may name only what its skills show.
+    fn label(&mut self, label: &str, facts: &[&Fact], path: &str) {
+        if label.chars().count() > 60 {
+            self.issue("line_length", path, "keep the label under 60 characters");
+        }
+        if !contacts::find(label).is_empty() {
+            self.issue("contact_in_prose", path, "contacts are inserted by the engine");
+        }
+        let evidence = facts.iter().map(|f| proof(f)).collect::<Vec<_>>().join("\n");
+        let dictionary = terms::dictionary();
+        let known: BTreeSet<String> = dictionary.find(&evidence).into_iter().map(|t| t.canonical).collect();
+        if dictionary.find(label).iter().any(|t| !known.contains(&t.canonical))
+            || label.chars().any(|c| c.is_numeric())
+            || !wording::proficiency(label).is_empty()
+            || !guard::credentials(label).is_empty()
+            || guard::claimed(label)
+                > facts.iter().map(|f| f.level).max().unwrap_or(Level::Executed).max(Level::Executed)
+        {
+            self.issue("label_not_in_facts", path, "give the group a plain heading, without claims");
+        }
+        self.hygiene(label, &evidence, path);
     }
 
     fn titles(&mut self, titles: &[TitleDraft]) {
@@ -542,15 +760,31 @@ impl<'a> Checker<'a> {
             };
             if entry.lang == self.app.lang {
                 self.issue("title_not_foreign", &path, "this title is already in the language of the resume");
-            } else if wording::rank(&title.title) > wording::rank(&entry.title) {
+            } else if guard::rank(&title.title) > guard::rank(&entry.title) {
                 self.issue("title_raised", &path, format!("{:?} ranks above {:?}", title.title, entry.title));
             }
+            let original = format!("{}\n{}", entry.title, entry.org.as_deref().unwrap_or_default());
+            let dictionary = terms::dictionary();
+            let known: BTreeSet<String> =
+                dictionary.find(&original).into_iter().map(|t| t.canonical).collect();
+            if dictionary.find(&title.title).iter().any(|t| !known.contains(&t.canonical))
+                || !contacts::find(&title.title).is_empty()
+            {
+                self.issue("name_not_in_facts", &path, "a translated title adds nothing to the original");
+            }
+            self.hygiene(&title.title, &original, &path);
         }
     }
 
     fn coverage(&mut self, draft: &ResumeDraft) {
         let shown: Vec<&str> = draft.positions.iter().map(|p| p.entry.as_str()).collect();
         let omitted: BTreeSet<&str> = draft.omitted.iter().map(|o| o.entry.as_str()).collect();
+        for (i, left) in draft.omitted.iter().enumerate() {
+            if left.reason.trim().is_empty() {
+                let path = format!("omitted[{i}].reason");
+                self.issue("reason_missing", &path, "tell the person in a few words why it is left out");
+            }
+        }
         let mut seen = BTreeSet::new();
         for (i, id) in shown.iter().enumerate() {
             if !self.career.entry(id).is_some_and(Entry::approved) {
@@ -564,10 +798,12 @@ impl<'a> Checker<'a> {
                 self.issue("entry_repeated", &format!("positions[{i}]"), format!("{id} appears twice"));
             }
         }
-        for entry in self.career.entries.iter().filter(|e| e.kind == EntryKind::Employment && e.approved()) {
+        let told = [EntryKind::Employment, EntryKind::Education, EntryKind::Certification];
+        for entry in self.career.entries.iter().filter(|e| told.contains(&e.kind) && e.approved()) {
             if !seen.contains(entry.id.as_str()) && !omitted.contains(entry.id.as_str()) {
+                let job = entry.kind == EntryKind::Employment;
                 self.issue(
-                    "job_missing",
+                    if job { "job_missing" } else { "entry_missing" },
                     "positions",
                     format!(
                         "{} is neither shown nor in `omitted`: the person must know what is left out",
@@ -577,6 +813,18 @@ impl<'a> Checker<'a> {
             }
         }
     }
+}
+
+/// Skills as they will be printed: no invisible characters, no padding with spaces or new lines.
+fn tidy_skills(groups: &[SkillGroup]) -> Vec<SkillGroup> {
+    let tidy = |t: &str| normalize::normalize(t).text.split_whitespace().collect::<Vec<_>>().join(" ");
+    groups
+        .iter()
+        .map(|g| SkillGroup {
+            label: tidy(&g.label),
+            items: g.items.iter().map(|i| SkillItem { term: tidy(&i.term), fact: i.fact.clone() }).collect(),
+        })
+        .collect()
 }
 
 /// `Fabbrica Demo S.r.l.` → `Fabbrica Demo`.
@@ -624,13 +872,33 @@ pub fn check(
     today: YearMonth,
 ) -> Result<Resume, Vec<Issue>> {
     let mut c = Checker { career, app, today, issues: Vec::new(), lines: 0 };
-    let headline =
+    let mut headline =
         draft.headline.as_ref().and_then(|l| c.line(l, Scope::Whole(Attention::Summary), "headline"));
-    if draft.headline.as_ref().is_some_and(|h| h.text.chars().count() > 120) {
-        c.issue("line_length", "headline", "keep the headline under 120 characters");
+    if let Some(h) = &draft.headline {
+        if h.text.chars().count() > 120 {
+            c.issue("line_length", "headline", "keep the headline under 120 characters");
+        }
+        let wanted = guard::rank(&h.text);
+        let titles = career.entries.iter().filter(|e| e.approved()).map(|e| guard::rank(&e.title));
+        let facts: Vec<String> = h.facts.iter().filter_map(|id| career.fact(id)).map(proof).collect();
+        if wanted <= titles.max().unwrap_or(3) || facts.iter().any(|f| guard::holds_rank(f, wanted)) {
+            // The person had this title.
+        } else if facts.iter().any(|f| guard::rank(f) >= wanted) {
+            // The word is there, and it may be the title of somebody else.
+            if let Some(line) = &mut headline {
+                line.attention.insert(Attention::HigherTitle);
+            }
+        } else {
+            c.issue(
+                "title_raised",
+                "headline",
+                "it ranks above every title of the person: use a title from the sources",
+            );
+        }
     }
     let summary = draft.summary.as_ref().and_then(|l| c.line(l, Scope::Whole(Attention::Summary), "summary"));
-    c.skills(&draft.skills);
+    let skills = tidy_skills(&draft.skills);
+    c.skills(&skills);
     c.titles(&draft.titles);
     c.coverage(draft);
     let mut positions = Vec::new();
@@ -652,6 +920,15 @@ pub fn check(
         .enumerate()
         .filter_map(|(i, l)| c.line(l, Scope::Language, &format!("languages[{i}]")))
         .collect();
+    let mut said = BTreeSet::new();
+    let lines = positions.iter().flat_map(|p: &Position| &p.lines);
+    let repeated: Vec<String> = lines
+        .filter(|l| !said.insert(normalize::skeleton(&l.text).to_lowercase()))
+        .map(|l| l.id.clone())
+        .collect();
+    for id in repeated {
+        c.issue("line_repeated", &id, "the same sentence is written twice");
+    }
     if !c.issues.is_empty() {
         return Err(c.issues);
     }
@@ -659,7 +936,7 @@ pub fn check(
         positioning: draft.positioning.clone(),
         headline,
         summary,
-        skills: draft.skills.clone(),
+        skills,
         positions,
         languages,
         titles: draft.titles.clone(),
@@ -683,6 +960,12 @@ impl Resume {
             .chain(self.languages.iter().map(|l| (None, l)))
     }
 
+    /// Whether a line or a skill rests on a fact of this kind.
+    pub fn cites(&self, which: impl Fn(&String) -> bool) -> bool {
+        self.lines().flat_map(|(_, l)| &l.facts).any(&which)
+            || self.skills.iter().flat_map(|g| &g.items).any(|i| which(&i.fact))
+    }
+
     /// Back to the form that the agent writes, to be checked again or revised.
     pub fn draft(&self) -> ResumeDraft {
         let line = |l: &Line| LineDraft { text: l.text.clone(), facts: l.facts.clone() };
@@ -700,6 +983,7 @@ impl Resume {
             titles: self.titles.clone(),
             omitted: self.omitted.clone(),
             order: self.order.clone(),
+            declined: vec![],
         }
     }
 
@@ -788,12 +1072,153 @@ pub fn line_hash(career: &Career, lang: Lang, line: &Line) -> String {
     hash_of(&(lang, &line.text, facts))
 }
 
+/// Hash of all that the person reads before saying yes: the text, the head of the page and its last line.
+/// With the text alone, a name or a closing sentence changed later would be printed unseen.
+pub fn seen_hash(career: &Career, app: &Application, resume: &Resume) -> String {
+    hash_of(&(resume.hash(), career.identity.hash(), &app.layout.footer))
+}
+
+/// Hash of the approval of the last line of the page.
+pub fn footer_hash(footer: &str) -> String {
+    hash_of(&("footer", footer))
+}
+
+/// The last line of the page, when the person neither wrote it nor approved it by itself.
+pub fn open_footer(app: &Application) -> Option<&str> {
+    let footer = app.layout.footer.as_deref()?;
+    let written = app
+        .layout_decision
+        .approval
+        .as_ref()
+        .is_some_and(|a| a.hash == hash_of(&app.layout) && ledger::contains_words(&a.reply, footer));
+    (!written && !app.approved_lines.contains_key(&footer_hash(footer))).then_some(footer)
+}
+
+/// Hash of the approval of a heading over skills.
+pub fn label_hash(label: &str) -> String {
+    hash_of(&("label", label))
+}
+
+/// Headings over skills that say more than the facts under them, with their place, until the person approves
+/// them: "Clinical" over a list of programs.
+pub fn open_labels<'a>(career: &Career, app: &Application, resume: &'a Resume) -> Vec<(usize, &'a str)> {
+    let shown = |group: &SkillGroup| {
+        let facts = group.items.iter().filter_map(|i| career.fact(&i.fact));
+        let terms = group.items.iter().map(|i| i.term.as_str()).collect::<Vec<_>>().join("\n");
+        facts.map(proof).chain([terms]).collect::<Vec<_>>().join("\n")
+    };
+    resume
+        .skills
+        .iter()
+        .enumerate()
+        .filter(|(_, g)| guard::odd_heading(&g.label, &shown(g)))
+        .filter(|(_, g)| !app.approved_lines.contains_key(&label_hash(&g.label)))
+        .map(|(at, g)| (at + 1, g.label.as_str()))
+        .collect()
+}
+
+/// Something the person said no to: a refused claim, one that they corrected, or what they denied.
+pub(crate) struct Refusal<'a> {
+    id: &'a str,
+    pub says: &'a str,
+    /// The person did not say no: they said it better.
+    pub replaced: bool,
+    pub lang: Lang,
+    tech: &'a [String],
+}
+
+pub(crate) fn refusals(career: &Career) -> impl Iterator<Item = Refusal<'_>> {
+    let facts = career.facts.iter().filter(|f| match f.polarity {
+        // Taking back a denial forbids nothing.
+        Polarity::Affirmed => matches!(f.decision.status, Status::Rejected | Status::Superseded),
+        Polarity::Negated => f.approved(),
+        Polarity::Planned => false,
+    });
+    let entries = career.entries.iter().filter(|e| e.decision.status == Status::Rejected);
+    facts
+        .map(|f| Refusal {
+            id: &f.id,
+            says: &f.statement,
+            replaced: f.decision.status == Status::Superseded,
+            lang: f.lang,
+            tech: &f.tech,
+        })
+        .chain(entries.map(|e| Refusal {
+            id: &e.id,
+            says: &e.title,
+            replaced: false,
+            lang: e.lang,
+            tech: &[],
+        }))
+}
+
+/// How much of a refused claim comes back in a line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Return {
+    /// The line says it again.
+    Whole,
+    /// The line says something close to it: the person decides.
+    Part,
+}
+
+/// Only words that no cited fact says can bring a refused claim back.
+fn returns(career: &Career, no: &Refusal<'_>, text: &str, facts: &[&Fact], lang: Lang) -> Option<Return> {
+    if no.lang != lang {
+        return None;
+    }
+    // Another job of the person says nothing of this one.
+    let here = |e: &&Entry| facts.iter().any(|f| f.entry.as_deref() == Some(&e.id));
+    let titles = career
+        .entries
+        .iter()
+        .filter(|e| e.approved() && e.lang == lang)
+        .filter(here)
+        .map(|e| e.title.as_str());
+    let said: Vec<&str> =
+        facts.iter().filter(|f| f.lang == lang).map(|f| f.statement.as_str()).chain(titles).collect();
+    let less = |words: &[String], by: &str| stems::new_words(&words.join(" "), &[by], lang).0;
+    let unsaid = stems::new_words(no.says, &said, lang).0;
+    let absent = less(&unsaid, text);
+    let back: Vec<&String> = unsaid.iter().filter(|w| !absent.contains(w)).collect();
+    // "200 customers a day" may be refused for its figure. Without it the person is asked.
+    // "From 8,1 to 9,2" is not "from 8,1 to 8,9".
+    let same =
+        numbers::unsupported(&numbers::figures(no.says, lang), &numbers::figures(text, lang)).is_empty();
+    let missing = stems::new_words(no.says, &[text], lang).1;
+    if back.is_empty() {
+        // The fact holds these words, and may say them of somebody else: "used the software that Devon set up".
+        // Who repeats that whole fact repeats what was approved.
+        let repeated = facts.iter().any(|f| {
+            stems::new_words(no.says, &[&f.statement], lang).1 <= 0.25
+                && stems::new_words(&f.statement, &[text], lang).0.is_empty()
+        });
+        return (missing <= 0.25 && same && !repeated).then_some(Return::Part);
+    }
+    let added = stems::new_words(text, &said, lang).0;
+    let elsewhere = less(&added, no.says).len();
+    let within = guard::same_claim(text, no.says, lang) && back.len() * 2 >= stems::count(text, lang);
+    if missing <= 0.25 || within {
+        return Some(if same { Return::Whole } else { Return::Part });
+    }
+    // The first word is mostly the verb, and many honest lines share it. One other word in common means something
+    // only when the line adds nothing else to its facts.
+    let object = back.iter().any(|w| !no.says.to_lowercase().starts_with(w.as_str()));
+    let close = if back.len() >= 2 { elsewhere * 2 <= added.len() } else { elsewhere == 0 && missing <= 0.5 };
+    (object && close).then_some(Return::Part)
+}
+
+/// A claim that the person said no to, and that a line comes close to.
+pub(crate) fn close_to_refused<'a>(career: &'a Career, lang: Lang, line: &Line) -> Option<Refusal<'a>> {
+    let facts: Vec<&Fact> = line.facts.iter().filter_map(|id| career.fact(id)).collect();
+    refusals(career).find(|no| returns(career, no, &line.text, &facts, lang).is_some())
+}
+
 /// Lines that still need their own approval.
 pub fn open_lines<'a>(career: &Career, app: &Application, resume: &'a Resume) -> Vec<&'a Line> {
     resume
         .lines()
         .map(|(_, l)| l)
-        .filter(|l| !l.attention.is_empty())
+        .filter(|l| !l.attention.is_empty() || close_to_refused(career, app.lang, l).is_some())
         .filter(|l| {
             let hash = line_hash(career, app.lang, l);
             app.approved_lines.get(&hash).is_none_or(|a| a.hash != hash)
@@ -841,7 +1266,7 @@ pub fn assemble(
         if !career.identity.approved() {
             issues.push(Issue::new("identity_open", "identity", "name and contacts are not confirmed"));
         }
-        if !draft.decision.approved(&draft.resume.hash()) {
+        if !draft.decision.approved(&seen_hash(career, app, &draft.resume)) {
             issues.push(Issue::new("resume_open", &draft.id, "the person has not approved this text"));
         }
         issues.extend(
@@ -854,6 +1279,12 @@ pub fn assemble(
                 .iter()
                 .map(|t| Issue::new("title_open", &t.entry, "this translated title needs its own approval")),
         );
+        issues.extend(open_labels(career, app, &resume).iter().map(|(at, _)| {
+            Issue::new("label_open", format!("skills{at}"), "this heading needs its own approval")
+        }));
+        if open_footer(app).is_some() {
+            issues.push(Issue::new("footer_open", "footer", "the person has not approved the last line"));
+        }
     }
     if !issues.is_empty() {
         return Err(issues);
@@ -1052,6 +1483,7 @@ pub(crate) mod tests {
             titles: vec![],
             omitted: vec![],
             order: vec![],
+            declined: vec![],
         }
     }
 
@@ -1075,12 +1507,13 @@ pub(crate) mod tests {
     }
 
     pub(crate) fn draft_of(resume: Resume) -> Draft {
+        let (career, app) = (testing::career(), app());
         Draft {
             id: "d1".into(),
             variant: "balanced".into(),
             created: NOW.into(),
             input: String::new(),
-            decision: testing::approved(&resume.hash()),
+            decision: testing::approved(&seen_hash(&career, &app, &resume)),
             resume,
             revisions: 0,
             findings: vec![],
@@ -1089,6 +1522,7 @@ pub(crate) mod tests {
             render: None,
             final_decision: Decision::default(),
             exported: None,
+            declined: vec![],
         }
     }
 
@@ -1222,6 +1656,7 @@ pub(crate) mod tests {
             add: vec![],
             skills: None,
             declined: vec![],
+            decisions: vec![],
         };
         let new = resume.revised(&revision).unwrap();
         assert_eq!(new.positions[0].lines[1].text, "Lowered cloud costs by 30%");
@@ -1229,7 +1664,14 @@ pub(crate) mod tests {
         assert_eq!(new.positions[0].lines[0], good().positions[0].lines[0]);
         let unknown = Revision {
             remove: vec!["L99".into()],
-            ..Revision { replace: vec![], remove: vec![], add: vec![], skills: None, declined: vec![] }
+            ..Revision {
+                replace: vec![],
+                remove: vec![],
+                add: vec![],
+                skills: None,
+                declined: vec![],
+                decisions: vec![],
+            }
         };
         assert_eq!(resume.revised(&unknown).unwrap_err()[0].code, "unknown_line");
     }

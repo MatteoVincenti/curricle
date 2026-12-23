@@ -1,5 +1,6 @@
 //! Contacts and personal identifiers: found by the engine, hidden from the agent, inserted by the engine.
 
+use std::collections::HashSet;
 use std::ops::Range;
 use std::sync::LazyLock;
 
@@ -44,19 +45,45 @@ pub fn find(text: &str) -> Vec<Hit> {
     for (field, pattern) in
         [(ContactField::Email, &EMAIL), (ContactField::Link, &LINK), (ContactField::Phone, &PHONE)]
     {
-        for m in pattern.find_iter(text) {
+        let found = pattern.find_iter(text).filter_map(|m| {
             let value = m.as_str().trim_end_matches(['.', ',', ';', ':', ')']);
             let span = m.start()..m.start() + value.len();
-            if field == ContactField::Phone && !plausible_phone(value) {
-                continue;
-            }
-            if !out.iter().any(|h| h.span.start < span.end && span.start < h.span.end) {
-                out.push(Hit { field, value: value.to_string(), span });
-            }
+            let fine = field != ContactField::Phone || plausible_phone(value);
+            fine.then(|| Hit { field, value: value.to_string(), span })
+        });
+        out = merge(out, found);
+    }
+    out
+}
+
+/// Join two lists that are in the order of the text; a new hit that overlaps a kept one is left out.
+///
+/// Both lists are walked once: a hostile document can hold a hundred thousand numbers.
+fn merge(kept: Vec<Hit>, new: impl Iterator<Item = Hit>) -> Vec<Hit> {
+    let mut out = Vec::with_capacity(kept.len());
+    let mut kept = kept.into_iter().peekable();
+    for hit in new {
+        while let Some(before) = kept.next_if(|k| k.span.end <= hit.span.start) {
+            out.push(before);
+        }
+        if kept.peek().is_none_or(|k| k.span.start >= hit.span.end) {
+            out.push(hit);
         }
     }
-    out.sort_by_key(|h| h.span.start);
+    out.extend(kept);
     out
+}
+
+/// Most contacts kept from one document: a list of thousands is not the contacts of one person.
+pub const MAX_PER_DOCUMENT: usize = 200;
+
+/// The first contacts of a text, each value once, and how many other values were left out.
+pub fn distinct(text: &str) -> (Vec<Hit>, usize) {
+    let mut seen = HashSet::new();
+    let mut hits: Vec<Hit> = find(text).into_iter().filter(|h| seen.insert(h.value.clone())).collect();
+    let left_out = hits.len().saturating_sub(MAX_PER_DOCUMENT);
+    hits.truncate(MAX_PER_DOCUMENT);
+    (hits, left_out)
 }
 
 fn plausible_phone(value: &str) -> bool {
@@ -152,6 +179,23 @@ mod tests {
         ] {
             assert!(find(text).is_empty(), "{text}: {:?}", find(text));
         }
+    }
+
+    #[test]
+    fn a_hundred_thousand_numbers_are_read_once_and_capped() {
+        let text: String = (0..100_000).map(|i| format!("+39 333 {i:07}\n")).collect();
+        let started = std::time::Instant::now();
+        let (hits, left_out) = distinct(&text);
+        assert!(started.elapsed().as_secs() < 30, "{:?}", started.elapsed());
+        assert_eq!((hits.len(), left_out), (MAX_PER_DOCUMENT, 100_000 - MAX_PER_DOCUMENT));
+        assert_eq!(distinct("333 000 0000, 333 000 0000").0.len(), 1);
+    }
+
+    #[test]
+    fn an_email_inside_a_link_is_reported_once() {
+        let text = "https://example.com/?to=giulia@example.com and 333 000 0000";
+        let spans: Vec<_> = find(text).into_iter().map(|h| h.field).collect();
+        assert_eq!(spans, [ContactField::Email, ContactField::Phone]);
     }
 
     #[test]

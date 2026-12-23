@@ -30,7 +30,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Facts that support the state. Required for confirmed, partial and transferable.",
+          "description": "Facts that support the state, or entries: a degree, a certificate, a job. Required for confirmed, partial\nand transferable.",
           "default": []
         },
         "reason": {

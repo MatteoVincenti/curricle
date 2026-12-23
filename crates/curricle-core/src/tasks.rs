@@ -15,11 +15,14 @@ use crate::contacts;
 use crate::dates::{End, YearMonth};
 use crate::document::Format;
 use crate::flow::{self, Step};
+use crate::guard;
 use crate::job::{self, Mapping, MappingDraft, ProfileDraft};
 use crate::ledger::{self, EntryDraft, FactDraft, Issue, Texts};
 use crate::model::*;
 use crate::print::{Paper, Template};
-use crate::resume::{self, Draft, Independence, ResumeDraft, Review, ReviewFinding, Revision, Verdict};
+use crate::resume::{
+    self, Declined, Draft, Independence, ResumeDraft, Review, ReviewFinding, Revision, Verdict,
+};
 use crate::score;
 use crate::view;
 
@@ -27,6 +30,14 @@ use crate::view;
 pub const PROTOCOL: u32 = 1;
 /// Refused answers before the person is called.
 pub const ATTEMPTS: u8 = 3;
+/// Answers of the wrong shape that cost no attempt. The reader of JSON names one mistake at a time, so three of
+/// them would end a task that nobody has judged yet. The limit stops an agent that never gets it right.
+const MALFORMED: u8 = 6;
+
+#[allow(clippy::trivially_copy_pass_by_ref, reason = "serde asks for a reference")]
+fn is_zero(n: &u8) -> bool {
+    *n == 0
+}
 
 /// A task handed to the agent.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -38,6 +49,9 @@ pub struct Task {
     pub input: String,
     #[serde(default)]
     pub refused: u8,
+    /// Answers that did not have the shape of the schema.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub malformed: u8,
     pub created: String,
     /// Why the last answer was refused.
     #[serde(default)]
@@ -158,13 +172,13 @@ impl TaskKind {
     pub fn schema(&self) -> Value {
         let schema = match self {
             TaskKind::Extract { .. } => schemars::schema_for!(ExtractAnswer),
-            TaskKind::ConfirmIdentity => schemars::schema_for!(IdentityAnswer),
-            TaskKind::Ask { .. } => schemars::schema_for!(AskAnswer),
+            TaskKind::ConfirmIdentity => schemars::schema_for!(Page<IdentityAnswer>),
+            TaskKind::Ask { .. } => schemars::schema_for!(Page<AskAnswer>),
             TaskKind::VoiceGuide => schemars::schema_for!(Guide),
             TaskKind::AnalyzeJob => schemars::schema_for!(ProfileDraft),
             TaskKind::Match => schemars::schema_for!(MappingDraft),
             TaskKind::PlanInterview | TaskKind::Discover => schemars::schema_for!(InterviewAnswer),
-            TaskKind::ChooseLayout => schemars::schema_for!(LayoutAnswer),
+            TaskKind::ChooseLayout => schemars::schema_for!(Page<LayoutAnswer>),
             TaskKind::Compose => schemars::schema_for!(ResumeDraft),
             TaskKind::Revise => schemars::schema_for!(Revision),
             TaskKind::Review { .. } => schemars::schema_for!(ReviewAnswer),
@@ -296,6 +310,9 @@ pub struct IdentityAnswer {
     /// Contacts that the person wrote now.
     #[serde(default)]
     pub add: Vec<Added>,
+    /// What the person said about something else than this page.
+    #[serde(default)]
+    pub decisions: Vec<ItemDecision>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -303,6 +320,24 @@ pub struct IdentityAnswer {
 pub struct Added {
     pub field: ContactField,
     pub value: String,
+}
+
+/// The person did not answer the page and spoke of something else: the page is asked again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Aside {
+    /// What the person wrote, word for word.
+    pub reply: String,
+    #[schemars(length(min = 1))]
+    pub decisions: Vec<ItemDecision>,
+}
+
+/// The two shapes of an answer to a page with fields of its own, for the schema.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum Page<T> {
+    Answer(T),
+    Aside(Aside),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -315,6 +350,9 @@ pub struct AskAnswer {
     /// The key of the choice, for closed questions.
     #[serde(default)]
     pub choice: Option<String>,
+    /// What the person said about something else than this page.
+    #[serde(default)]
+    pub decisions: Vec<ItemDecision>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -349,6 +387,9 @@ pub struct LayoutAnswer {
     pub lang: Option<Lang>,
     #[serde(default)]
     pub footer: Option<String>,
+    /// What the person said about something else than this page.
+    #[serde(default)]
+    pub decisions: Vec<ItemDecision>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -448,13 +489,13 @@ pub fn packet(career: &Career, texts: &Texts, kind: &TaskKind, today: YearMonth)
         }
         TaskKind::AnalyzeJob => {
             if let Some((app, post)) = app.and_then(|a| Some((a, a.post.as_ref()?))) {
-                add("posting", contacts::mask(texts.get(&post.text)));
+                add("posting", view::foreign(texts.get(&post.text)));
                 if !app.corrections.is_empty() {
                     add(
                         "corrections",
                         format!(
                             "The person corrected the previous reading:\n- {}\n",
-                            app.corrections.join("\n- ")
+                            app.corrections.iter().map(|c| view::said(c)).collect::<Vec<_>>().join("\n- ")
                         ),
                     );
                 }
@@ -509,6 +550,13 @@ pub fn packet(career: &Career, texts: &Texts, kind: &TaskKind, today: YearMonth)
                     ),
                 );
             }
+            // A fact changed under a text that the person knows: the rest of it, and what they asked, still counts.
+            if let Some((app, draft)) = app.and_then(|a| Some((a, flow::current_draft(a)?))) {
+                let known = "The person knows this text. Keep the lines that still hold and do what they ask. \
+                    What the facts do not support goes in `declined`, with the reason: they will read it.\n\n";
+                let text = view::resume(career, app, &draft.resume, today, false);
+                add("BEFORE", format!("{known}{}\n{text}", view::asked(draft)));
+            }
             add("facts", view::knowledge(career, true));
             add("voice", view::voice(career));
         }
@@ -557,7 +605,7 @@ pub fn packet(career: &Career, texts: &Texts, kind: &TaskKind, today: YearMonth)
                     "SHOW",
                     format!(
                         "{}\n[resume]\n",
-                        view::show_draft(career, app, draft, &preview, scored.as_ref())
+                        view::show_draft(career, app, draft, &preview, scored.as_ref(), today)
                     ),
                 );
             }
@@ -573,8 +621,9 @@ pub fn packet(career: &Career, texts: &Texts, kind: &TaskKind, today: YearMonth)
         Lang::En => "English",
         Lang::It => "Italian",
     };
+    let aside = if kind.mode() == Mode::Think { "" } else { include_str!("../prompts/aside.md") };
     let task = format!(
-        "{}\n---\nTalk to the person in {talk}. Read, in this order:\n{list}\nWrite the answer to `answer.json` in this folder, as in the example. `schema.json` describes every field.\n",
+        "{}{aside}\n---\nTalk to the person in {talk}. Read, in this order:\n{list}\nWrite the answer to `answer.json` in this folder, as in the example. `schema.json` describes every field.\n",
         kind.prompt()
     );
     let schema = serde_json::to_string(&kind.schema()).unwrap_or_default();
@@ -603,19 +652,19 @@ fn voice_inputs(career: &Career, texts: &Texts) -> String {
         let text = texts.get(&source.text);
         let measures = serde_json::to_string(&style::measure(&[text], source.lang)).unwrap_or_default();
         out += &format!(
-            "Sample {} ({}). Measures: {measures}\n---\n{}\n---\n\n",
+            "Sample {} ({}). Measures: {measures}\n{}\n",
             source.id,
             source.lang.code(),
-            contacts::mask(text)
+            view::foreign(text)
         );
     }
     for q in career.questions.iter().filter(|q| q.effect == Effect::VoiceAnswer) {
         if let Some(outcome) = q.outcome.as_ref().filter(|o| o.status == Answered::Answered) {
-            out += &format!("Question: {}\nAnswer: {}\n\n", q.text, outcome.reply);
+            out += &format!("Question: {}\nAnswer: {}\n\n", q.text, view::said(&outcome.reply));
         }
     }
     for note in &career.voice.notes {
-        out += &format!("About the previous version the person said: {note}\n");
+        out += &format!("About the previous version the person said: {}\n", view::said(note));
     }
     out += "\nFacts for the example:\n";
     for f in career.usable_facts().filter(|f| matches!(f.kind, FactKind::Work | FactKind::Outcome)).take(6) {
@@ -637,7 +686,7 @@ fn answers(career: &Career, app: Option<&Application>) -> String {
                 q.requirement.as_deref().unwrap_or("-"),
                 q.text,
                 o.status,
-                o.reply
+                view::said(&o.reply)
             );
         }
     }
@@ -693,7 +742,7 @@ fn show_final(career: &Career, app: &Application, draft: &Draft, scored: Option<
             pick("The files are ready", "I file sono pronti"),
             render.files.keys().cloned().collect::<Vec<_>>().join(", "),
             render.pages,
-            pick("pages", "pagine")
+            if render.pages == 1 { pick("page", "pagina") } else { pick("pages", "pagine") }
         );
         out += &format!(
             "{}: .career/applications/{}/{}\n",
@@ -702,7 +751,7 @@ fn show_final(career: &Career, app: &Application, draft: &Draft, scored: Option<
             draft.variant
         );
         for c in render.report.checks.iter().filter(|c| c.status == crate::ats::Status::Warn) {
-            out += &format!("- {}: {}\n", c.id, c.detail);
+            out += &format!("- {}\n", crate::say::warning(lang, &c.id).unwrap_or(&c.detail));
         }
     }
     if let Some(score) = scored {
@@ -731,6 +780,15 @@ pub fn current(career: &Career, task: &Task, today: YearMonth) -> bool {
         && input_hash(career, &task.kind) == task.input
 }
 
+/// Characters of a reason on the page of the text.
+const REASON: usize = 400;
+/// The identifier of something that the person tells and no document says.
+const NEW: &str = "new";
+/// The last line of the page, among the items to approve.
+const FOOTER: &str = "footer";
+/// Before the number of a group of skills whose heading needs a yes.
+const SKILLS: &str = "skills";
+
 /// What the person decides in a task, and whether each item needs its own answer.
 pub fn items(career: &Career, kind: &TaskKind) -> Vec<(String, bool)> {
     let app = career.application();
@@ -739,7 +797,11 @@ pub fn items(career: &Career, kind: &TaskKind) -> Vec<(String, bool)> {
     match kind {
         TaskKind::ConfirmFacts { items } => items
             .iter()
-            .map(|id| (id.clone(), career.fact(id).is_some_and(|f| !f.attention.is_empty())))
+            .map(|id| {
+                let alone = career.fact(id).is_some_and(|f| !f.attention.is_empty())
+                    || career.entry(id).is_some_and(|e| !e.attention.is_empty());
+                (id.clone(), alone)
+            })
             .collect(),
         TaskKind::ConfirmVoice => one("voice"),
         TaskKind::ConfirmJob => one("job"),
@@ -751,7 +813,11 @@ pub fn items(career: &Career, kind: &TaskKind) -> Vec<(String, bool)> {
             let titles = resume::open_titles(career, app, &draft.resume)
                 .into_iter()
                 .map(|t| (format!("title:{}", t.entry), true));
-            lines.chain(titles).chain(one("resume")).collect()
+            let labels = resume::open_labels(career, app, &draft.resume)
+                .into_iter()
+                .map(|(at, _)| (format!("{SKILLS}{at}"), true));
+            let footer = resume::open_footer(app).map(|_| (FOOTER.to_string(), true));
+            lines.chain(titles).chain(labels).chain(footer).chain(one("resume")).collect()
         }
         _ => Vec::new(),
     }
@@ -799,7 +865,12 @@ pub fn submit(
         }
         Err(issues) => {
             if let Some(open) = &mut career.task {
-                open.refused = open.refused.saturating_add(1);
+                let shape = issues.iter().all(|i| i.code == "schema_invalid");
+                if shape && open.malformed < MALFORMED {
+                    open.malformed += 1;
+                } else {
+                    open.refused = open.refused.saturating_add(1);
+                }
                 open.issues = issues.iter().take(20).cloned().collect();
             }
             Err(issues)
@@ -814,25 +885,66 @@ fn apply(
     json: &str,
     cx: &Context,
 ) -> Result<String, Vec<Issue>> {
+    // What the page showed, before the answer changes anything under it.
+    let shown = items(career, kind);
     match kind {
         TaskKind::Extract { sources } => extract(career, texts, sources, read(json)?, cx),
-        TaskKind::ConfirmFacts { items } => confirm_facts(career, texts, items, &read(json)?, cx),
-        TaskKind::ConfirmIdentity => confirm_identity(career, read(json)?, cx),
-        TaskKind::Ask { question } => answer(career, texts, question, read(json)?, cx),
+        TaskKind::ConfirmFacts { .. }
+        | TaskKind::ConfirmVoice
+        | TaskKind::ConfirmJob
+        | TaskKind::ConfirmDraft
+        | TaskKind::ConfirmFinal => {
+            let mut answer: ConfirmAnswer = read(json)?;
+            let asked: Vec<String> = shown.iter().map(|(id, _)| id.clone()).collect();
+            let decisions = std::mem::take(&mut answer.decisions);
+            let (left, aside) = asides(career, texts, &asked, &answer.reply, decisions, cx)?;
+            answer.decisions = left;
+            let done = match kind {
+                TaskKind::ConfirmDraft => confirm_draft(career, &answer, &shown, &aside, cx),
+                TaskKind::ConfirmFinal => confirm_final(career, &answer, &aside, cx),
+                _ if aside.alone(&answer) => Ok(WAITS.into()),
+                TaskKind::ConfirmVoice => confirm_voice(career, &answer, cx),
+                TaskKind::ConfirmJob => confirm_job(career, &answer, cx),
+                _ => confirm_facts(career, texts, &asked, &answer, cx),
+            }?;
+            Ok(aside.told + &done)
+        }
+        TaskKind::ConfirmIdentity | TaskKind::Ask { .. } | TaskKind::ChooseLayout
+            if unanswered(json).is_some() =>
+        {
+            let (reply, decisions) = unanswered(json).unwrap_or_default();
+            only_asides(career, texts, &reply, decisions, cx).map(|aside| aside.told + WAITS)
+        }
+        TaskKind::ConfirmIdentity => {
+            let mut given: IdentityAnswer = read(json)?;
+            let aside = only_asides(career, texts, &given.reply, std::mem::take(&mut given.decisions), cx)?;
+            confirm_identity(career, texts, given, cx).map(|done| aside.told + &done)
+        }
+        TaskKind::Ask { question } => {
+            let mut given: AskAnswer = read(json)?;
+            let aside = only_asides(career, texts, &given.reply, std::mem::take(&mut given.decisions), cx)?;
+            answer(career, texts, question, given, cx).map(|done| aside.told + &done)
+        }
+        TaskKind::ChooseLayout => {
+            let mut given: LayoutAnswer = read(json)?;
+            let aside = only_asides(career, texts, &given.reply, std::mem::take(&mut given.decisions), cx)?;
+            choose_layout(career, given, cx).map(|done| aside.told + &done)
+        }
         TaskKind::VoiceGuide => voice_guide(career, texts, read(json)?),
-        TaskKind::ConfirmVoice => confirm_voice(career, &read(json)?, cx),
         TaskKind::AnalyzeJob => analyze_job(career, texts, &read(json)?),
-        TaskKind::ConfirmJob => confirm_job(career, &read(json)?, cx),
         TaskKind::Match => match_job(career, &read(json)?, cx),
         TaskKind::PlanInterview => plan_interview(career, read(json)?, true),
         TaskKind::Discover => plan_interview(career, read(json)?, false),
-        TaskKind::ChooseLayout => choose_layout(career, read(json)?, cx),
         TaskKind::Compose => compose(career, &read(json)?, cx),
-        TaskKind::Revise => revise(career, &read(json)?, cx),
+        TaskKind::Revise => revise(career, texts, read(json)?, cx),
         TaskKind::Review { role } => review(career, role, read(json)?),
-        TaskKind::ConfirmDraft => confirm_draft(career, &read(json)?, cx),
-        TaskKind::ConfirmFinal => confirm_final(career, &read(json)?, cx),
     }
+}
+
+/// They spoke only of something else.
+fn unanswered(json: &str) -> Option<(String, Vec<ItemDecision>)> {
+    let aside: Aside = serde_json::from_str(json).ok()?;
+    (!aside.decisions.is_empty()).then_some((aside.reply, aside.decisions))
 }
 
 fn no_application() -> Vec<Issue> {
@@ -975,6 +1087,13 @@ fn extract(
     career.entries = entries;
     let mut added = 0;
     for (path, mut fact) in facts {
+        if ledger::refused_before(career, &fact).is_some() {
+            return Err(vec![Issue::new(
+                "already_refused",
+                path,
+                "the person refused this fact from this source, in other words",
+            )]);
+        }
         if let Some(twin) = ledger::twin(career, &fact) {
             let again = twin.evidence.text == fact.evidence.text;
             if twin.decision.status == Status::Rejected && again {
@@ -989,6 +1108,14 @@ fn extract(
             }
         }
         fact.id = career.new_id("f");
+        for id in ledger::other_figures(career, &fact) {
+            fact.attention.insert(Attention::OtherFigure);
+            if let Some(old) =
+                career.facts.iter_mut().find(|f| f.id == id && f.decision.status == Status::Proposed)
+            {
+                old.attention.insert(Attention::OtherFigure);
+            }
+        }
         career.facts.push(fact);
         added += 1;
     }
@@ -1012,6 +1139,13 @@ fn extract(
     Ok(format!("{added} facts wait for the person"))
 }
 
+/// Whether one job ended before the other began: a promotion within the year is two entries.
+fn follows(first: &Entry, second: &Entry) -> bool {
+    let (Some(End::On(end)), Some(start)) = (first.end, second.start) else { return false };
+    end.year < start.year
+        || (end.year == start.year && end.month.zip(start.month).is_some_and(|(e, s)| e < s))
+}
+
 /// Same organisation, same title, periods that meet.
 fn likely_same(a: &Entry, b: &Entry) -> bool {
     let same = |x: &str, y: &str| ledger::contains_words(x, y) || ledger::contains_words(y, x);
@@ -1022,6 +1156,8 @@ fn likely_same(a: &Entry, b: &Entry) -> bool {
             _ => true,
         }
         && a.start.zip(b.start).is_none_or(|(x, y)| x.year == y.year)
+        && !follows(a, b)
+        && !follows(b, a)
         && !matches!(a.decision.status, Status::Rejected | Status::Superseded)
 }
 
@@ -1144,13 +1280,6 @@ fn verdicts<'a>(
                 format!("{} is not in this task", d.id),
             ));
         }
-        if answer.decisions[..i].iter().any(|e| e.id == d.id) {
-            issues.push(Issue::new(
-                "item_repeated",
-                format!("decisions[{i}].id"),
-                format!("{} is decided twice", d.id),
-            ));
-        }
         if d.verdict == Choose::Edit && d.note.as_deref().unwrap_or_default().trim().is_empty() {
             issues.push(Issue::new(
                 "note_missing",
@@ -1194,6 +1323,225 @@ fn verdicts<'a>(
     if issues.is_empty() { Ok(out) } else { Err(issues) }
 }
 
+/// What the person said about other things than the page that was open.
+#[derive(Default)]
+struct Asides {
+    /// What was done, for the agent.
+    told: String,
+    /// The words that change what is known: a text that is open must take them into account.
+    words: Vec<String>,
+    /// Whether anything is different from before.
+    changed: bool,
+}
+
+impl Asides {
+    /// They spoke only of something else: the page waits for its own answer.
+    fn alone(&self, answer: &ConfirmAnswer) -> bool {
+        !self.told.is_empty() && answer.decisions.is_empty() && !answer.approve_rest
+    }
+
+    /// One decision about something that was decided before.
+    fn decide(
+        &mut self,
+        career: &mut Career,
+        texts: &mut Texts,
+        id: &str,
+        verdict: Choose,
+        words: String,
+        cx: &Context,
+    ) {
+        // A yes to a fact is of no use while its job is refused.
+        let job = career.fact(id).and_then(|f| f.entry.as_deref()).and_then(|job| decided(career, job));
+        let approved = decided(career, id) == Some(Status::Approved) && job != Some(Status::Rejected);
+        // A fact that went with its job was not refused by itself.
+        let with_job = |f: &Fact| f.decision.approval.as_ref().is_some_and(|a| a.hash != f.hash());
+        let refused = match career.fact(id) {
+            Some(f) if f.decision.status == Status::Rejected => !with_job(f),
+            _ => matches!(decided(career, id), Some(Status::Rejected | Status::Superseded)),
+        };
+        let done = match verdict {
+            _ if id == NEW => {
+                keep_answer(career, texts, "said while reading", &words, cx);
+                "new words to read".to_string()
+            }
+            Choose::Approve if approved => {
+                self.told.push_str(&format!("{id} is approved already; "));
+                return;
+            }
+            Choose::Reject if refused => {
+                self.told.push_str(&format!("{id} was already refused; "));
+                return;
+            }
+            Choose::Approve => {
+                let with = ledger::reopen(career, id);
+                format!("{id} will be asked again{}", together(&with))
+            }
+            Choose::Edit => {
+                // The corrected words are of no use under a job that stays refused.
+                let with = if approved { vec![] } else { ledger::reopen(career, id) };
+                correct(career, texts, id, &words, cx);
+                format!("{id} to correct{}", together(&with))
+            }
+            Choose::Reject => {
+                let with = refuse(career, id, &words, cx);
+                let did = if approved { "taken back" } else { "stays refused" };
+                format!("{id} {did}{}", together(&with))
+            }
+        };
+        self.changed = true;
+        self.told.push_str(&done);
+        self.told.push_str("; ");
+        if verdict != Choose::Reject || id == NEW {
+            self.words.push(words);
+        }
+    }
+}
+
+const WAITS: &str = "this page is asked again";
+
+/// On any page the person may correct, refuse or bring back something of before, or tell something new. The rest of
+/// the answer goes on as if they had said it at another moment.
+fn asides(
+    career: &mut Career,
+    texts: &mut Texts,
+    asked: &[String],
+    reply: &str,
+    given: Vec<ItemDecision>,
+    cx: &Context,
+) -> Result<(Vec<ItemDecision>, Asides), Vec<Issue>> {
+    let mut issues = torn(career, &given);
+    let (mut left, mut mine, mut denied) = (Vec::new(), Vec::new(), Vec::new());
+    let named: Vec<String> = given.iter().map(|d| d.id.clone()).collect();
+    for (i, d) in given.into_iter().enumerate() {
+        if d.id != NEW && named[..i].contains(&d.id) {
+            let message = format!("{} is decided twice", d.id);
+            issues.push(Issue::new("item_repeated", format!("decisions[{i}].id"), message));
+            continue;
+        }
+        let status = decided(career, &d.id).filter(|_| !asked.contains(&d.id));
+        if d.id != NEW && status.is_none_or(|s| s == Status::Proposed) {
+            left.push(d);
+            continue;
+        }
+        let note = d.note.clone().filter(|n| !n.trim().is_empty());
+        if note.is_none() && (d.id == NEW || d.verdict == Choose::Edit) {
+            let message = "write in `note` what the person said, word for word";
+            issues.push(Issue::new("note_missing", format!("decisions[{i}].note"), message));
+            continue;
+        }
+        if status == Some(Status::Approved) && d.verdict != Choose::Approve {
+            denied.extend(ledger::denied_by(career, &d.id));
+        }
+        mine.push((d.id, d.verdict, note.unwrap_or_else(|| reply.to_string())));
+    }
+    if !issues.is_empty() {
+        return Err(issues);
+    }
+    let mut aside = Asides::default();
+    for (id, verdict, words) in mine {
+        aside.decide(career, texts, &id, verdict, words, cx);
+    }
+    denied.retain(|id| !named.contains(id));
+    for id in ledger::reopen_denied(career, denied) {
+        aside.told.push_str(&format!("{id} will be asked again; "));
+    }
+    Ok((left, aside))
+}
+
+/// Where a fact or a job stands.
+fn decided(career: &Career, id: &str) -> Option<Status> {
+    career.fact(id).map(|f| &f.decision).or_else(|| career.entry(id).map(|e| &e.decision)).map(|d| d.status)
+}
+
+/// The job of a fact, when this answer refuses it.
+fn refused_job(career: &Career, given: &[ItemDecision], fact: &str) -> Option<String> {
+    let no = |job: &String| given.iter().any(|d| d.id == *job && d.verdict == Choose::Reject);
+    career.fact(fact).and_then(|f| f.entry.clone()).filter(no)
+}
+
+/// "That job is not mine" and "that fact of it is right" cannot both hold.
+fn torn(career: &Career, given: &[ItemDecision]) -> Vec<Issue> {
+    let kept = given.iter().enumerate().filter(|(_, d)| d.verdict != Choose::Reject);
+    kept.filter_map(|(i, d)| {
+        let job = refused_job(career, given, &d.id)?;
+        let say =
+            format!("{} belongs to {job}, which they refused: ask the person which of the two holds", d.id);
+        Some(Issue::new("job_refused", format!("decisions[{i}]"), say))
+    })
+    .collect()
+}
+
+/// The facts that go or come back with a job, for the message.
+fn together(with: &[String]) -> String {
+    if with.is_empty() { String::new() } else { format!(", with {}", with.join(", ")) }
+}
+
+/// The same on a page that has no items of its own: what names nothing is a mistake.
+fn only_asides(
+    career: &mut Career,
+    texts: &mut Texts,
+    reply: &str,
+    given: Vec<ItemDecision>,
+    cx: &Context,
+) -> Result<Asides, Vec<Issue>> {
+    let (left, aside) = asides(career, texts, &[], reply, given, cx)?;
+    let unknown: Vec<Issue> = left
+        .iter()
+        .map(|d| Issue::new("unknown_item", "decisions", format!("{} names nothing that was decided", d.id)))
+        .collect();
+    if unknown.is_empty() { Ok(aside) } else { Err(unknown) }
+}
+
+/// The no of the person to a fact, or to an entry with those of its facts that they had not refused by themselves.
+/// Returns the facts that go with the entry.
+fn refuse(career: &mut Career, id: &str, words: &str, cx: &Context) -> Vec<String> {
+    let no = |hash| Decision { status: Status::Rejected, ..approval(hash, words, cx) };
+    if let Some(f) = career.facts.iter_mut().find(|f| f.id == id) {
+        f.decision = no(f.hash());
+    }
+    let mut with = Vec::new();
+    if let Some(e) = career.entries.iter_mut().find(|e| e.id == id) {
+        let job = e.hash();
+        e.decision = no(job.clone());
+        let stands = |f: &&mut Fact| matches!(f.decision.status, Status::Proposed | Status::Approved);
+        for f in career.facts.iter_mut().filter(|f| f.entry.as_deref() == Some(id)).filter(stands) {
+            // The hash of the job says why: `ledger::reopen` brings them back with it.
+            f.decision = no(job.clone());
+            with.push(f.id.clone());
+        }
+    }
+    // Nobody asks about a job that is not theirs.
+    let about = |q: &Question| {
+        q.entry.as_deref() == Some(id) || matches!(&q.effect, Effect::Version { entry, .. } if entry == id)
+    };
+    for q in career.questions.iter_mut().filter(|q| q.outcome.is_none() && about(q)) {
+        q.outcome = Some(Outcome {
+            status: Answered::Skipped,
+            reply: String::new(),
+            choice: None,
+            at: cx.now.clone(),
+        });
+    }
+    with
+}
+
+/// Keep the words that correct a fact or an entry: they are read like any other document of the person.
+fn correct(career: &mut Career, texts: &mut Texts, id: &str, words: &str, cx: &Context) {
+    let name = career
+        .fact(id)
+        .map(|f| f.statement.clone())
+        .or_else(|| career.entry(id).map(|e| e.title.clone()))
+        .unwrap_or_default();
+    let source = keep_answer(career, texts, &name, words, cx);
+    if let Some(s) = career.sources.iter_mut().find(|s| s.id == source) {
+        s.corrects = Some(id.to_string());
+    }
+    // An entry stays and is corrected in place, because facts hang from it.
+    if let Some(f) = career.facts.iter_mut().find(|f| f.id == id) {
+        f.decision = Decision { status: Status::Superseded, ..approval(f.hash(), words, cx) };
+    }
+}
+
 fn confirm_facts(
     career: &mut Career,
     texts: &mut Texts,
@@ -1201,67 +1549,127 @@ fn confirm_facts(
     answer: &ConfirmAnswer,
     cx: &Context,
 ) -> Result<String, Vec<Issue>> {
-    let list = self::items(career, &TaskKind::ConfirmFacts { items: items.to_vec() });
-    let (mut yes, mut no, mut corrected) = (0, 0, 0);
-    for (id, verdict, words) in verdicts(answer, &list)? {
+    // "All right except that job": its facts go with it, and nobody has to name them.
+    let mut list = self::items(career, &TaskKind::ConfirmFacts { items: items.to_vec() });
+    list.retain(|(id, _)| {
+        let named = answer.decisions.iter().any(|d| d.id == *id);
+        let open = decided(career, id) == Some(Status::Proposed);
+        named || open && refused_job(career, &answer.decisions, id).is_none()
+    });
+    let decided = verdicts(answer, &list)?;
+    let (mut yes, mut refused, mut corrected) = (0, BTreeSet::new(), 0);
+    for (id, verdict, words) in decided {
         let words = words.to_string();
         if verdict == Choose::Edit {
             corrected += 1;
-            let name = career
-                .fact(&id)
-                .map(|f| f.statement.clone())
-                .or_else(|| career.entry(&id).map(|e| e.title.clone()))
-                .unwrap_or_default();
-            let source = keep_answer(career, texts, &name, &words, cx);
-            if let Some(s) = career.sources.iter_mut().find(|s| s.id == source) {
-                s.corrects = Some(id.clone());
-            }
-            // An entry stays and is corrected in place, because facts hang from it.
-            if let Some(f) = career.facts.iter_mut().find(|f| f.id == id) {
-                f.decision.status = Status::Superseded;
-            }
+            correct(career, texts, &id, &words, cx);
             continue;
         }
-        let approve = verdict == Choose::Approve;
-        if approve {
-            yes += 1
-        } else {
-            no += 1
+        if verdict == Choose::Reject {
+            refused.extend(refuse(career, &id, &words, cx));
+            refused.insert(id);
+            continue;
         }
-        let refuse = |hash| Decision { status: Status::Rejected, ..approval(hash, &words, cx) };
+        yes += 1;
         if let Some(e) = career.entries.iter_mut().find(|e| e.id == id) {
-            e.decision = if approve { approval(e.hash(), &words, cx) } else { refuse(e.hash()) };
-            if !approve {
-                for f in career
-                    .facts
-                    .iter_mut()
-                    .filter(|f| f.entry.as_deref() == Some(&id) && f.decision.status == Status::Proposed)
-                {
-                    f.decision = refuse(f.hash());
-                }
-            }
+            e.decision = approval(e.hash(), &words, cx);
         }
-        if let Some(f) =
-            career.facts.iter_mut().find(|f| f.id == id && (approve || f.decision.status == Status::Proposed))
-        {
-            f.decision = if approve { approval(f.hash(), &words, cx) } else { refuse(f.hash()) };
+        if let Some(f) = career.facts.iter_mut().find(|f| f.id == id) {
+            f.decision = approval(f.hash(), &words, cx);
         }
+        ask_again(career, &id);
     }
-    Ok(format!("{yes} approved, {no} refused, {corrected} to correct"))
+    Ok(format!("{yes} approved, {} refused, {corrected} to correct", refused.len()))
 }
 
-fn confirm_identity(career: &mut Career, answer: IdentityAnswer, cx: &Context) -> Result<String, Vec<Issue>> {
+/// "The team is 6, not 8" approves a new figure while the old one still stands approved: the old one is asked
+/// about. The same for "I never did that". Two facts are weighed against each other once: whoever approved one
+/// with the other in sight is not asked again, and a third one is a new question.
+fn ask_again(career: &mut Career, approved: &str) {
+    let Some(new) = career.fact(approved) else { return };
+    let figures = ledger::other_figures(career, new);
+    let in_sight = figures.clone();
+    let denied: Vec<String> = career
+        .facts
+        .iter()
+        .filter(|f| ledger::denials(career, f).iter().any(|id| id == approved))
+        .map(|f| f.id.clone())
+        .collect();
+    for (ids, why) in [(figures, Attention::OtherFigure), (denied, Attention::Denied)] {
+        for old in career.facts.iter_mut().filter(|f| ids.contains(&f.id) && f.approved()) {
+            if old.settled.insert(approved.to_string()) {
+                old.attention.insert(why);
+                old.decision = Decision::default();
+            }
+        }
+    }
+    if let Some(new) = career.facts.iter_mut().find(|f| f.id == approved) {
+        new.settled.extend(in_sight);
+    }
+}
+
+/// Name and place go on the page as they are, so each word of them must come from a document or from the reply.
+fn check_header(career: &Career, texts: &Texts, answer: &IdentityAnswer) -> Vec<Issue> {
+    let read: Vec<&str> =
+        career.sources.iter().filter(|s| s.kind != SourceKind::Voice).map(|s| texts.get(&s.text)).collect();
+    let stands = |part: &str| {
+        let holds = |text: &str| part.split_whitespace().all(|word| ledger::contains_words(text, word));
+        holds(&answer.reply) || read.iter().any(|text| ledger::contains_words(text, part))
+    };
+    let mut issues = Vec::new();
+    let before = Some(&career.identity).filter(|id| id.approved());
+    let mut check = |field: &str, value: &str, parts: Vec<&str>| {
+        // What the person confirmed once needs no new words.
+        if before.is_some_and(|id| [&id.name, &id.location].into_iter().flatten().any(|v| v == value)) {
+            return;
+        }
+        if let Some(part) = parts.into_iter().find(|p| !stands(p)) {
+            issues.push(Issue::new(
+                "not_in_source",
+                field,
+                format!(
+                    "{part:?} is neither in a document nor in the reply: ask the person and copy their words"
+                ),
+            ));
+        }
+        if !guard::credentials(value).is_empty() || value.chars().any(|c| c.is_ascii_digit()) {
+            issues.push(Issue::new(
+                "claim_in_header",
+                field,
+                "titles of study and certificates have their own section: leave them out of here",
+            ));
+        }
+    };
+    let name = answer.name.trim();
+    // "Rossi Mario" in a document is still Mario Rossi.
+    check("name", name, name.split_whitespace().collect());
+    if let Some(place) = answer.location.as_deref().map(str::trim).filter(|l| !l.is_empty()) {
+        check("location", place, place.split(',').map(str::trim).filter(|p| !p.is_empty()).collect());
+    }
+    issues
+}
+
+fn confirm_identity(
+    career: &mut Career,
+    texts: &Texts,
+    answer: IdentityAnswer,
+    cx: &Context,
+) -> Result<String, Vec<Issue>> {
     let mut issues = Vec::new();
     let mut id = Identity { found: career.identity.found.clone(), ..Identity::default() };
     if answer.reply.trim().is_empty() {
         issues.push(Issue::new("reply_missing", "reply", "write what the person said, word for word"));
     }
+    issues.extend(check_header(career, texts, &answer));
     let name = answer.name.trim();
     if name.chars().count() < 2 || name.chars().count() > 80 || !contacts::find(name).is_empty() {
         issues.push(Issue::new("name_invalid", "name", "write the name as it should be printed"));
     }
     id.name = Some(name.to_string());
     id.location = answer.location.map(|l| l.trim().to_string()).filter(|l| !l.is_empty());
+    if id.location.as_deref().is_some_and(|l| l.chars().count() > 80 || !contacts::find(l).is_empty()) {
+        issues.push(Issue::new("contact_invalid", "location", "write only the place"));
+    }
     let mut put = |field, value: &str, path: String, issues: &mut Vec<Issue>| match field {
         ContactField::Email | ContactField::Phone => {
             if !contacts::find(value).iter().any(|h| h.field == field && h.value == value) {
@@ -1300,6 +1708,15 @@ fn confirm_identity(career: &mut Career, answer: IdentityAnswer, cx: &Context) -
         }
     }
     for (i, added) in answer.add.iter().enumerate() {
+        // A contact that the person wrote now stands in their words; the agent cannot supply one.
+        if !written_by_person(&answer.reply, &added.value) {
+            issues.push(Issue::new(
+                "contact_not_in_reply",
+                format!("add[{i}].value"),
+                "the person did not write this: copy their words into `reply`",
+            ));
+            continue;
+        }
         put(added.field, added.value.trim(), format!("add[{i}]"), &mut issues);
     }
     if id.email.is_none() && id.phone.is_none() {
@@ -1315,6 +1732,15 @@ fn confirm_identity(career: &mut Career, answer: IdentityAnswer, cx: &Context) -
     id.decision = approval(id.hash(), &answer.reply, cx);
     career.identity = id;
     Ok("name and contacts confirmed".into())
+}
+
+/// Whether the letters and digits of a contact stand in the reply, however they were spaced.
+fn written_by_person(reply: &str, value: &str) -> bool {
+    let letters = |t: &str| -> String {
+        t.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
+    };
+    let value = value.trim().trim_start_matches("https://").trim_start_matches("http://");
+    !letters(value).is_empty() && letters(reply).contains(&letters(value))
 }
 
 fn answer(
@@ -1509,7 +1935,7 @@ fn confirm_job(career: &mut Career, answer: &ConfirmAnswer, cx: &Context) -> Res
     let Some(profile) = &mut app.profile else {
         return Err(vec![Issue::new("stale_task", "", "there is no reading to confirm")]);
     };
-    // Without explicit words about one requirement, the answer concerns the whole reading.
+    // Whoever speaks of single requirements accepts the others.
     let mut items: Vec<_> = profile
         .requirements
         .iter()
@@ -1518,7 +1944,8 @@ fn confirm_job(career: &mut Career, answer: &ConfirmAnswer, cx: &Context) -> Res
         .collect();
     items.push(("job".into(), false));
     let answer = ConfirmAnswer {
-        approve_rest: answer.approve_rest || !answer.decisions.iter().any(|d| d.id == "job"),
+        approve_rest: answer.approve_rest
+            || !answer.decisions.is_empty() && !answer.decisions.iter().any(|d| d.id == "job"),
         ..answer.clone()
     };
     let mut corrections = Vec::new();
@@ -1636,6 +2063,20 @@ fn choose_layout(career: &mut Career, answer: LayoutAnswer, cx: &Context) -> Res
     if answer.footer.as_ref().is_some_and(|f| f.chars().count() > 400) {
         return Err(vec![Issue::new("length", "footer", "at most 400 characters")]);
     }
+    if answer.footer.as_ref().is_some_and(|f| !contacts::find(f).is_empty()) {
+        return Err(vec![Issue::new("contact_in_prose", "footer", "contacts are inserted by the engine")]);
+    }
+    if let Some(footer) = &answer.footer
+        && (!guard::credentials(footer).is_empty()
+            || guard::note_inside(footer).is_some()
+            || guard::look_alike(footer, &answer.reply).is_some())
+    {
+        return Err(vec![Issue::new(
+            "claim_in_footer",
+            "footer",
+            "this line is for a sentence such as a consent: titles, certificates and notes do not belong here",
+        )]);
+    }
     let app = career.application_mut().ok_or_else(no_application)?;
     app.layout = Layout {
         template: answer.template,
@@ -1670,6 +2111,8 @@ fn accept(
 fn compose(career: &mut Career, draft: &ResumeDraft, cx: &Context) -> Result<String, Vec<Issue>> {
     let app = career.application().ok_or_else(no_application)?;
     let (resume, findings) = accept(career, app, draft, cx.today)?;
+    let before = flow::current_draft(app);
+    let declined = before.map(|d| declined(&draft.declined, d)).transpose()?.unwrap_or_default();
     let input = flow::compose_input(career, app);
     let variant = app.variant.clone().unwrap_or_else(|| flow::DEFAULT_VARIANT.into());
     let id = career.new_id("d");
@@ -1685,12 +2128,48 @@ fn compose(career: &mut Career, draft: &ResumeDraft, cx: &Context) -> Result<Str
         findings,
         reviews: vec![],
         notes: vec![],
+        declined,
         decision: Decision::default(),
         render: None,
         final_decision: Decision::default(),
         exported: None,
     });
     Ok(format!("{lines} lines, all supported by approved facts"))
+}
+
+/// What the person asked and the writer did not write, on one line each with its reason. The findings of rules and
+/// reviewers are no request of the person: they stay in the history.
+fn declined(list: &[Declined], draft: &Draft) -> Result<Vec<Declined>, Vec<Issue>> {
+    let line = |text: &str| -> String {
+        let text = normalize::normalize(text).text.split_whitespace().collect::<Vec<_>>().join(" ");
+        if text.chars().count() > REASON { text.chars().take(REASON).chain(['…']).collect() } else { text }
+    };
+    let clean: Vec<Declined> =
+        list.iter().map(|d| Declined { finding: line(&d.finding), reason: line(&d.reason) }).collect();
+    let issues: Vec<Issue> = clean
+        .iter()
+        .enumerate()
+        .filter(|(_, d)| d.reason.is_empty() || d.finding.is_empty())
+        .map(|(i, _)| {
+            let say = "say what was asked and why it is not in the text: the person reads it";
+            Issue::new("reason_missing", format!("declined[{i}]"), say)
+        })
+        .collect();
+    if !issues.is_empty() {
+        return Err(issues);
+    }
+    // As `view::findings` names them: "rule vague on L1", "critic (Should) on L3".
+    let named = |finding: &str, by: &str| {
+        let finding = finding.to_lowercase();
+        let rest = finding.strip_prefix("rule ").unwrap_or(&finding).strip_prefix(by);
+        rest.is_some_and(|r| [" on ", " (", ":"].iter().any(|mark| r.starts_with(mark)))
+    };
+    let rules = draft.findings.iter().map(|f| f.rule.as_str());
+    let roles = draft.reviews.iter().filter(|r| !r.findings.is_empty()).map(|r| r.role.as_str());
+    let others: Vec<&str> = rules.chain(roles).collect();
+    let asked = view::asked(draft);
+    let theirs = |d: &Declined| !others.iter().any(|by| named(&d.finding, by) && !asked.contains(by));
+    Ok(clean.into_iter().filter(|d| !asked.is_empty() && theirs(d)).collect())
 }
 
 fn with_draft<T>(career: &mut Career, edit: impl FnOnce(&mut Draft) -> T) -> Result<T, Vec<Issue>> {
@@ -1702,7 +2181,61 @@ fn with_draft<T>(career: &mut Career, edit: impl FnOnce(&mut Draft) -> T) -> Res
     }
 }
 
-fn revise(career: &mut Career, revision: &Revision, cx: &Context) -> Result<String, Vec<Issue>> {
+/// A request about what is true changes a fact and not a line, so the text waits for the fact.
+fn revise_facts(
+    career: &mut Career,
+    texts: &mut Texts,
+    mut told: Vec<ItemDecision>,
+    cx: &Context,
+) -> Result<String, Vec<Issue>> {
+    let app = career.application().ok_or_else(no_application)?;
+    let notes = flow::current_draft(app).map(|d| d.notes.clone()).unwrap_or_default();
+    let asked = normalize::normalize(&notes.join("\n")).text;
+    // The agent copied what it was shown, where contacts are hidden: the request itself is what they said.
+    for d in &mut told {
+        let hidden = |note: &&String| {
+            let copied = d.note.as_deref().map(str::trim).filter(|n| !n.is_empty() && !asked.contains(n));
+            copied.is_some_and(|n| contacts::mask(note).contains(n))
+        };
+        if let Some(note) = notes.iter().find(hidden).cloned() {
+            d.note = Some(note);
+        }
+    }
+    let mut issues = Vec::new();
+    for (i, d) in told.iter().enumerate() {
+        let words = normalize::normalize(d.note.as_deref().unwrap_or_default()).text.trim().to_string();
+        let path = format!("decisions[{i}].note");
+        if words.is_empty() || !asked.contains(&words) {
+            let say = "copy the request of the person from FINDINGS.md, word for word";
+            issues.push(Issue::new("note_missing", path, say));
+        } else if career.sources.iter().any(|s| texts.get(&s.text).trim() == words) {
+            let say = "these words were read already: write what the facts support, or decline the request";
+            issues.push(Issue::new("already_read", path, say));
+        }
+    }
+    if !issues.is_empty() {
+        return Err(issues);
+    }
+    let aside = only_asides(career, texts, "", told, cx)?;
+    if !aside.changed {
+        let say =
+            "this was decided before: change the lines that still say otherwise, or decline the request";
+        return Err(vec![Issue::new("nothing_done", "decisions", say)]);
+    }
+    with_draft(career, |d| d.decision = Decision::default())?;
+    Ok(aside.told + "then the text will be written again, with every request")
+}
+
+fn revise(
+    career: &mut Career,
+    texts: &mut Texts,
+    mut revision: Revision,
+    cx: &Context,
+) -> Result<String, Vec<Issue>> {
+    if !revision.decisions.is_empty() {
+        return revise_facts(career, texts, std::mem::take(&mut revision.decisions), cx);
+    }
+    let revision = &revision;
     let app = career.application().ok_or_else(no_application)?;
     let Some(draft) = flow::current_draft(app) else {
         return Err(vec![Issue::new("stale_task", "", "there is no draft")]);
@@ -1720,8 +2253,8 @@ fn revise(career: &mut Career, revision: &Revision, cx: &Context) -> Result<Stri
         )]);
     }
     let (resume, findings) = accept(career, app, &draft.resume.revised(revision)?, cx.today)?;
-    let declined: Vec<_> =
-        revision.declined.iter().map(|d| format!("{} — {}", d.finding, d.reason)).collect();
+    let declined = declined(&revision.declined, draft)?;
+    let log: Vec<_> = revision.declined.iter().map(|d| format!("{} — {}", d.finding, d.reason)).collect();
     let input = flow::compose_input(career, app);
     with_draft(career, |d| {
         d.resume = resume;
@@ -1729,14 +2262,18 @@ fn revise(career: &mut Career, revision: &Revision, cx: &Context) -> Result<Stri
         d.input = input;
         // A request of the person opens a new round for the evidence review, but not for matters of taste.
         d.revisions = d.revisions.saturating_add(1);
+        // Matters of taste between a rule and the writer stay in the history.
+        if !d.notes.is_empty() {
+            d.declined = declined;
+        }
         d.notes.clear();
         d.decision = Decision::default();
         d.final_decision = Decision::default();
         d.render = None;
         d.exported = None;
     })?;
-    if !declined.is_empty() {
-        career.log(&cx.now, "findings-declined", declined);
+    if !log.is_empty() {
+        career.log(&cx.now, "findings-declined", log);
     }
     Ok("revised".into())
 }
@@ -1782,7 +2319,13 @@ fn review(career: &mut Career, role: &str, answer: ReviewAnswer) -> Result<Strin
     Ok(format!("{role}: {count} findings"))
 }
 
-fn confirm_draft(career: &mut Career, answer: &ConfirmAnswer, cx: &Context) -> Result<String, Vec<Issue>> {
+fn confirm_draft(
+    career: &mut Career,
+    answer: &ConfirmAnswer,
+    shown: &[(String, bool)],
+    aside: &Asides,
+    cx: &Context,
+) -> Result<String, Vec<Issue>> {
     let app = career.application().ok_or_else(no_application)?;
     let Some(draft) = flow::current_draft(app) else {
         return Err(vec![Issue::new("stale_task", "", "there is no draft")]);
@@ -1796,7 +2339,16 @@ fn confirm_draft(career: &mut Career, answer: &ConfirmAnswer, cx: &Context) -> R
         .map(|(_, l)| &l.id)
         .filter(|id| !open.iter().any(|o| &o.id == *id) && answer.decisions.iter().any(|d| &d.id == *id));
     let mut items: Vec<(String, bool)> = named.map(|id| (id.clone(), false)).collect();
-    let changes = answer.decisions.iter().any(|d| d.verdict != Choose::Approve);
+    // A no to something else can put a mark on a line that had none when the person read it.
+    let marked = self::items(career, &TaskKind::ConfirmDraft).iter().any(|item| !shown.contains(item));
+    let moved = !aside.words.is_empty()
+        || marked
+        || resume::assemble(career, app, draft, cx.today, resume::Stage::Preview).is_err();
+    if !moved && aside.alone(answer) {
+        let same = draft.input == flow::compose_input(career, app);
+        return Ok(if same { WAITS } else { "the text will be written again" }.into());
+    }
+    let changes = moved || answer.decisions.iter().any(|d| d.verdict != Choose::Approve);
     // When something must change, the text comes back anyway: do not press for the rest now.
     items.extend(
         open.iter()
@@ -1810,17 +2362,32 @@ fn confirm_draft(career: &mut Career, answer: &ConfirmAnswer, cx: &Context) -> R
             .filter(|id| !changes || answer.decisions.iter().any(|d| &d.id == id))
             .map(|id| (id, true)),
     );
+    let labels: BTreeMap<String, String> = resume::open_labels(career, app, &draft.resume)
+        .into_iter()
+        .map(|(at, label)| (format!("{SKILLS}{at}"), label.to_string()))
+        .collect();
+    items.extend(
+        labels
+            .keys()
+            .filter(|id| !changes || answer.decisions.iter().any(|d| &d.id == *id))
+            .map(|id| (id.clone(), true)),
+    );
+    let footer = resume::open_footer(app).map(str::to_string);
+    if footer.is_some() && (!changes || answer.decisions.iter().any(|d| d.id == FOOTER)) {
+        items.push((FOOTER.into(), true));
+    }
     items.push(("resume".into(), false));
     let answer = ConfirmAnswer { approve_rest: answer.approve_rest || changes, ..answer.clone() };
     let decided = verdicts(&answer, &items)?;
-    let hash = draft.resume.hash();
+    let hash = resume::seen_hash(career, app, &draft.resume);
     let mut lines = Vec::new();
+    let mut drop_footer = None;
     let mut translations = Vec::new();
-    let mut notes = Vec::new();
+    let mut notes: Vec<String> = Vec::new();
     for (id, verdict, words) in decided {
         let line = draft.resume.lines().map(|(_, l)| l).find(|l| l.id == id);
         match (verdict, line, id.strip_prefix("title:")) {
-            (Choose::Approve, Some(l), _) if !l.attention.is_empty() => {
+            (Choose::Approve, Some(l), _) if open.iter().any(|o| o.id == l.id) => {
                 lines.push((resume::line_hash(career, app.lang, l), words.to_string()))
             }
             (Choose::Approve, _, Some(entry)) => {
@@ -1828,10 +2395,23 @@ fn confirm_draft(career: &mut Career, answer: &ConfirmAnswer, cx: &Context) -> R
                     translations.push((entry.to_string(), t.title.clone(), words.to_string()));
                 }
             }
+            (Choose::Approve, ..) if labels.contains_key(&id) => {
+                lines.extend(labels.get(&id).map(|l| (resume::label_hash(l), words.to_string())));
+            }
+            (Choose::Approve, ..) if id == FOOTER => {
+                lines.extend(footer.iter().map(|f| (resume::footer_hash(f), words.to_string())));
+            }
             (Choose::Approve, ..) => {}
+            // The writer cannot change it: without a yes the line goes away.
+            _ if id == FOOTER => drop_footer = Some(words.to_string()),
             (Choose::Reject, Some(l), _) => {
                 notes.push(format!("{id}: remove or rewrite «{}». The person said: {words}", l.text))
             }
+            _ if labels.contains_key(&id) => {
+                notes.push(format!("heading of skills «{}»: {words}", labels[&id]));
+            }
+            // The number of a line changes when the text is written again, its words do not.
+            (_, Some(l), _) => notes.push(format!("{id} «{}»: {words}", l.text)),
             (_, _, _) => notes.push(format!("{id}: {words}")),
         }
     }
@@ -1848,23 +2428,58 @@ fn confirm_draft(career: &mut Career, answer: &ConfirmAnswer, cx: &Context) -> R
         }
     }
     let app = career.application_mut().ok_or_else(no_application)?;
+    if let Some(words) = &drop_footer {
+        app.layout.footer = None;
+        app.layout_decision = approval(hash_of(&app.layout), words, cx);
+    }
     for (hash, words) in lines {
         app.approved_lines
             .insert(hash.clone(), Approval { hash, channel: cx.channel, reply: words, at: cx.now.clone() });
     }
     let revise = !notes.is_empty();
-    let decision = if revise { Decision::default() } else { approval(hash, &answer.reply, cx) };
+    notes.extend(aside.words.iter().map(|words| format!("they also said: {words}")));
+    // Without its last line the page is another one: the person sees it again.
+    let again = revise || moved || drop_footer.is_some();
+    let decision = if again { Decision::default() } else { approval(hash, &answer.reply, cx) };
     with_draft(career, |d| {
         d.notes = notes;
+        // What they had asked before may be possible with what they say now.
+        if !moved {
+            d.declined.clear();
+        }
         d.decision = decision;
     })?;
-    Ok(if revise { "the text will be revised".into() } else { "text approved".into() })
+    Ok(match (revise, drop_footer) {
+        _ if moved => "the text will be written again".into(),
+        (true, _) => "the text will be revised".into(),
+        (false, Some(_)) => "the last line is gone: the page needs a yes again".into(),
+        (false, None) => "text approved".into(),
+    })
 }
 
-fn confirm_final(career: &mut Career, answer: &ConfirmAnswer, cx: &Context) -> Result<String, Vec<Issue>> {
-    let decided = verdicts(answer, &[("final".into(), false)])?;
+fn confirm_final(
+    career: &mut Career,
+    answer: &ConfirmAnswer,
+    aside: &Asides,
+    cx: &Context,
+) -> Result<String, Vec<Issue>> {
+    // The text cannot be printed as it is any more: the files go with it, whatever is said of them.
+    let app = career.application().ok_or_else(no_application)?;
+    let gone = !aside.words.is_empty()
+        || flow::current_draft(app)
+            .is_some_and(|d| resume::assemble(career, app, d, cx.today, resume::Stage::Final).is_err());
+    if !gone && aside.alone(answer) {
+        return Ok(WAITS.into());
+    }
+    let answer = ConfirmAnswer { approve_rest: answer.approve_rest || gone, ..answer.clone() };
+    let decided = verdicts(&answer, &[("final".into(), false)])?;
     let message = with_draft(career, |d| {
+        d.notes.extend(aside.words.iter().map(|words| format!("they also said: {words}")));
         for (_, verdict, words) in decided {
+            if gone && verdict == Choose::Approve {
+                d.decision = Decision::default();
+                return "the text will be written again";
+            }
             if verdict == Choose::Approve {
                 let hash = d.render.as_ref().map(|r| r.input.clone()).unwrap_or_default();
                 d.final_decision = approval(hash, words, cx);

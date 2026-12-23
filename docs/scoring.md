@@ -1,6 +1,13 @@
 # How the numbers are made
 
-Every number can be redone by hand from `curricle match --json`. The weights are conventions of this project. They do not measure how employers choose, and no number here predicts an interview.
+`curricle match --json` lists each requirement with its weight, credit and facts: alignment, mandatory coverage and evidence coverage can be redone by hand from it. The other numbers need more:
+
+- evidence confidence: `curricle evidence f3` shows how the document behind a fact reached the engine;
+- resume coverage: after `curricle export`, `private/evidence-report.json` lists the facts of each line and skill;
+- editorial quality: `private/editorial-report.json` lists the findings and the lines they concern;
+- parsing compatibility: `curricle ats` shows what each reader gave back.
+
+The weights are conventions of this project. They do not measure how employers choose, and no number here predicts an interview.
 
 ## Alignment
 
@@ -26,7 +33,7 @@ alignment = Σ (weight × credit) ÷ Σ weight, in percent, one decimal.
 
 The result is a **range**. The low value counts each open question as a gap, the high value as confirmed. The interview narrows it. An unknown is never a gap: only a denied fact or an answer of the person makes one.
 
-Requirements about protected characteristics are shown to the person and left out of every number. A requirement that the person sets aside stays in the sum as unmet, so that setting things aside cannot raise the score. The person can only exclude a requirement as "not applicable", with a reason, and the report lists it.
+Requirements about protected characteristics are shown to the person and left out of every number. A requirement that the person sets aside stays in the sum as unmet, so that setting things aside cannot raise the score. The person can set a requirement aside by rejecting it, with their reason; it is then shown as missing and still counts.
 
 ### Example
 

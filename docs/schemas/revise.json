@@ -44,6 +44,14 @@
       },
       "description": "Findings that you did not follow, and why.",
       "default": []
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ItemDecision"
+      },
+      "description": "Requests of the person that change what is true. The rest of the answer waits.",
+      "default": []
     }
   },
   "description": "Changes to a draft, so that a revision does not repeat the whole resume.",
@@ -165,6 +173,39 @@
       "required": [
         "finding",
         "reason"
+      ]
+    },
+    "ItemDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The identifier between square brackets."
+        },
+        "verdict": {
+          "$ref": "#/$defs/Choose"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the person said about this item, word for word.",
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "verdict"
+      ]
+    },
+    "Choose": {
+      "type": "string",
+      "enum": [
+        "approve",
+        "reject",
+        "edit"
       ]
     }
   }

@@ -88,6 +88,7 @@ fn resume_coverage(draft: &Draft, score: &Score) -> Option<f32> {
         .lines()
         .flat_map(|(_, l)| &l.facts)
         .chain(draft.resume.skills.iter().flat_map(|g| g.items.iter().map(|i| &i.fact)))
+        .chain(draft.resume.positions.iter().map(|p| &p.entry))
         .collect();
     let backed: Vec<_> =
         score.lines.iter().filter(|l| !l.facts.is_empty() && l.state != State::Gap).collect();
@@ -114,6 +115,9 @@ pub struct TracedFact {
     pub id: String,
     pub statement: String,
     pub quote: String,
+    /// The earlier words that this quote corrects, the latest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub corrects: Vec<String>,
     pub source: String,
     pub source_hash: String,
     pub start: usize,
@@ -130,6 +134,7 @@ pub fn evidence(career: &Career, app: &Application, draft: &Draft, today: YearMo
             id: id.clone(),
             statement: fact.statement.clone(),
             quote: fact.evidence.quote.clone(),
+            corrects: career.corrected(source).map(|f| f.evidence.quote.clone()).collect(),
             source: source.name.clone(),
             source_hash: source.original.clone(),
             start: fact.evidence.start,

@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::dates::{self, End, YearMonth};
 use crate::ledger::{self, Issue};
-use crate::model::{Answered, Career, EntryKind, Fact, Polarity};
+use crate::model::{Answered, Career, Entry, EntryKind, Fact, Polarity};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
@@ -299,7 +299,8 @@ pub enum State {
 pub struct Match {
     pub requirement: String,
     pub state: State,
-    /// Facts that support the state. Required for confirmed, partial and transferable.
+    /// Facts that support the state, or entries: a degree, a certificate, a job. Required for confirmed, partial
+    /// and transferable.
     #[serde(default)]
     pub facts: Vec<String>,
     /// One sentence, in the language of the conversation.
@@ -352,16 +353,16 @@ pub fn check_mapping(
         }
         for (k, id) in m.facts.iter().enumerate() {
             let negated = career.fact(id).is_some_and(|f| f.approved() && f.polarity == Polarity::Negated);
-            if !usable.contains(id.as_str()) && !(m.state == State::Gap && negated) {
+            let entry = m.state != State::Gap && career.entry(id).is_some_and(Entry::approved);
+            if !usable.contains(id.as_str()) && !entry && !(m.state == State::Gap && negated) {
                 issues.push(Issue::new(
                     "fact_not_usable",
                     format!("{path}.facts[{k}]"),
-                    format!("{id} is not an approved fact"),
+                    format!("{id} is not an approved fact or entry"),
                 ));
             }
         }
-        let facts: Vec<&Fact> = m.facts.iter().filter_map(|id| career.fact(id)).collect();
-        issues.extend(state_supported(career, app, requirement, m.state, &facts, lang, today, &path));
+        issues.extend(state_supported(career, app, requirement, m, lang, today, &path));
     }
     for requirement in &profile.requirements {
         if !seen.contains(&requirement.id) {
@@ -380,22 +381,25 @@ fn state_supported(
     career: &Career,
     app: &str,
     r: &Requirement,
-    state: State,
-    facts: &[&Fact],
+    found: &Match,
     lang: Lang,
     today: YearMonth,
     path: &str,
 ) -> Option<Issue> {
-    match state {
-        State::Confirmed | State::Partial | State::Transferable if facts.is_empty() => Some(Issue::new(
+    let facts: Vec<&Fact> = found.facts.iter().filter_map(|id| career.fact(id)).collect();
+    let entries: Vec<&Entry> = found.facts.iter().filter_map(|id| career.entry(id)).collect();
+    let none = facts.is_empty() && entries.is_empty();
+    match found.state {
+        State::Confirmed | State::Partial | State::Transferable if none => Some(Issue::new(
             "facts_missing",
             format!("{path}.facts"),
-            "this state needs at least one approved fact",
+            "this state needs at least one approved fact or entry",
         )),
         State::Confirmed => {
             let asked = names(&r.quote);
-            let shown: BTreeSet<String> =
+            let mut shown: BTreeSet<String> =
                 facts.iter().flat_map(|f| f.tech.iter().cloned().chain(names(&f.statement))).collect();
+            shown.extend(entries.iter().flat_map(|e| names(&e.title)));
             if !asked.is_empty() && asked.is_disjoint(&shown) {
                 return Some(Issue::new(
                     "term_not_in_facts",
@@ -407,7 +411,7 @@ fn state_supported(
                 ));
             }
             let months = r.months_asked(lang)?;
-            let shown = months_of(career, facts, today);
+            let shown = months_of(career, &facts, &entries, today);
             (shown < months).then(|| {
                 Issue::new(
                     "years_not_covered",
@@ -421,9 +425,8 @@ fn state_supported(
             let asked = career.questions.iter().any(|q| {
                 q.application.as_deref() == Some(app)
                     && q.requirement.as_deref() == Some(&r.id)
-                    && q.outcome
-                        .as_ref()
-                        .is_some_and(|o| matches!(o.status, Answered::Answered | Answered::Unknown))
+                    // "I do not know" says nothing about having it or not.
+                    && q.outcome.as_ref().is_some_and(|o| o.status == Answered::Answered)
             });
             (!denied && !asked).then(|| {
                 Issue::new(
@@ -445,9 +448,11 @@ fn join(names: &BTreeSet<String>) -> String {
     names.iter().map(String::as_str).collect::<Vec<_>>().join(", ")
 }
 
-/// Months covered by the positions that the facts belong to.
-pub fn months_of(career: &Career, facts: &[&Fact], today: YearMonth) -> u32 {
-    let entries: BTreeSet<&str> = facts.iter().filter_map(|f| f.entry.as_deref()).collect();
+/// Months covered by the positions that the facts belong to, and by the jobs cited themselves. The years of a
+/// course are not experience.
+fn months_of(career: &Career, facts: &[&Fact], cited: &[&Entry], today: YearMonth) -> u32 {
+    let mut entries: BTreeSet<&str> = facts.iter().filter_map(|f| f.entry.as_deref()).collect();
+    entries.extend(cited.iter().filter(|e| e.kind == EntryKind::Employment).map(|e| e.id.as_str()));
     let periods: Vec<(YearMonth, End)> =
         entries.iter().filter_map(|id| career.entry(id)).filter_map(|e| Some((e.start?, e.end?))).collect();
     dates::months_covered(&periods, today)
