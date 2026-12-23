@@ -1,0 +1,468 @@
+[
+ {
+  "expect": "extract",
+  "answer": {
+   "entries": [
+    {
+     "key": "A",
+     "kind": "employment",
+     "title": "Addetta alle vendite",
+     "source": "s1",
+     "quotes": [
+      "Addetta alle vendite, Libreria Esempio\nmarzo 2019 – giugno 2022"
+     ],
+     "org": "Libreria Esempio",
+     "start": "2019-03",
+     "end": {
+      "on": "2022-06"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "kind": "work",
+     "statement": "Serviva i clienti e seguiva la cassa",
+     "level": "executed",
+     "source": "s1",
+     "quote": "Servivo i clienti e seguivo la cassa",
+     "entry": "A"
+    },
+    {
+     "kind": "work",
+     "statement": "Aggiornava in HTML le schede dei libri sul sito del negozio",
+     "level": "executed",
+     "source": "s1",
+     "quote": "Aggiornavo in HTML le schede dei libri sul sito del negozio",
+     "entry": "A",
+     "tech": [
+      "HTML"
+     ]
+    }
+   ],
+   "ignored": [],
+   "name": "Sara Conti"
+  }
+ },
+ {
+  "expect": "extract",
+  "answer": {
+   "entries": [
+    {
+     "key": "B",
+     "kind": "employment",
+     "title": "Responsabile di reparto",
+     "source": "s2",
+     "quotes": [
+      "Responsabile di reparto, Libreria Esempio, 2018-10 – 2022-06"
+     ],
+     "org": "Libreria Esempio",
+     "start": "2018-10",
+     "same_as": "e1",
+     "end": {
+      "on": "2022-06"
+     }
+    },
+    {
+     "key": "C",
+     "kind": "education",
+     "title": "Diploma Ragioneria",
+     "source": "s2",
+     "quotes": [
+      "Diploma Ragioneria, Istituto Tecnico di Esempio"
+     ],
+     "org": "Istituto Tecnico di Esempio"
+    }
+   ],
+   "facts": [
+    {
+     "kind": "work",
+     "statement": "Curava gli ordini e il magazzino con Excel",
+     "level": "executed",
+     "source": "s2",
+     "quote": "Curavo gli ordini e il magazzino con Excel",
+     "entry": "B",
+     "tech": [
+      "Excel"
+     ]
+    },
+    {
+     "kind": "skill",
+     "statement": "Informatica di base: HTML, CSS",
+     "level": "executed",
+     "source": "s2",
+     "quote": "Informatica di base: HTML, CSS",
+     "tech": [
+      "HTML",
+      "CSS"
+     ]
+    }
+   ],
+   "ignored": []
+  }
+ },
+ {
+  "expect": "extract",
+  "answer": {
+   "entries": [],
+   "facts": [
+    {
+     "kind": "work",
+     "statement": "Ha guidato il riordino del magazzino nel 2021",
+     "level": "led",
+     "source": "s3",
+     "quote": "Sara ha guidato il riordino del magazzino nel 2021.",
+     "entry": "e1"
+    }
+   ],
+   "ignored": []
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "era addetta alle vendite, da marzo 2019. responsabile di reparto lo facevo solo di fatto",
+   "choice": "1"
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "no, ho solo questi",
+   "choice": "no"
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "il resto è giusto. il riordino non l'ho guidato io, ho solo dato una mano: toglilo",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "f5",
+     "verdict": "reject",
+     "note": "il riordino non l'ho guidato io, toglilo"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "confirm-identity",
+  "answer": {
+   "reply": "va bene la mail",
+   "name": "Sara Conti",
+   "use": [
+    "c1"
+   ]
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "scrivi semplice",
+   "choice": "plain"
+  }
+ },
+ {
+  "expect": "need_job",
+  "run": [
+   "job",
+   "general"
+  ]
+ },
+ {
+  "expect": "plan-interview",
+  "answer": {
+   "questions": [
+    {
+     "text": "Dopo giugno 2022 i documenti non raccontano altro. Che cosa hai fatto in quel periodo?",
+     "why": "Chi legge lo noterà"
+    },
+    {
+     "text": "Hai mai usato un database? Per che cosa?",
+     "why": "Serve a molti ruoli informatici"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "Nel 2023 ho seguito un corso serale di programmazione e ho rifatto in HTML e CSS il sito di un'associazione."
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "unknown",
+   "reply": "non mi ricordo, forse al corso"
+  }
+ },
+ {
+  "expect": "extract",
+  "answer": {
+   "entries": [
+    {
+     "key": "P",
+     "kind": "project",
+     "title": "sito di un'associazione",
+     "source": "s4",
+     "quotes": [
+      "ho rifatto in HTML e CSS il sito di un'associazione"
+     ]
+    },
+    {
+     "key": "K",
+     "kind": "education",
+     "title": "corso serale di programmazione",
+     "source": "s4",
+     "quotes": [
+      "Nel 2023 ho seguito un corso serale di programmazione"
+     ],
+     "start": "2023",
+     "end": {
+      "on": "2023"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "kind": "work",
+     "statement": "Ha rifatto in HTML e CSS il sito di un'associazione",
+     "level": "executed",
+     "source": "s4",
+     "quote": "ho rifatto in HTML e CSS il sito di un'associazione",
+     "entry": "P",
+     "tech": [
+      "HTML",
+      "CSS"
+     ]
+    }
+   ],
+   "ignored": []
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "sì, giusto",
+   "approve_rest": true,
+   "decisions": []
+  }
+ },
+ {
+  "expect": "choose-layout",
+  "run": [
+   "compose",
+   "--variant",
+   "transition"
+  ]
+ },
+ {
+  "expect": "choose-layout",
+  "answer": {
+   "reply": "il classico, una pagina",
+   "template": "classic",
+   "paper": "a4",
+   "max_pages": 1
+  }
+ },
+ {
+  "expect": "compose",
+  "answer": {
+   "positioning": "Davanti quello che serve nell'informatica: i siti fatti e aggiornati.",
+   "summary": {
+    "text": "Addetta alle vendite che passa all'informatica, con pagine in HTML già curate per il negozio.",
+    "facts": [
+     "f2"
+    ]
+   },
+   "skills": [
+    {
+     "label": "Web",
+     "items": [
+      {
+       "term": "HTML",
+       "fact": "f6"
+      },
+      {
+       "term": "CSS",
+       "fact": "f6"
+      }
+     ]
+    },
+    {
+     "label": "Ufficio",
+     "items": [
+      {
+       "term": "Excel",
+       "fact": "f3"
+      }
+     ]
+    }
+   ],
+   "positions": [
+    {
+     "entry": "e1",
+     "lines": [
+      {
+       "text": "Aggiornate in HTML le schede dei libri sul sito del negozio",
+       "facts": [
+        "f2"
+       ]
+      },
+      {
+       "text": "Curati gli ordini e il magazzino con Excel",
+       "facts": [
+        "f3"
+       ]
+      },
+      {
+       "text": "Serviti i clienti e seguita la cassa",
+       "facts": [
+        "f1"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e3",
+     "lines": [
+      {
+       "text": "Rifatto in HTML e CSS il sito di un'associazione",
+       "facts": [
+        "f6"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e2",
+     "lines": []
+    },
+    {
+     "entry": "e4",
+     "lines": []
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "evidence",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Ogni riga ha le sue parole.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "recruiter",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Si capisce il cambio.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "hiring-manager",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Va bene per un primo ruolo.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "editor",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Asciutto.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "confirm-draft",
+  "answer": {
+   "reply": "nel profilo non voglio partire da addetta alle vendite, parti dal sito",
+   "decisions": [
+    {
+     "id": "L1",
+     "verdict": "edit",
+     "note": "parti dal sito, non da addetta alle vendite"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "revise",
+  "answer": {
+   "replace": [
+    {
+     "line": "L1",
+     "text": "Siti in HTML e CSS: quello di un'associazione rifatto e quello di un negozio aggiornato.",
+     "facts": [
+      "f6",
+      "f2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "evidence",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "La frase nuova sta nei due fatti.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "confirm-draft",
+  "answer": {
+   "reply": "adesso il profilo va bene",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "L1",
+     "verdict": "approve",
+     "note": "il profilo va bene"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "render"
+  ]
+ },
+ {
+  "expect": "confirm-final",
+  "answer": {
+   "reply": "approvo",
+   "approve_rest": true,
+   "decisions": []
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "export"
+  ]
+ },
+ {
+  "expect": "done"
+ }
+]

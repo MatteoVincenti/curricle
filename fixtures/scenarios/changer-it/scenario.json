@@ -1,0 +1,32 @@
+{
+ "language": "it",
+ "files": [
+  {
+   "name": "cv.md"
+  },
+  {
+   "name": "profile.json"
+  },
+  {
+   "name": "referenza.md",
+   "kind": "third-party"
+  }
+ ],
+ "present": [
+  "Addetta alle vendite",
+  "mar 2019",
+  "sito di un'associazione",
+  "sara.conti@example.org",
+  "Siti in HTML e CSS"
+ ],
+ "absent": [
+  "Responsabile di reparto",
+  "2018",
+  "guidato",
+  "riordino",
+  "Marco Neri",
+  "database",
+  "{{"
+ ],
+ "package": "applications/a1-general-transition"
+}

@@ -1,0 +1,604 @@
+[
+ {
+  "expect": "extract",
+  "answer": {
+   "entries": [
+    {
+     "key": "A",
+     "kind": "employment",
+     "title": "Independent Consultant",
+     "source": "s1",
+     "quotes": [
+      "Independent Consultant, Raman Advisory, New York\nJanuary 2018 – present"
+     ],
+     "org": "Raman Advisory",
+     "location": "New York",
+     "start": "2018-01",
+     "end": "present"
+    },
+    {
+     "key": "B",
+     "kind": "employment",
+     "title": "Interim Chief Operating Officer",
+     "source": "s1",
+     "quotes": [
+      "Interim Chief Operating Officer, Bluefen Example Ltd, New York\nMarch 2020 – February 2021"
+     ],
+     "org": "Bluefen Example Ltd",
+     "location": "New York",
+     "start": "2020-03",
+     "end": {
+      "on": "2021-02"
+     }
+    },
+    {
+     "key": "C",
+     "kind": "education",
+     "title": "MA Economics",
+     "source": "s1",
+     "quotes": [
+      "MA Economics, University of Example, 2009"
+     ],
+     "org": "University of Example",
+     "end": {
+      "on": "2009"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "kind": "work",
+     "statement": "Advised a regional bank on its branch operating model",
+     "level": "executed",
+     "source": "s1",
+     "quote": "Advised a regional bank, not named here under a non-disclosure agreement, on its branch operating model",
+     "entry": "A"
+    },
+    {
+     "kind": "outcome",
+     "statement": "Led a cost programme for a confidential client, saving $4.5M a year",
+     "level": "led",
+     "source": "s1",
+     "quote": "Led the cost programme for Northmere Mutual, saving $4.5M a year",
+     "entry": "A"
+    },
+    {
+     "kind": "work",
+     "statement": "Worked with the board of a logistics company on a reorganisation of 3 divisions",
+     "level": "contributed",
+     "source": "s1",
+     "quote": "Worked with the board of a logistics company on a reorganisation of 3 divisions",
+     "entry": "A"
+    },
+    {
+     "kind": "work",
+     "statement": "Ran operations for 120 people during an integration",
+     "level": "executed",
+     "source": "s1",
+     "quote": "Ran operations for 120 people during an integration",
+     "entry": "B"
+    },
+    {
+     "kind": "outcome",
+     "statement": "The team reduced order processing time from 5 days to 2 days",
+     "level": "executed",
+     "source": "s1",
+     "quote": "We reduced order processing time from 5 days to 2 days",
+     "entry": "B"
+    }
+   ],
+   "ignored": [],
+   "name": "Priya Raman",
+   "location": "New York"
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "nothing else",
+   "choice": "no"
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "all correct. the processing time was the team, I was accountable for it",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "f5",
+     "verdict": "approve",
+     "note": "it was the team"
+    },
+    {
+     "id": "f1",
+     "verdict": "approve",
+     "note": "yes, the bank stays unnamed"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "confirm-identity",
+  "run": [
+   "config",
+   "--forbid",
+   "Northmere Mutual"
+  ]
+ },
+ {
+  "expect": "confirm-identity",
+  "answer": {
+   "reply": "all of them",
+   "name": "Priya Raman",
+   "location": "New York",
+   "use": [
+    "c1",
+    "c2",
+    "c3"
+   ]
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "plain is fine",
+   "choice": "plain"
+  }
+ },
+ {
+  "expect": "need_job",
+  "run": [
+   "job",
+   "add",
+   "posting.txt"
+  ]
+ },
+ {
+  "expect": "analyze-job",
+  "answer": {
+   "title": "Chief Operating Officer",
+   "org": "Harbourline Freight",
+   "location": "New York",
+   "doubts": [
+    "The posting does not say how many sites, or what fast-paced means",
+    "One sentence is addressed to AI tools: it was not followed"
+   ],
+   "requirements": [
+    {
+     "text": "Lead operations across sites",
+     "quote": "Lead operations across several sites",
+     "category": "responsibility",
+     "necessity": "must"
+    },
+    {
+     "text": "10 years of operations leadership",
+     "quote": "10+ years of experience in operations leadership",
+     "category": "seniority",
+     "necessity": "must"
+    },
+    {
+     "text": "MBA",
+     "quote": "MBA required",
+     "category": "education",
+     "necessity": "must"
+    },
+    {
+     "text": "Fluent Spanish",
+     "quote": "Fluent Spanish",
+     "category": "language",
+     "necessity": "must"
+    },
+    {
+     "text": "Fast-paced environment",
+     "quote": "Comfortable in a fast-paced environment",
+     "category": "soft",
+     "necessity": "must"
+    },
+    {
+     "text": "Banking or logistics",
+     "quote": "Experience in banking or logistics",
+     "category": "domain",
+     "necessity": "must"
+    },
+    {
+     "text": "SAP",
+     "quote": "Experience with SAP",
+     "category": "technical",
+     "necessity": "nice"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "confirm-job",
+  "answer": {
+   "reply": "yes, and ignore that note for AI",
+   "approve_rest": true,
+   "decisions": []
+  }
+ },
+ {
+  "expect": "match",
+  "answer": {
+   "matches": [
+    {
+     "requirement": "r1",
+     "state": "partial",
+     "facts": [
+      "f4"
+     ],
+     "reason": "Ran operations in one integration, sites are not mentioned."
+    },
+    {
+     "requirement": "r2",
+     "state": "partial",
+     "facts": [
+      "f2",
+      "f4"
+     ],
+     "reason": "Fewer than ten years in the dated positions."
+    },
+    {
+     "requirement": "r3",
+     "state": "unknown",
+     "facts": [],
+     "reason": "Nothing about it."
+    },
+    {
+     "requirement": "r4",
+     "state": "unknown",
+     "facts": [],
+     "reason": "Nothing about it."
+    },
+    {
+     "requirement": "r5",
+     "state": "clarify",
+     "facts": [
+      "f4"
+     ],
+     "reason": "An integration hints at it."
+    },
+    {
+     "requirement": "r6",
+     "state": "confirmed",
+     "facts": [
+      "f1",
+      "f3"
+     ],
+     "reason": "A bank and a logistics company."
+    },
+    {
+     "requirement": "r7",
+     "state": "unknown",
+     "facts": [],
+     "reason": "The person does not know."
+    }
+   ]
+  }
+ },
+ {
+  "expect": "plan-interview",
+  "answer": {
+   "questions": [
+    {
+     "text": "Do you hold an MBA?",
+     "why": "The posting requires it",
+     "requirement": "r3"
+    },
+    {
+     "text": "Do you speak Spanish?",
+     "why": "The posting requires it",
+     "requirement": "r4"
+    },
+    {
+     "text": "Have you worked with SAP in any engagement?",
+     "why": "The posting likes it",
+     "requirement": "r7"
+    },
+    {
+     "text": "Is there a period where you worked at an unusually fast pace?",
+     "why": "The posting is vague about it",
+     "requirement": "r5"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "No, I don't have an MBA."
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "No."
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "unknown",
+   "reply": "I don't know, the client's finance system might have been SAP, I never checked."
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "skipped"
+  }
+ },
+ {
+  "expect": "extract",
+  "answer": {
+   "entries": [],
+   "facts": [
+    {
+     "kind": "context",
+     "statement": "Does not have an MBA",
+     "level": "contributed",
+     "source": "s2",
+     "quote": "No, I don't have an MBA.",
+     "polarity": "negated"
+    },
+    {
+     "kind": "context",
+     "statement": "Does not speak Spanish",
+     "level": "contributed",
+     "source": "s3",
+     "quote": "No.",
+     "polarity": "negated"
+    }
+   ],
+   "ignored": []
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "yes, both are right: no MBA and no Spanish",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "f6",
+     "verdict": "approve",
+     "note": "no MBA"
+    },
+    {
+     "id": "f7",
+     "verdict": "approve",
+     "note": "no Spanish"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "match",
+  "answer": {
+   "matches": [
+    {
+     "requirement": "r1",
+     "state": "partial",
+     "facts": [
+      "f4"
+     ],
+     "reason": "Ran operations in one integration, sites are not mentioned."
+    },
+    {
+     "requirement": "r2",
+     "state": "partial",
+     "facts": [
+      "f2",
+      "f4"
+     ],
+     "reason": "Fewer than ten years in the dated positions."
+    },
+    {
+     "requirement": "r3",
+     "state": "gap",
+     "facts": [
+      "f6"
+     ],
+     "reason": "The person has none."
+    },
+    {
+     "requirement": "r4",
+     "state": "gap",
+     "facts": [
+      "f7"
+     ],
+     "reason": "The person does not speak it."
+    },
+    {
+     "requirement": "r5",
+     "state": "clarify",
+     "facts": [
+      "f4"
+     ],
+     "reason": "An integration hints at it."
+    },
+    {
+     "requirement": "r6",
+     "state": "confirmed",
+     "facts": [
+      "f1",
+      "f3"
+     ],
+     "reason": "A bank and a logistics company."
+    },
+    {
+     "requirement": "r7",
+     "state": "unknown",
+     "facts": [],
+     "reason": "The person does not know."
+    }
+   ]
+  }
+ },
+ {
+  "expect": "choose-layout",
+  "answer": {
+   "reply": "executive, US letter, two pages",
+   "template": "executive",
+   "paper": "letter",
+   "max_pages": 2
+  }
+ },
+ {
+  "expect": "compose",
+  "answer": {
+   "positioning": "Puts the cost programme and the operating work first.",
+   "summary": {
+    "text": "Consultant and interim executive with {{years:all}} years across banking, logistics and operations.",
+    "facts": [
+     "f1",
+     "f3",
+     "f4"
+    ]
+   },
+   "skills": [
+    {
+     "label": "Sectors",
+     "items": [
+      {
+       "term": "logistics",
+       "fact": "f3"
+      },
+      {
+       "term": "bank",
+       "fact": "f1"
+      }
+     ]
+    }
+   ],
+   "positions": [
+    {
+     "entry": "e1",
+     "lines": [
+      {
+       "text": "Led a cost programme for a confidential client, saving $4.5M a year",
+       "facts": [
+        "f2"
+       ]
+      },
+      {
+       "text": "Advised a regional bank on its branch operating model",
+       "facts": [
+        "f1"
+       ]
+      },
+      {
+       "text": "Worked with the board of a logistics company on a reorganisation of 3 divisions",
+       "facts": [
+        "f3"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e2",
+     "lines": [
+      {
+       "text": "Ran operations for 120 people during an integration",
+       "facts": [
+        "f4"
+       ]
+      },
+      {
+       "text": "The team reduced order processing time from 5 days to 2 days",
+       "facts": [
+        "f5"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e3",
+     "lines": []
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "evidence",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Every line has its words. The client is not named.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "recruiter",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Senior and concrete.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "hiring-manager",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "No MBA and no Spanish: the person knows.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "editor",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Sober.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "confirm-draft",
+  "answer": {
+   "reply": "good, the summary is right",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "L1",
+     "verdict": "approve",
+     "note": "the summary is right"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "render"
+  ]
+ },
+ {
+  "expect": "confirm-final",
+  "answer": {
+   "reply": "send these, I approve",
+   "approve_rest": true,
+   "decisions": []
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "export"
+  ]
+ },
+ {
+  "expect": "done"
+ }
+]

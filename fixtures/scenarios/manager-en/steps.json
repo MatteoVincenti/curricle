@@ -1,0 +1,1172 @@
+[
+ {
+  "expect": "extract",
+  "answer": {
+   "entries": [
+    {
+     "key": "A",
+     "kind": "employment",
+     "title": "Engineering Manager",
+     "source": "s1",
+     "quotes": [
+      "Engineering Manager, Harbor Demo Ltd, Leeds\nJune 2020 – present"
+     ],
+     "org": "Harbor Demo Ltd",
+     "location": "Leeds",
+     "start": "2020-06",
+     "end": "present"
+    },
+    {
+     "key": "B",
+     "kind": "employment",
+     "title": "Team Lead",
+     "source": "s1",
+     "quotes": [
+      "Team Lead, Lantern Sample GmbH, Berlin\nMarch 2017 – June 2019"
+     ],
+     "org": "Lantern Sample GmbH",
+     "location": "Berlin",
+     "start": "2017-03",
+     "end": {
+      "on": "2019-06"
+     }
+    },
+    {
+     "key": "C",
+     "kind": "education",
+     "title": "BSc Computer Science",
+     "source": "s1",
+     "quotes": [
+      "BSc Computer Science, University of Example, 2012"
+     ],
+     "org": "University of Example",
+     "end": {
+      "on": "2012"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "kind": "work",
+     "statement": "Manages a team of 9 engineers across payments and billing",
+     "level": "led",
+     "source": "s1",
+     "quote": "I manage a team of 9 engineers across payments and billing",
+     "entry": "A"
+    },
+    {
+     "kind": "outcome",
+     "statement": "The team cut the time to release from 2 weeks to 1 day",
+     "level": "executed",
+     "source": "s1",
+     "quote": "We cut the time to release from 2 weeks to 1 day",
+     "entry": "A"
+    },
+    {
+     "kind": "work",
+     "statement": "Introduced weekly one-to-ones and a written promotion path",
+     "level": "executed",
+     "source": "s1",
+     "quote": "I introduced weekly one-to-ones and a written promotion path",
+     "entry": "A"
+    },
+    {
+     "kind": "work",
+     "statement": "Hired 6 engineers in two years",
+     "level": "executed",
+     "source": "s1",
+     "quote": "I hired 6 engineers in two years",
+     "entry": "A"
+    },
+    {
+     "kind": "work",
+     "statement": "Helped the security team prepare the PCI DSS audit",
+     "level": "contributed",
+     "source": "s1",
+     "quote": "Helped the security team prepare the PCI DSS audit",
+     "entry": "A",
+     "tech": [
+      "PCI DSS"
+     ]
+    },
+    {
+     "kind": "work",
+     "statement": "Led 4 developers building the mobile booking app in Kotlin and Swift",
+     "level": "led",
+     "source": "s1",
+     "quote": "I led 4 developers building the mobile booking app in Kotlin and Swift",
+     "entry": "B",
+     "tech": [
+      "Kotlin",
+      "Swift"
+     ]
+    },
+    {
+     "kind": "outcome",
+     "statement": "Reduced crash reports by 60%",
+     "level": "executed",
+     "source": "s1",
+     "quote": "Reduced crash reports by 60%",
+     "entry": "B"
+    },
+    {
+     "kind": "language",
+     "statement": "English native",
+     "level": "executed",
+     "source": "s1",
+     "quote": "English native"
+    },
+    {
+     "kind": "language",
+     "statement": "German B1",
+     "level": "executed",
+     "source": "s1",
+     "quote": "German B1"
+    }
+   ],
+   "ignored": [],
+   "name": "Daniel Okafor"
+  }
+ },
+ {
+  "expect": "extract",
+  "answer": {
+   "entries": [
+    {
+     "key": "D",
+     "kind": "employment",
+     "title": "Sviluppatore software",
+     "source": "s2",
+     "quotes": [
+      "Sviluppatore software, Ufficio Prova S.p.A., Milano\ngennaio 2013 – dicembre 2016"
+     ],
+     "org": "Ufficio Prova S.p.A.",
+     "location": "Milano",
+     "start": "2013-01",
+     "end": {
+      "on": "2016-12"
+     }
+    }
+   ],
+   "facts": [
+    {
+     "kind": "work",
+     "statement": "Ha sviluppato in Java il sistema di fatturazione usato da 300 clienti",
+     "level": "executed",
+     "source": "s2",
+     "quote": "Ho sviluppato in Java il sistema di fatturazione usato da 300 clienti",
+     "entry": "D",
+     "tech": [
+      "Java"
+     ]
+    },
+    {
+     "kind": "work",
+     "statement": "Ha affiancato i colleghi nuovi nei loro primi mesi",
+     "level": "contributed",
+     "source": "s2",
+     "quote": "Ho affiancato i colleghi nuovi nei loro primi mesi",
+     "entry": "D"
+    },
+    {
+     "kind": "language",
+     "statement": "Italiano B2",
+     "level": "executed",
+     "source": "s2",
+     "quote": "Italiano B2"
+    }
+   ],
+   "ignored": []
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "that's all I have",
+   "choice": "no"
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "all fine. the faster releases were a team effort, I set up the pipeline",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "f2",
+     "verdict": "approve",
+     "note": "it was a team effort, I set up the pipeline"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "yes, those too",
+   "approve_rest": true,
+   "decisions": []
+  }
+ },
+ {
+  "expect": "confirm-identity",
+  "answer": {
+   "reply": "use all three",
+   "name": "Daniel Okafor",
+   "location": "Leeds",
+   "use": [
+    "c1",
+    "c2",
+    "c3"
+   ]
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "just keep it plain",
+   "choice": "plain"
+  }
+ },
+ {
+  "expect": "need_job",
+  "run": [
+   "job",
+   "add",
+   "posting.txt"
+  ]
+ },
+ {
+  "expect": "analyze-job",
+  "answer": {
+   "title": "Engineering Manager, Payments",
+   "org": "Quillfeather Systems",
+   "location": "London",
+   "arrangement": "hybrid",
+   "requirements": [
+    {
+     "text": "Lead a team of 8 to 10 engineers",
+     "quote": "Lead a team of 8 to 10 engineers",
+     "category": "leadership",
+     "necessity": "must"
+    },
+    {
+     "text": "Own delivery of payment services",
+     "quote": "Own the delivery of our payment services",
+     "category": "responsibility",
+     "necessity": "must"
+    },
+    {
+     "text": "5 years leading engineering teams",
+     "quote": "5+ years of experience leading engineering teams",
+     "category": "seniority",
+     "necessity": "must"
+    },
+    {
+     "text": "PCI DSS",
+     "quote": "Experience with PCI DSS",
+     "category": "technical",
+     "necessity": "must"
+    },
+    {
+     "text": "Hiring and growing engineers",
+     "quote": "Experience hiring and growing engineers",
+     "category": "leadership",
+     "necessity": "must"
+    },
+    {
+     "text": "Fluent English",
+     "quote": "Fluent English",
+     "category": "language",
+     "necessity": "must"
+    },
+    {
+     "text": "Kotlin",
+     "quote": "Kotlin",
+     "category": "technical",
+     "necessity": "nice"
+    },
+    {
+     "text": "AWS",
+     "quote": "Experience with AWS",
+     "category": "technical",
+     "necessity": "nice"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "confirm-job",
+  "answer": {
+   "reply": "yes, that's the job",
+   "approve_rest": true,
+   "decisions": []
+  }
+ },
+ {
+  "expect": "match",
+  "answer": {
+   "matches": [
+    {
+     "requirement": "r1",
+     "state": "confirmed",
+     "facts": [
+      "f1"
+     ],
+     "reason": "Manages nine engineers today."
+    },
+    {
+     "requirement": "r2",
+     "state": "partial",
+     "facts": [
+      "f2"
+     ],
+     "reason": "Release speed, not the whole delivery."
+    },
+    {
+     "requirement": "r3",
+     "state": "confirmed",
+     "facts": [
+      "f1",
+      "f6"
+     ],
+     "reason": "Led teams in both of the last two jobs."
+    },
+    {
+     "requirement": "r4",
+     "state": "partial",
+     "facts": [
+      "f5"
+     ],
+     "reason": "Helped prepare an audit."
+    },
+    {
+     "requirement": "r5",
+     "state": "confirmed",
+     "facts": [
+      "f4",
+      "f3"
+     ],
+     "reason": "Hired six people and set a promotion path."
+    },
+    {
+     "requirement": "r6",
+     "state": "confirmed",
+     "facts": [
+      "f8"
+     ],
+     "reason": "Native speaker."
+    },
+    {
+     "requirement": "r7",
+     "state": "confirmed",
+     "facts": [
+      "f6"
+     ],
+     "reason": "Booking app in Kotlin."
+    },
+    {
+     "requirement": "r8",
+     "state": "unknown",
+     "facts": [],
+     "reason": "Nothing about it."
+    }
+   ]
+  }
+ },
+ {
+  "expect": "plan-interview",
+  "answer": {
+   "questions": [
+    {
+     "text": "Your documents show no job between July 2019 and May 2020. Do you want the resume to say anything about it?",
+     "why": "A reader may notice it"
+    },
+    {
+     "text": "Have you run services on AWS? What was your own part?",
+     "why": "The posting likes it",
+     "requirement": "r8",
+     "entry": "e1"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "skipped"
+  }
+ },
+ {
+  "expect": "ask",
+  "answer": {
+   "status": "answered",
+   "reply": "Our payment services run on AWS and I did the monthly cost reviews."
+  }
+ },
+ {
+  "expect": "extract",
+  "answer": {
+   "entries": [],
+   "facts": [
+    {
+     "kind": "work",
+     "statement": "Did the monthly cost reviews of the payment services on AWS",
+     "level": "executed",
+     "source": "s3",
+     "quote": "Our payment services run on AWS and I did the monthly cost reviews.",
+     "entry": "e1",
+     "tech": [
+      "AWS"
+     ]
+    }
+   ],
+   "ignored": []
+  }
+ },
+ {
+  "expect": "confirm-facts",
+  "answer": {
+   "reply": "yes, correct. the AWS cost reviews were mine, every month",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "f13",
+     "verdict": "approve",
+     "note": "the AWS cost reviews were mine, every month"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "match",
+  "answer": {
+   "matches": [
+    {
+     "requirement": "r1",
+     "state": "confirmed",
+     "facts": [
+      "f1"
+     ],
+     "reason": "Manages nine engineers today."
+    },
+    {
+     "requirement": "r2",
+     "state": "partial",
+     "facts": [
+      "f2"
+     ],
+     "reason": "Release speed, not the whole delivery."
+    },
+    {
+     "requirement": "r3",
+     "state": "confirmed",
+     "facts": [
+      "f1",
+      "f6"
+     ],
+     "reason": "Led teams in both of the last two jobs."
+    },
+    {
+     "requirement": "r4",
+     "state": "partial",
+     "facts": [
+      "f5"
+     ],
+     "reason": "Helped prepare an audit."
+    },
+    {
+     "requirement": "r5",
+     "state": "confirmed",
+     "facts": [
+      "f4",
+      "f3"
+     ],
+     "reason": "Hired six people and set a promotion path."
+    },
+    {
+     "requirement": "r6",
+     "state": "confirmed",
+     "facts": [
+      "f8"
+     ],
+     "reason": "Native speaker."
+    },
+    {
+     "requirement": "r7",
+     "state": "confirmed",
+     "facts": [
+      "f6"
+     ],
+     "reason": "Booking app in Kotlin."
+    },
+    {
+     "requirement": "r8",
+     "state": "confirmed",
+     "facts": [
+      "f13"
+     ],
+     "reason": "Cost reviews of services on AWS."
+    }
+   ]
+  }
+ },
+ {
+  "expect": "choose-layout",
+  "run": [
+   "compose",
+   "--variant",
+   "leadership"
+  ]
+ },
+ {
+  "expect": "choose-layout",
+  "answer": {
+   "reply": "the classic one, two pages",
+   "template": "classic",
+   "paper": "a4",
+   "max_pages": 2
+  }
+ },
+ {
+  "expect": "compose",
+  "answer": {
+   "positioning": "People first: team size, hiring and how the team works.",
+   "summary": {
+    "text": "Engineering manager who has led teams that build payment and booking software.",
+    "facts": [
+     "f1",
+     "f6"
+    ]
+   },
+   "skills": [
+    {
+     "label": "Platforms and languages",
+     "items": [
+      {
+       "term": "AWS",
+       "fact": "f13"
+      },
+      {
+       "term": "Kotlin",
+       "fact": "f6"
+      },
+      {
+       "term": "Java",
+       "fact": "f10"
+      }
+     ]
+    },
+    {
+     "label": "Compliance",
+     "items": [
+      {
+       "term": "PCI DSS",
+       "fact": "f5"
+      }
+     ]
+    }
+   ],
+   "positions": [
+    {
+     "entry": "e1",
+     "lines": [
+      {
+       "text": "Manage a team of 9 engineers across payments and billing",
+       "facts": [
+        "f1"
+       ]
+      },
+      {
+       "text": "Hired 6 engineers in two years",
+       "facts": [
+        "f4"
+       ]
+      },
+      {
+       "text": "Introduced weekly one-to-ones and a written promotion path",
+       "facts": [
+        "f3"
+       ]
+      },
+      {
+       "text": "Set up the pipeline for a team that cut release time from 2 weeks to 1 day",
+       "facts": [
+        "f2"
+       ]
+      },
+      {
+       "text": "Helped the security team prepare the PCI DSS audit",
+       "facts": [
+        "f5"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e2",
+     "lines": [
+      {
+       "text": "Led 4 developers building the mobile booking app in Kotlin and Swift",
+       "facts": [
+        "f6"
+       ]
+      },
+      {
+       "text": "Reduced crash reports by 60%",
+       "facts": [
+        "f7"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e4",
+     "lines": [
+      {
+       "text": "Developed the billing system in Java, used by 300 clients",
+       "facts": [
+        "f10"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e3",
+     "lines": []
+    }
+   ],
+   "languages": [
+    {
+     "text": "English native",
+     "facts": [
+      "f8"
+     ]
+    },
+    {
+     "text": "German B1",
+     "facts": [
+      "f9"
+     ]
+    },
+    {
+     "text": "Italian B2",
+     "facts": [
+      "f12"
+     ]
+    }
+   ],
+   "titles": [
+    {
+     "entry": "e4",
+     "title": "Software Developer"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "evidence",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Every line has its words.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "recruiter",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Clear in a few seconds.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "hiring-manager",
+  "answer": {
+   "verdict": "revise",
+   "independence": "subagent",
+   "summary": "One line says more than the source.",
+   "findings": [
+    {
+     "line": "L5",
+     "weight": "should",
+     "issue": "Setting up the pipeline is not in the fact",
+     "suggestion": "Say what the team did"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "editor",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "critic",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "career-analyst",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "job-analyst",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "interviewer",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "strategist",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "voice",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "ats",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "localization",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "writer",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "quality",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Nothing to add.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "revise",
+  "answer": {
+   "replace": [
+    {
+     "line": "L5",
+     "text": "Team cut the time to release from 2 weeks to 1 day",
+     "facts": [
+      "f2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "evidence",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "The new line repeats the fact.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "confirm-draft",
+  "answer": {
+   "reply": "please drop the audit line, it was a small thing. the rest is good, the title is fine",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "L6",
+     "verdict": "reject",
+     "note": "drop the audit line, it was a small thing"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "revise",
+  "answer": {
+   "remove": [
+    "L6"
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "evidence",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Removed as asked.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "confirm-draft",
+  "answer": {
+   "reply": "good now. the summary is fine, Software Developer is right, and Compliance is what they call it",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "L1",
+     "verdict": "approve",
+     "note": "the summary is fine"
+    },
+    {
+     "id": "title:e4",
+     "verdict": "approve",
+     "note": "Software Developer is right"
+    }
+   , {"id": "skills2", "verdict": "approve", "note": "Compliance is what they call it"}]
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "render"
+  ]
+ },
+ {
+  "expect": "confirm-final",
+  "answer": {
+   "reply": "approved",
+   "approve_rest": true,
+   "decisions": []
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "export"
+  ]
+ },
+ {
+  "expect": "done",
+  "run": [
+   "compose",
+   "--variant",
+   "concise"
+  ]
+ },
+ {
+  "expect": "compose",
+  "answer": {
+   "positioning": "Half the length: what a hiring manager needs to call.",
+   "summary": {
+    "text": "Engineering manager who has led teams that build payment and booking software.",
+    "facts": [
+     "f1",
+     "f6"
+    ]
+   },
+   "skills": [
+    {
+     "label": "Platforms and languages",
+     "items": [
+      {
+       "term": "AWS",
+       "fact": "f13"
+      },
+      {
+       "term": "Kotlin",
+       "fact": "f6"
+      }
+     ]
+    }
+   ],
+   "positions": [
+    {
+     "entry": "e1",
+     "lines": [
+      {
+       "text": "Manage a team of 9 engineers across payments and billing",
+       "facts": [
+        "f1"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e2",
+     "lines": [
+      {
+       "text": "Led 4 developers building the mobile booking app in Kotlin and Swift",
+       "facts": [
+        "f6"
+       ]
+      }
+     ]
+    },
+    {
+     "entry": "e4",
+     "lines": []
+    }
+   ],
+   "omitted": [
+    {
+     "entry": "e3",
+     "reason": "The degree adds little after ten years of work"
+    }
+   ],
+   "languages": [
+    {
+     "text": "English native",
+     "facts": [
+      "f8"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "expect": "review",
+  "role": "evidence",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "recruiter",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "hiring-manager",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "editor",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "critic",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "career-analyst",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "job-analyst",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "interviewer",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "strategist",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "voice",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "ats",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "localization",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "writer",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "review",
+  "role": "quality",
+  "answer": {
+   "verdict": "pass",
+   "independence": "subagent",
+   "summary": "Short and supported.",
+   "findings": []
+  }
+ },
+ {
+  "expect": "confirm-draft",
+  "answer": {
+   "reply": "fine, summary ok",
+   "approve_rest": true,
+   "decisions": [
+    {
+     "id": "L1",
+     "verdict": "approve",
+     "note": "summary ok"
+    }
+   ]
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "render"
+  ]
+ },
+ {
+  "expect": "confirm-final",
+  "answer": {
+   "reply": "approved too",
+   "approve_rest": true,
+   "decisions": []
+  }
+ },
+ {
+  "expect": "run",
+  "run": [
+   "export"
+  ]
+ },
+ {
+  "expect": "done",
+  "run": [
+   "compare"
+  ]
+ },
+ {
+  "expect": "done"
+ }
+]

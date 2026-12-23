@@ -1,0 +1,18 @@
+Engineering Manager, Payments
+Quillfeather Systems, London (hybrid)
+
+We build the payment services that small shops use every day.
+
+What you will do
+- Lead a team of 8 to 10 engineers
+- Own the delivery of our payment services
+
+What we ask
+- 5+ years of experience leading engineering teams
+- Experience with PCI DSS
+- Experience hiring and growing engineers
+- Fluent English
+
+Nice to have
+- Kotlin
+- Experience with AWS

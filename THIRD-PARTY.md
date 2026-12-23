@@ -17,6 +17,15 @@ The program links about 300 Rust libraries, most of them through [Typst](https:/
 
 `cssparser`, `selectors` and related crates are under the Mozilla Public License 2.0 and are used unchanged. Their source is on [crates.io](https://crates.io/crates/cssparser).
 
+## Texts used in tests
+
+They are in the repository only, not in the program. The attribution stands at the top of each file.
+
+| Text | Source | Terms |
+|---|---|---|
+| [onet-en.txt](fixtures/evaluation/writing/onet-en.txt) | O*NET OnLine, U.S. Department of Labor | CC BY 4.0 |
+| [esco-it.txt](fixtures/evaluation/writing/esco-it.txt) | ESCO, European Commission | Commission Decision 2011/833/EU |
+
 ## Ideas
 
 We studied the public code and documents of several projects before writing ours. No code was copied. They are named, with what we learned, in [docs/research/architecture.md](docs/research/architecture.md) and [docs/research/competitors.md](docs/research/competitors.md).

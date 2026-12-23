@@ -1,0 +1,139 @@
+{
+  "lang": "en",
+  "paper": "a4",
+  "template": "classic",
+  "name": "Robin Sample",
+  "headline": "Kitchen and service manager",
+  "contacts": [
+    {
+      "kind": "email",
+      "text": "robin.sample@example.com",
+      "href": "mailto:robin.sample@example.com"
+    },
+    {
+      "kind": "phone",
+      "text": "+39 02 0000 0000",
+      "href": "tel:+390200000000"
+    },
+    {
+      "kind": "location",
+      "text": "Milan, Italy"
+    },
+    {
+      "kind": "link",
+      "text": "robin.example.org",
+      "href": "https://robin.example.org"
+    }
+  ],
+  "sections": [
+    {
+      "kind": "summary",
+      "title": "Summary",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Head cook for six years in two restaurants. I plan shifts, buy from local suppliers and train new staff on allergens and food safety."
+        }
+      ]
+    },
+    {
+      "kind": "experience",
+      "title": "Work Experience",
+      "blocks": [
+        {
+          "type": "entry",
+          "title": "Head Cook",
+          "org": "Trattoria Esempio",
+          "location": "Milan",
+          "dates": "Jan 2021 – Dec 2026",
+          "bullets": [
+            "Planned the weekly rota for a kitchen of 9 people",
+            "Cut food waste by 18% in one year",
+            "Trained 4 new cooks on allergen labelling",
+            "Moved the supplier orders from paper to a shared spreadsheet",
+            "Answered guest complaints within one working day",
+            "Wrote the closing checklist that both shifts use"
+          ]
+        },
+        {
+          "type": "entry",
+          "title": "Cook",
+          "org": "Osteria di Prova",
+          "location": "Turin",
+          "dates": "Mar 2017 – Dec 2020",
+          "bullets": [
+            "Prepared 120 covers a night on the fish station",
+            "Set up the first stock count of the cellar",
+            "Covered the pastry station for 3 months",
+            "Took part in the move to the new premises"
+          ]
+        },
+        {
+          "type": "entry",
+          "title": "Kitchen Assistant",
+          "org": "Mensa Demo",
+          "location": "Turin",
+          "dates": "Jun 2015 – Feb 2017",
+          "bullets": [
+            "Served about 400 meals at lunch",
+            "Kept the temperature log of 6 refrigerators"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "education",
+      "title": "Education",
+      "blocks": [
+        {
+          "type": "entry",
+          "title": "Hotel and catering diploma",
+          "org": "Istituto di Esempio",
+          "location": "Turin",
+          "dates": "2015",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "kind": "skills",
+      "title": "Skills",
+      "blocks": [
+        {
+          "type": "keywords",
+          "label": "Kitchen",
+          "items": [
+            "menu planning",
+            "stock control",
+            "allergen labelling",
+            "food safety"
+          ]
+        },
+        {
+          "type": "keywords",
+          "label": "Tools",
+          "items": [
+            "spreadsheets",
+            "booking software"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "languages",
+      "title": "Languages",
+      "blocks": [
+        {
+          "type": "keywords",
+          "label": "",
+          "items": [
+            "Italian (native)",
+            "English (B2)"
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": null,
+  "created": "2026-12-22T10:00:00Z"
+}
