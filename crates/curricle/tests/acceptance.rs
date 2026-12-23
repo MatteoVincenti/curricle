@@ -3,9 +3,10 @@
 
 mod common;
 
-use common::Place;
+use common::{Place, settings, strings};
 use serde_json::Value;
 
+const SCENARIO: &str = "backend-it";
 const FOLDER: &str = "applications/a1-backend-engineer-python-balanced";
 
 #[test]
@@ -24,10 +25,12 @@ fn from_an_old_resume_to_the_package() {
     let package = |name: &str| place.read(format!("{FOLDER}/private/{name}"));
     let json = |name: &str| serde_json::from_str::<Value>(&package(name)).unwrap();
     let resume = package("resume.md");
-    for present in ["42 servizi", "Orario Aperto", "giulia.esempio@example.com", "mar 2021 – Presente"] {
+    let wanted = settings(SCENARIO);
+    assert_eq!(wanted["package"], FOLDER);
+    for present in strings(&wanted["present"]) {
         assert!(resume.to_lowercase().contains(&present.to_lowercase()), "{present} is missing: {resume}");
     }
-    for absent in ["40 servizi", "budget", "Terraform", "15 anni", "AWS", "{{", "f11"] {
+    for absent in strings(&wanted["absent"]) {
         assert!(!resume.contains(absent), "{absent} reached the resume");
     }
     let ats = json("ats-report.json");

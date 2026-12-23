@@ -3,10 +3,13 @@
 mod child;
 mod cli;
 mod files;
+mod folder;
 mod import;
 mod inspect;
 mod install;
+mod markdown;
 mod out;
+mod overwrite;
 mod package;
 mod person;
 mod steps;

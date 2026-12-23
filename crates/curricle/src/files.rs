@@ -112,7 +112,7 @@ pub(crate) fn render(mut ws: Workspace, out: Out) -> Result {
     );
     out.result(text, &json!({ "folder": shown(&folder), "pages": printed.pages, "passed": !failed, "report": printed.report }))?;
     if failed {
-        Err(Failure::new(Exit::Check, "file_check_failed", "the printed files did not pass their checks"))
+        Err(Failure::after_report("file_check_failed", "the printed files did not pass their checks"))
     } else {
         Ok(())
     }
@@ -123,8 +123,7 @@ pub(crate) fn preview(ws: &Workspace, template: Option<Template>, out: Out) -> R
     let mut doc = assembled(ws, Stage::Preview)?;
     let (app, draft) = current(ws)?;
     let folder = ws.output_folder(&app.slug, &draft.variant);
-    let wanted = template
-        .map_or_else(|| vec![Template::Classic, Template::Technical, Template::Executive], |t| vec![t]);
+    let wanted = template.map_or_else(|| Template::ALL.to_vec(), |t| vec![t]);
     let mut paths: Vec<PathBuf> = Vec::new();
     for t in wanted {
         doc.template = t;
@@ -163,7 +162,7 @@ pub(crate) fn ats(open: impl FnOnce() -> Result<Workspace>, file: Option<&str>, 
         return if render.report.passed() {
             Ok(())
         } else {
-            Err(Failure::new(Exit::Check, "file_check_failed", "the files did not pass their checks"))
+            Err(Failure::after_report("file_check_failed", "the files did not pass their checks"))
         };
     };
     let (name, _, bytes) = crate::import::fetch(file)?;
@@ -184,7 +183,7 @@ pub(crate) fn ats(open: impl FnOnce() -> Result<Workspace>, file: Option<&str>, 
         };
     }
     text += &format!(
-        "pages: {}, images: {}\n\nThis is the text that a parser gets:\n\n{}",
+        "pages: {}, images: {}\n\nThis is the text that a parser gets. It is not compared with your facts:\n\n{}",
         first.pages.len(),
         first.pages.iter().map(|p| p.images).sum::<u32>(),
         first.text

@@ -62,6 +62,29 @@ fn broken(code: &str, message: impl std::fmt::Display) -> Failure {
     Failure::new(Exit::Workspace, code, message)
 }
 
+/// How to go on from a workspace that does not load.
+fn recovery(root: &Path) -> String {
+    format!(
+        "Run `curricle restore FOLDER` with a backup in {}: this workspace is moved aside, not deleted. \
+         Without a backup, `curricle delete` removes it",
+        root.parent().unwrap_or(root).display()
+    )
+}
+
+/// Find the workspace and hold its lock, without reading it: one that does not load can still be deleted.
+pub(crate) fn hold(chosen: Option<&Path>) -> Result<(PathBuf, Option<File>)> {
+    let root = match locate(chosen) {
+        // Without its state the folder still holds the documents of the person.
+        Err(f) if f.code == "state_damaged" => folder_of(chosen)?,
+        found => found?,
+    };
+    if fs::symlink_metadata(&root)?.is_symlink() {
+        return Err(broken("workspace_link", "the workspace is a symbolic link: use the real folder"));
+    }
+    let lock = lock(&root)?;
+    Ok((root, lock))
+}
+
 /// Find the workspace: the folder that the person named, or the closest one above the current folder.
 fn locate(chosen: Option<&Path>) -> Result<PathBuf> {
     if let Some(chosen) = chosen {
@@ -73,7 +96,27 @@ fn locate(chosen: Option<&Path>) -> Result<PathBuf> {
     found.ok_or_else(|| missing(&here.join(FOLDER)))
 }
 
+/// The folder where a workspace is, or would be.
+fn folder_of(chosen: Option<&Path>) -> Result<PathBuf> {
+    Ok(match chosen {
+        Some(chosen) if chosen.ends_with(FOLDER) => chosen.to_path_buf(),
+        Some(chosen) => chosen.join(FOLDER),
+        None => std::env::current_dir()?.join(FOLDER),
+    })
+}
+
+/// Whether a folder without `career.json` still holds something of a workspace.
+fn leftovers(root: &Path) -> bool {
+    ["originals", "texts", "PROFILE.md"].iter().any(|name| root.join(name).exists())
+}
+
 fn missing(root: &Path) -> Failure {
+    if leftovers(root) {
+        return broken(
+            "state_damaged",
+            format!("{} has lost its career.json. {}", root.display(), recovery(root)),
+        );
+    }
     broken(
         "no_workspace",
         format!(
@@ -89,6 +132,9 @@ impl Workspace {
         if root.join("career.json").exists() {
             return Err(broken("workspace_exists", format!("{} is already a workspace", folder.display())));
         }
+        if leftovers(&root) {
+            return Err(missing(&root));
+        }
         private_folder(&root)?;
         // Personal data must not enter a repository by accident.
         write(&root.join(".gitignore"), b"*\n")?;
@@ -101,22 +147,19 @@ impl Workspace {
     }
 
     pub(crate) fn open(chosen: Option<&Path>) -> Result<Self> {
-        let root = locate(chosen)?;
-        if fs::symlink_metadata(&root)?.is_symlink() {
-            return Err(broken("workspace_link", "the workspace is a symbolic link: use the real folder"));
-        }
-        let lock = lock(&root)?;
+        let (root, lock) = hold(chosen)?;
         let career = load(&root)?;
         let mut texts = Texts::default();
         let posts = career.applications.iter().filter_map(|a| a.post.as_ref()).map(|p| &p.text);
         for hash in career.sources.iter().map(|s| &s.text).chain(posts) {
             let path = root.join("texts").join(format!("{hash}.md"));
-            let text = fs::read_to_string(&path)
-                .map_err(|e| broken("text_missing", format!("{}: {e}", path.display())))?;
+            let text = fs::read_to_string(&path).map_err(|e| {
+                broken("text_missing", format!("{}: {e}. {}", path.display(), recovery(&root)))
+            })?;
             if sha256(text.as_bytes()) != *hash {
                 return Err(broken(
                     "text_changed",
-                    format!("{} was edited: restore it from a backup, or forget its source", path.display()),
+                    format!("{} was edited. {}", path.display(), recovery(&root)),
                 ));
             }
             texts.0.insert(hash.clone(), text);
@@ -126,7 +169,7 @@ impl Workspace {
             return Err(Failure::issues(
                 Exit::Workspace,
                 "state_modified_externally",
-                "the stored knowledge does not hold together",
+                format!("the stored knowledge does not hold together. {}", recovery(&root)),
                 issues,
             ));
         }
@@ -197,7 +240,9 @@ impl Workspace {
     }
 
     pub(crate) fn profile_edited(&self) -> bool {
-        let Ok(page) = fs::read_to_string(self.root.join("PROFILE.md")) else { return false };
+        let Ok(page) = fs::read(self.root.join("PROFILE.md")) else { return false };
+        // A page saved in another encoding was edited too.
+        let Ok(page) = String::from_utf8(page) else { return true };
         let Some((mark, body)) = page.split_once('\n') else { return true };
         mark.strip_prefix(PROFILE_MARK).and_then(|h| h.strip_suffix(" -->")) != Some(&sha256(body.as_bytes()))
     }
@@ -221,11 +266,19 @@ impl Workspace {
     }
 }
 
-fn load(root: &Path) -> Result<Career> {
+/// The stored knowledge of a workspace, when its file is as Curricle wrote it.
+pub(crate) fn load(root: &Path) -> Result<Career> {
     let path = root.join("career.json");
-    let text = fs::read_to_string(&path)?;
-    let stored: Loaded = serde_json::from_str(&text)
-        .map_err(|e| broken("state_damaged", format!("{}: {e}", path.display())))?;
+    let damaged = |e: &dyn std::fmt::Display| {
+        broken("state_damaged", format!("{}: {e}. {}", path.display(), recovery(root)))
+    };
+    let text = fs::read_to_string(&path).map_err(|e| match e.kind() {
+        // Deleted while this command waited for the lock.
+        std::io::ErrorKind::NotFound => missing(root),
+        std::io::ErrorKind::InvalidData => damaged(&e),
+        _ => e.into(),
+    })?;
+    let stored: Loaded = serde_json::from_str(&text).map_err(|e| damaged(&e))?;
     // There is one version of the format. A migration will be a step from one name to the next, here.
     let schema = stored.career.get("schema").and_then(|s| s.as_str()).unwrap_or_default().to_string();
     if schema != SCHEMA {
@@ -234,26 +287,39 @@ fn load(root: &Path) -> Result<Career> {
             format!("this workspace uses {schema:?} and this engine reads {SCHEMA:?}: update curricle"),
         ));
     }
-    let career: Career = serde_json::from_value(stored.career)
-        .map_err(|e| broken("state_damaged", format!("{}: {e}", path.display())))?;
+    let career: Career = serde_json::from_value(stored.career).map_err(|e| damaged(&e))?;
     if hash_of(&career) != stored.checksum {
         return Err(broken(
             "state_modified_externally",
-            "career.json was changed outside curricle. Restore it from a backup; corrections go through `curricle next`",
+            format!(
+                "career.json was changed outside curricle; corrections go through `curricle next`. {}",
+                recovery(root)
+            ),
         ));
     }
     Ok(career)
 }
 
 /// One command at a time. A folder that cannot be written has no concurrent writers either.
-fn lock(root: &Path) -> Result<Option<File>> {
-    let Ok(file) = OpenOptions::new().create(true).truncate(false).write(true).open(root.join("lock")) else {
+pub(crate) fn lock(root: &Path) -> Result<Option<File>> {
+    let mut options = OpenOptions::new();
+    options.create(true).truncate(false).write(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt as _;
+        options.mode(0o600);
+    }
+    let Ok(file) = options.open(root.join("lock")) else {
         return Ok(None);
     };
     let started = Instant::now();
     while file.try_lock().is_err() {
         if started.elapsed() > PATIENCE {
-            return Err(broken("workspace_busy", "another curricle command is running in this workspace"));
+            return Err(broken(
+                "workspace_busy",
+                "another curricle command is running in this workspace: wait for it to end, or stop that \
+                 process",
+            ));
         }
         std::thread::sleep(Duration::from_millis(50));
     }
@@ -261,7 +327,15 @@ fn lock(root: &Path) -> Result<Option<File>> {
 }
 
 pub(crate) fn private_folder(path: &Path) -> Result {
-    fs::create_dir_all(path)?;
+    let mut folders = fs::DirBuilder::new();
+    folders.recursive(true);
+    // Also the folders on the way, not only the last one.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt as _;
+        folders.mode(0o700);
+    }
+    folders.create(path)?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt as _;
@@ -286,5 +360,6 @@ pub(crate) fn write(path: &Path, bytes: &[u8]) -> Result {
 /// A path as the agent can use it from the current folder.
 pub(crate) fn shown(path: &Path) -> String {
     let here = std::env::current_dir().unwrap_or_default();
-    path.strip_prefix(&here).unwrap_or(path).display().to_string().replace('\\', "/")
+    let shown = path.strip_prefix(&here).unwrap_or(path).display().to_string().replace('\\', "/");
+    if shown.is_empty() { ".".into() } else { shown }
 }

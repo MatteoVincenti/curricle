@@ -6,8 +6,9 @@ use std::io::Write as _;
 use std::process::ExitCode;
 
 use curricle_core::ledger::Issue;
+use curricle_text::chars::{self, CharClass};
 use serde::Serialize;
-use serde_json::json;
+use serde_json::{Value, json};
 
 /// Exit codes. They are part of the command contract.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,17 +36,24 @@ pub(crate) struct Failure {
     pub code: String,
     pub message: String,
     pub issues: Vec<Issue>,
+    /// A complete report is already on stdout: a second JSON document would break the reader.
+    pub reported: bool,
 }
 
 pub(crate) type Result<T = ()> = std::result::Result<T, Failure>;
 
 impl Failure {
     pub(crate) fn new(exit: Exit, code: &str, message: impl Display) -> Self {
-        Self { exit, code: code.into(), message: message.to_string(), issues: Vec::new() }
+        Self { exit, code: code.into(), message: message.to_string(), issues: Vec::new(), reported: false }
     }
 
     pub(crate) fn issues(exit: Exit, code: &str, message: impl Display, issues: Vec<Issue>) -> Self {
         Self { issues, ..Self::new(exit, code, message) }
+    }
+
+    /// A check that did not pass, after its report was printed.
+    pub(crate) fn after_report(code: &str, message: impl Display) -> Self {
+        Self { reported: true, ..Self::new(Exit::Check, code, message) }
     }
 
     pub(crate) fn usage(message: impl Display) -> Self {
@@ -81,7 +89,7 @@ impl Out {
     /// The result of a command: `text` for people and agents, `value` for programs.
     pub(crate) fn result(self, text: impl Display, value: &impl Serialize) -> Result {
         if self.json {
-            line(&serde_json::to_string(value)?);
+            line(&json_line(value)?);
         } else {
             line(clean(&text.to_string()).trim_end());
         }
@@ -95,6 +103,11 @@ impl Out {
         }
     }
 
+    /// Text that the person has to read before answering: `--quiet` must not hide it.
+    pub(crate) fn show(self, text: impl Display) {
+        eprintln!("{}", clean(&text.to_string()));
+    }
+
     pub(crate) fn debug(self, text: impl Display) {
         if self.verbose {
             eprintln!("curricle: {}", clean(&text.to_string()));
@@ -103,9 +116,8 @@ impl Out {
 
     pub(crate) fn failure(self, f: &Failure) -> ExitCode {
         if self.json {
-            line(
-                &json!({ "error": { "code": f.code, "message": f.message, "issues": f.issues } }).to_string(),
-            );
+            let error = json!({ "error": { "code": f.code, "message": f.message, "issues": f.issues } });
+            line(&json_line(&error).unwrap_or_else(|_| error.to_string()));
         } else {
             let mut text = format!("error {}: {}", f.code, f.message);
             for i in &f.issues {
@@ -126,9 +138,30 @@ fn line(text: &str) {
         .and_then(|()| stdout.flush());
 }
 
-/// Documents are untrusted: their text must not drive the terminal.
+/// Documents are untrusted: their text must not drive the terminal, nor reorder what the person reads.
 pub(crate) fn clean(text: &str) -> String {
-    text.chars().filter(|c| matches!(c, '\n' | '\t') || !c.is_control()).collect()
+    let harmless = |c: &char| {
+        matches!(c, '\n' | '\t') || !c.is_control() && chars::classify(*c) != Some(CharClass::Bidi)
+    };
+    text.chars().filter(harmless).collect()
+}
+
+/// One line of JSON with every string cleaned. JSON leaves bidi controls and C1 controls as they are, and a
+/// program that prints a decoded string would get the escape sequences back.
+fn json_line(value: &impl Serialize) -> serde_json::Result<String> {
+    fn scrub(value: Value) -> Value {
+        match value {
+            Value::String(s) => Value::String(clean(&s)),
+            Value::Array(list) => Value::Array(list.into_iter().map(scrub).collect()),
+            Value::Object(map) => {
+                Value::Object(map.into_iter().map(|(k, v)| (clean(&k), scrub(v))).collect())
+            }
+            other => other,
+        }
+    }
+    // Through text and not `to_value`, which would widen `f32` numbers and print extra digits.
+    let value: Value = serde_json::from_str(&serde_json::to_string(value)?)?;
+    serde_json::to_string(&scrub(value))
 }
 
 /// Ask on the terminal. The prompt goes to stderr, so that stdout holds only the result.
