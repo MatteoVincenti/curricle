@@ -164,6 +164,20 @@ static ISO: LazyLock<Regex> = LazyLock::new(|| rx(r"\b((?:19|20)\d{2})[-/.](0[1-
 static YEAR: LazyLock<Regex> = LazyLock::new(|| rx(r"\b((?:19|20)\d{2})\b"));
 /// "2019-21" and "2019/21".
 static SHORT_END: LazyLock<Regex> = LazyLock::new(|| rx(r"\b((?:19|20))(\d{2})\s*[-–/]\s*(\d{2})\b"));
+/// Words with which people say that they are still studying.
+static STUDYING: LazyLock<Regex> = LazyLock::new(|| {
+    #[allow(clippy::expect_used, reason = "constant pattern covered by the tests of this module")]
+    Regex::new(
+        r"(?iu)\b(in progress|expected|due|studying|enrolled|candidate|undergraduate|working towards?|year \d of|(?:first|second|third|final)[- ]year (?:student|of)|frequento|frequentando|frequentante|sto ancora studiando|(?:primo|secondo|terzo|quarto|quinto|ultimo) anno|sto (?:studiando|seguendo|facendo)|seguo|iscritt[oa]|al momento|i['’]m doing|modules? left|previst[oa]|laureand[oa]|studente|studentessa|mi manca(?:no)?)\b",
+    )
+    .expect("constant pattern")
+});
+
+/// Whether a text says that a study is not over.
+pub fn studying(text: &str) -> bool {
+    STUDYING.is_match(text)
+}
+
 static PRESENT: LazyLock<Regex> = LazyLock::new(|| {
     rx(
         r"(?iu)\b(present|current(?:ly)?|now|today|to date|ongoing|presente|oggi|in corso|attual(?:e|mente)|ad ora|tuttora)\b|[-–—]\s*$",
@@ -240,6 +254,15 @@ mod tests {
         assert!(found.supports(ym("2021")));
         assert!(!found.supports(ym("2021-03")));
         assert!(found.present);
+    }
+
+    #[test]
+    fn a_study_that_goes_on_is_said_in_many_ways() {
+        for text in ["BA History, I'm doing it part-time", "Two modules left", "Laurea, mi mancano due esami"]
+        {
+            assert!(studying(text), "{text}");
+        }
+        assert!(!studying("BA History, 2012"));
     }
 
     #[test]

@@ -1,185 +1,38 @@
 //! The whole flow without any I/O: recorded answers of an agent and of a person, replayed against the engine.
+//!
+//! Every folder of `fixtures/scenarios` holds `scenario.json` and `steps.json`: a new scenario needs no code.
 
 #![allow(clippy::unwrap_used, clippy::panic, reason = "test code")]
 
-use std::collections::BTreeMap;
-use std::path::PathBuf;
+mod common;
 
-use curricle_core::ats::Report;
-use curricle_core::contacts;
-use curricle_core::dates::YearMonth;
-use curricle_core::document::Format;
+use common::replay::{Run, scenarios};
+use common::{NOW, TODAY};
 use curricle_core::flow::{self, Step};
-use curricle_core::ledger::{self, Texts};
 use curricle_core::model::*;
-use curricle_core::resume::{self, Render, Stage};
-use curricle_core::tasks::{self, Context, Task, TaskKind};
-use curricle_text::{Lang, normalize};
-use serde_json::Value;
+use curricle_core::resume::{self, Stage};
+use curricle_core::tasks::{self, Context, TaskKind};
 
-const NOW: &str = "2026-12-22T10:00:00Z";
-const TODAY: YearMonth = YearMonth { year: 2026, month: Some(12) };
-
-struct Run {
-    career: Career,
-    texts: Texts,
-}
-
-fn folder() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/scenarios/backend-it")
-}
-
-impl Run {
-    fn new() -> Self {
-        Self { career: Career::new(Lang::It), texts: Texts::default() }
-    }
-
-    fn import(&mut self, name: &str, text: &str) {
-        let text = normalize::normalize(text).text;
-        let hash = sha256(text.as_bytes());
-        self.texts.0.insert(hash.clone(), text.clone());
-        let id = self.career.new_id("s");
-        for hit in contacts::find(&text) {
-            if !self.career.identity.found.iter().any(|f| f.value == hit.value) {
-                self.career.identity.found.push(Found {
-                    field: hit.field,
-                    value: hit.value,
-                    source: id.clone(),
-                });
-            }
+#[test]
+fn every_scenario_reaches_done_and_says_what_it_should() {
+    let mut names: Vec<String> = std::fs::read_dir(scenarios())
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.is_dir())
+        .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    for name in names {
+        let mut run = Run::open(name.leak());
+        run.replay(|_| false);
+        assert!(matches!(run.step(), Step::Done { .. }), "{}: not done", run.name);
+        let resume = run.resume();
+        for text in &run.scenario.present {
+            assert!(resume.contains(text), "{}: {text:?} is missing: {resume}", run.name);
         }
-        self.career.sources.push(Source {
-            id,
-            kind: SourceKind::Own,
-            name: name.into(),
-            format: Format::Markdown,
-            channel: Channel::File,
-            original: hash.clone(),
-            text: hash,
-            added: NOW.into(),
-            lang: Lang::It,
-            extracted: false,
-            notes: vec![],
-            question: None,
-            corrects: None,
-        });
-    }
-
-    fn step(&mut self) -> Step {
-        flow::prepare(&mut self.career);
-        flow::next(&self.career, TODAY)
-    }
-
-    fn open(&mut self, kind: &TaskKind) {
-        let id = self.career.new_id("t");
-        let input = tasks::input_hash(&self.career, kind);
-        self.career.task =
-            Some(Task { id, kind: kind.clone(), input, refused: 0, created: NOW.into(), issues: vec![] });
-    }
-
-    fn submit(&mut self, answer: &Value) -> Result<String, Vec<ledger::Issue>> {
-        let cx = Context { now: NOW.into(), today: TODAY, channel: Channel::Relayed };
-        tasks::submit(&mut self.career, &mut self.texts, &answer.to_string(), &cx)
-    }
-
-    fn command(&mut self, argv: &[&str]) {
-        match argv {
-            ["job", "add", file] => {
-                let text = normalize::normalize(&std::fs::read_to_string(folder().join(file)).unwrap()).text;
-                let hash = sha256(text.as_bytes());
-                self.texts.0.insert(hash.clone(), text);
-                let id = self.career.new_id("a");
-                let post = Post {
-                    name: (*file).into(),
-                    channel: Channel::File,
-                    original: hash.clone(),
-                    text: hash,
-                    lang: Lang::It,
-                    notes: vec![],
-                };
-                self.career.applications.push(Application::new(&id, "contoso", NOW, Some(post), Lang::It));
-                self.career.active = Some(id);
-            }
-            ["render"] => {
-                let app = self.career.application().unwrap().clone();
-                let draft = flow::current_draft(&app).unwrap();
-                let doc = resume::assemble(&self.career, &app, draft, TODAY, Stage::Final).unwrap();
-                let id = draft.id.clone();
-                let render = Render {
-                    input: hash_of(&doc),
-                    at: NOW.into(),
-                    pages: 1,
-                    files: BTreeMap::new(),
-                    report: Report { checks: vec![], recovered: 100.0 },
-                };
-                self.career
-                    .application_mut()
-                    .unwrap()
-                    .drafts
-                    .iter_mut()
-                    .find(|d| d.id == id)
-                    .unwrap()
-                    .render = Some(render);
-            }
-            ["export"] => {
-                self.career.application_mut().unwrap().drafts.last_mut().unwrap().exported =
-                    Some("out".into());
-            }
-            other => panic!("unknown command {other:?}"),
+        for text in &run.scenario.absent {
+            assert!(!resume.contains(text), "{}: {text:?} reached the resume: {resume}", run.name);
         }
-    }
-
-    /// Replay the recorded steps until `stop` says so, and return the step that was reached.
-    fn replay(&mut self, stop: impl Fn(&str) -> bool) {
-        let steps: Vec<Value> =
-            serde_json::from_str(&std::fs::read_to_string(folder().join("steps.json")).unwrap()).unwrap();
-        for (i, recorded) in steps.iter().enumerate() {
-            let expected = recorded["expect"].as_str().unwrap();
-            if stop(expected) {
-                return;
-            }
-            let step = self.step();
-            let name = match &step {
-                Step::Task(kind) => kind.name().to_string(),
-                Step::Run { .. } => "run".into(),
-                Step::Wait { reason, .. } => (*reason).into(),
-                Step::Done { .. } => "done".into(),
-            };
-            assert_eq!(name, expected, "step {i}: {step:?}");
-            match step {
-                Step::Task(kind) => {
-                    if let (TaskKind::Review { role }, Some(wanted)) = (&kind, recorded["role"].as_str()) {
-                        assert_eq!(role, wanted, "step {i}");
-                    }
-                    self.open(&kind);
-                    let packet = tasks::packet(&self.career, &self.texts, &kind, TODAY);
-                    assert!(
-                        packet.files.iter().all(|(_, text)| text.len() < 20_000),
-                        "step {i}: a file is too long"
-                    );
-                    for (name, text) in &packet.files {
-                        assert!(!text.contains("giulia.esempio@"), "step {i}: {name} shows the email");
-                    }
-                    if let Err(issues) = self.submit(&recorded["answer"]) {
-                        panic!("step {i} ({expected}): {issues:#?}");
-                    }
-                    assert!(ledger::integrity(&self.career, &self.texts).is_empty(), "step {i}");
-                }
-                Step::Done { .. } => return,
-                _ => {
-                    let argv: Vec<&str> =
-                        recorded["run"].as_array().unwrap().iter().map(|a| a.as_str().unwrap()).collect();
-                    self.command(&argv);
-                }
-            }
-        }
-    }
-
-    fn started() -> Self {
-        let mut run = Self::new();
-        run.import("cv.md", &std::fs::read_to_string(folder().join("cv.md")).unwrap());
-        run.import("site.html", "# Chi sono\n\n## Progetti\n\n### Orario Aperto\n\nNel 2022 ho creato Orario Aperto, una libreria open source in Python che legge gli orari dei trasporti pubblici. La mantengo da sola e la usano due comuni.\n");
-        run
     }
 }
 
@@ -205,7 +58,7 @@ fn a_person_reaches_the_final_files() {
 fn an_answer_to_an_old_state_is_refused() {
     let mut run = Run::started();
     let Step::Task(kind) = run.step() else { panic!() };
-    run.open(&kind);
+    run.open_task(&kind);
     run.career.sources.remove(0);
     let answer = serde_json::json!({"facts": []});
     assert_eq!(run.submit(&answer).unwrap_err()[0].code, "stale_task");
@@ -217,12 +70,13 @@ fn an_answer_to_an_old_state_is_refused() {
 fn unknown_fields_and_broken_json_are_refused_with_their_place() {
     let mut run = Run::started();
     let Step::Task(kind) = run.step() else { panic!() };
-    run.open(&kind);
+    run.open_task(&kind);
     let issues = run
         .submit(&serde_json::json!({"facts": [{"entry": "A", "kind": "work", "confidence": 1}]}))
         .unwrap_err();
     assert_eq!((issues[0].code.as_str(), issues[0].path.as_str()), ("schema_invalid", "facts[0].confidence"));
-    assert_eq!(run.career.task.as_ref().unwrap().refused, 1);
+    let task = run.career.task.as_ref().unwrap();
+    assert_eq!((task.malformed, task.refused), (1, 0));
     assert!(run.career.facts.is_empty(), "nothing enters the state");
 }
 
@@ -231,7 +85,7 @@ fn marked_items_cannot_be_approved_in_bulk() {
     let mut run = Run::started();
     run.replay(|next| next == "confirm-facts");
     let Step::Task(kind) = run.step() else { panic!() };
-    run.open(&kind);
+    run.open_task(&kind);
     let issues = run.submit(&serde_json::json!({"reply": "tutto ok", "approve_rest": true})).unwrap_err();
     assert_eq!(
         issues.iter().map(|i| (i.code.as_str(), i.path.as_str())).collect::<Vec<_>>(),
@@ -239,6 +93,25 @@ fn marked_items_cannot_be_approved_in_bulk() {
     );
     let issues = run.submit(&serde_json::json!({"reply": "", "approve_rest": true, "decisions": [{"id": "f5", "verdict": "approve", "note": "sì"}]})).unwrap_err();
     assert_eq!(issues[0].code, "reply_missing");
+}
+
+#[test]
+fn a_marked_entry_is_shown_with_its_reason_and_wants_its_own_answer() {
+    let mut run = Run::started();
+    run.replay(|next| next == "confirm-facts");
+    let id = run.career.entries[0].id.clone();
+    run.career.entries[0].attention = [Attention::Unfinished].into();
+    let Step::Task(kind) = run.step() else { panic!() };
+    run.open_task(&kind);
+    let TaskKind::ConfirmFacts { items } = &kind else { panic!("{kind:?}") };
+    assert!(items.contains(&id));
+    let shown = curricle_core::view::show_facts(&run.career, items);
+    assert!(shown.contains("⚠ **") && shown.contains("la riga non dice chiaramente"), "{shown}");
+    let answer = serde_json::json!({
+        "reply": "tutto ok", "approve_rest": true, "decisions": [{"id": "f5", "verdict": "approve", "note": "sì"}],
+    });
+    let issues = run.submit(&answer).unwrap_err();
+    assert_eq!((issues[0].code.as_str(), issues[0].path.as_str()), ("needs_own_decision", id.as_str()));
 }
 
 #[test]
@@ -289,7 +162,7 @@ fn in_strict_mode_only_a_terminal_approves() {
     run.replay(|next| next == "confirm-facts");
     run.career.settings.strict = true;
     let Step::Task(kind) = flow::pending(&run.career, TODAY) else { panic!() };
-    run.open(&kind);
+    run.open_task(&kind);
     let answer = serde_json::json!({"reply": "ok", "approve_rest": true, "decisions": [{"id": "f5", "verdict": "approve", "note": "sì"}]});
     assert_eq!(run.submit(&answer).unwrap_err()[0].code, "approve_in_terminal");
     let cx = Context { now: NOW.into(), today: TODAY, channel: Channel::Terminal };

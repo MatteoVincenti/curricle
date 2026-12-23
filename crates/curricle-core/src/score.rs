@@ -117,8 +117,11 @@ pub fn score(career: &Career, profile: &Profile, mapping: &Mapping) -> Score {
     let cited: BTreeSet<&String> = lines.iter().flat_map(|l| &l.facts).collect();
     let levels: Vec<f32> = cited
         .iter()
-        .filter_map(|id| career.fact(id))
-        .filter_map(|f| career.source(&f.evidence.source))
+        .filter_map(|id| match career.fact(id) {
+            Some(fact) => Some(&fact.evidence),
+            None => career.entry(id)?.evidence.first(),
+        })
+        .filter_map(|e| career.source(&e.source))
         .map(|s| confidence(s.kind, s.channel))
         .collect();
     let backed: f32 =

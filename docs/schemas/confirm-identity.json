@@ -1,44 +1,63 @@
 {
-  "type": "object",
-  "additionalProperties": false,
-  "properties": {
-    "reply": {
-      "type": "string"
+  "anyOf": [
+    {
+      "$ref": "#/$defs/IdentityAnswer"
     },
-    "name": {
-      "type": "string"
-    },
-    "location": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "default": null
-    },
-    "use": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Identifiers of the contacts to print: `c1`, `c3`.",
-      "default": []
-    },
-    "add": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/Added"
-      },
-      "description": "Contacts that the person wrote now.",
-      "default": []
+    {
+      "$ref": "#/$defs/Aside"
     }
-  },
-  "required": [
-    "reply",
-    "name"
   ],
-  "title": "IdentityAnswer",
+  "description": "The two shapes of an answer to a page with fields of its own, for the schema.",
+  "title": "Page",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$defs": {
+    "IdentityAnswer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reply": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "use": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiers of the contacts to print: `c1`, `c3`.",
+          "default": []
+        },
+        "add": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Added"
+          },
+          "description": "Contacts that the person wrote now.",
+          "default": []
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ItemDecision"
+          },
+          "description": "What the person said about something else than this page.",
+          "default": []
+        }
+      },
+      "required": [
+        "reply",
+        "name"
+      ]
+    },
     "Added": {
       "type": "object",
       "additionalProperties": false,
@@ -64,6 +83,61 @@
         "location",
         "link"
       ]
+    },
+    "ItemDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The identifier between square brackets."
+        },
+        "verdict": {
+          "$ref": "#/$defs/Choose"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the person said about this item, word for word.",
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "verdict"
+      ]
+    },
+    "Choose": {
+      "type": "string",
+      "enum": [
+        "approve",
+        "reject",
+        "edit"
+      ]
+    },
+    "Aside": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reply": {
+          "type": "string",
+          "description": "What the person wrote, word for word."
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ItemDecision"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "reply",
+        "decisions"
+      ],
+      "description": "The person did not answer the page and spoke of something else: the page is asked again."
     }
   }
 }

@@ -9,6 +9,8 @@ For every requirement give one state and the facts behind it.
 - `unknown`: nothing is known. This is the right answer when a skill is simply not mentioned.
 - `gap`: only when the person said that they do not have it, in an answer or in a negated fact.
 
+`facts` also takes an entry, such as `e3`, when the requirement is that very degree, certificate or job.
+
 Do not reward similar words: check what the fact really says. `reason` is one sentence in the language of the conversation. The engine calculates the score; do not write numbers about it.
 
 ```json

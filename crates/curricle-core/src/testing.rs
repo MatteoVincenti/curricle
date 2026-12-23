@@ -55,6 +55,7 @@ fn entry(id: &str, title: &str, org: &str, start: &str, end: End) -> Entry {
         lang: Lang::En,
         evidence: vec![evidence(title)],
         translations: BTreeMap::new(),
+        attention: BTreeSet::new(),
         decision: Decision::default(),
     };
     e.decision = approved(&e.hash());
@@ -75,6 +76,7 @@ fn fact(id: &str, entry: Option<&str>, kind: FactKind, statement: &str, level: L
         evidence: evidence(statement),
         attention: BTreeSet::new(),
         decision: Decision::default(),
+        settled: BTreeSet::new(),
     };
     f.decision = approved(&f.hash());
     f

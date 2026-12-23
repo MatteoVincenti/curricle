@@ -117,6 +117,14 @@
       },
       "default": []
     },
+    "packages": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Folders to which packages were exported: from the folder of the workspace when they are inside it.\n\nLeft out when empty, as every field added later must be: the checksum of an older file still holds."
+    },
     "counters": {
       "type": "object",
       "additionalProperties": {
@@ -319,11 +327,6 @@
           "type": "string",
           "const": "superseded",
           "description": "Replaced by a newer statement of the person."
-        },
-        {
-          "type": "string",
-          "const": "contradicted",
-          "description": "Another approved source says otherwise."
         }
       ]
     },
@@ -560,6 +563,14 @@
           "description": "The title in another language, approved word for word.",
           "default": {}
         },
+        "attention": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Attention"
+          },
+          "description": "Why this entry cannot be approved together with others."
+        },
         "decision": {
           "$ref": "#/$defs/Decision",
           "default": {
@@ -672,6 +683,101 @@
         "approval"
       ]
     },
+    "Attention": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "negation",
+          "description": "The sentence contains a negation."
+        },
+        {
+          "type": "string",
+          "const": "hedge",
+          "description": "The sentence speaks of a plan, a duty or an attempt."
+        },
+        {
+          "type": "string",
+          "const": "mixed-responsibility",
+          "description": "The sentence mixes helping and leading."
+        },
+        {
+          "type": "string",
+          "const": "unfinished",
+          "description": "The line does not say in a plain form that the person had it."
+        },
+        {
+          "type": "string",
+          "const": "unusual",
+          "description": "The sentence does not say in a plain form that the person did it."
+        },
+        {
+          "type": "string",
+          "const": "higher-title",
+          "description": "The headline ranks above the titles of the positions."
+        },
+        {
+          "type": "string",
+          "const": "third-party",
+          "description": "Someone else wrote it."
+        },
+        {
+          "type": "string",
+          "const": "other-position",
+          "description": "The quote stands under another position in the document."
+        },
+        {
+          "type": "string",
+          "const": "from-question",
+          "description": "A name comes from the question, and the person only said yes."
+        },
+        {
+          "type": "string",
+          "const": "joins-facts",
+          "description": "The line joins two or more facts."
+        },
+        {
+          "type": "string",
+          "const": "unknown-name",
+          "description": "The line contains names that no cited fact contains."
+        },
+        {
+          "type": "string",
+          "const": "added-negation",
+          "description": "The line denies something that no cited fact denies."
+        },
+        {
+          "type": "string",
+          "const": "new-words",
+          "description": "Most of the words are not in the cited facts."
+        },
+        {
+          "type": "string",
+          "const": "summary",
+          "description": "Summaries and headlines speak for the whole career."
+        },
+        {
+          "type": "string",
+          "const": "translated-title",
+          "description": "A title in another language."
+        },
+        {
+          "type": "string",
+          "const": "other-figure",
+          "description": "Another source gives a different figure for the same thing."
+        },
+        {
+          "type": "string",
+          "const": "denied",
+          "description": "The person also said the opposite."
+        },
+        {
+          "type": "string",
+          "const": "refused",
+          "description": "The person refused it, and then took back that no."
+        }
+      ],
+      "description": "Reasons why a person must look at one item by itself."
+    },
     "Fact": {
       "type": "object",
       "additionalProperties": false,
@@ -736,6 +842,14 @@
             "status": "proposed",
             "approval": null
           }
+        },
+        "settled": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Facts that contradict this one and that the person had in sight when they decided."
         }
       },
       "required": [
@@ -884,71 +998,6 @@
         }
       ],
       "description": "What a figure measures. Figures with different units never support each other."
-    },
-    "Attention": {
-      "oneOf": [
-        {
-          "type": "string",
-          "const": "negation",
-          "description": "The sentence contains a negation."
-        },
-        {
-          "type": "string",
-          "const": "hedge",
-          "description": "The sentence speaks of a plan, a duty or an attempt."
-        },
-        {
-          "type": "string",
-          "const": "mixed-responsibility",
-          "description": "The sentence mixes helping and leading."
-        },
-        {
-          "type": "string",
-          "const": "third-party",
-          "description": "Someone else wrote it."
-        },
-        {
-          "type": "string",
-          "const": "other-position",
-          "description": "The quote stands under another position in the document."
-        },
-        {
-          "type": "string",
-          "const": "from-question",
-          "description": "A name comes from the question, and the person only said yes."
-        },
-        {
-          "type": "string",
-          "const": "joins-facts",
-          "description": "The line joins two or more facts."
-        },
-        {
-          "type": "string",
-          "const": "unknown-name",
-          "description": "The line contains names that no cited fact contains."
-        },
-        {
-          "type": "string",
-          "const": "added-negation",
-          "description": "The line denies something that no cited fact denies."
-        },
-        {
-          "type": "string",
-          "const": "new-words",
-          "description": "Most of the words are not in the cited facts."
-        },
-        {
-          "type": "string",
-          "const": "summary",
-          "description": "Summaries and headlines speak for the whole career."
-        },
-        {
-          "type": "string",
-          "const": "translated-title",
-          "description": "A title in another language."
-        }
-      ],
-      "description": "Reasons why a person must look at one item by itself."
     },
     "Question": {
       "type": "object",
@@ -1805,7 +1854,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Facts that support the state. Required for confirmed, partial and transferable.",
+          "description": "Facts that support the state, or entries: a degree, a certificate, a job. Required for confirmed, partial\nand transferable.",
           "default": []
         },
         "reason": {
@@ -1904,6 +1953,13 @@
           },
           "description": "What the person asked to change, literally.",
           "default": []
+        },
+        "declined": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Declined"
+          },
+          "description": "What the person asked and the writer could not write, for the page where they read the text again."
         },
         "decision": {
           "$ref": "#/$defs/Decision",
@@ -2320,6 +2376,22 @@
         "must"
       ]
     },
+    "Declined": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "finding": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding",
+        "reason"
+      ]
+    },
     "Render": {
       "type": "object",
       "additionalProperties": false,
@@ -2526,6 +2598,13 @@
           "minimum": 0,
           "maximum": 255,
           "default": 0
+        },
+        "malformed": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Answers that did not have the shape of the schema."
         },
         "created": {
           "type": "string"

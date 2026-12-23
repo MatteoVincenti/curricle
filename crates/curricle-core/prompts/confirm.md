@@ -7,6 +7,7 @@
 - `approve_rest: true` only if they accepted everything that they did not mention.
 - An item marked with ⚠ needs its own decision, and `note` holds the words of the person about it.
 - `reject` means that it is wrong or that they do not want it. `edit` means that they corrected it: `note` holds the correction in their own words.
+- A change to the page as a whole is an `edit` with the id at its end, such as `resume`.
 - If the reply is unclear, ask again instead of guessing.
 
 ```json

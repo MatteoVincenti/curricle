@@ -74,6 +74,14 @@
       },
       "description": "Order of the sections, when it differs from the usual one.",
       "default": []
+    },
+    "declined": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Declined"
+      },
+      "description": "What the person asked about the text before this one and the facts do not support.",
+      "default": []
     }
   },
   "required": [
@@ -210,6 +218,22 @@
         "publications",
         "awards",
         "other"
+      ]
+    },
+    "Declined": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "finding": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding",
+        "reason"
       ]
     }
   }

@@ -1,30 +1,49 @@
 {
-  "type": "object",
-  "additionalProperties": false,
-  "properties": {
-    "status": {
-      "$ref": "#/$defs/Answered"
+  "anyOf": [
+    {
+      "$ref": "#/$defs/AskAnswer"
     },
-    "reply": {
-      "type": "string",
-      "description": "What the person wrote, word for word. Empty only when they skipped or stopped.",
-      "default": ""
-    },
-    "choice": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "description": "The key of the choice, for closed questions.",
-      "default": null
+    {
+      "$ref": "#/$defs/Aside"
     }
-  },
-  "required": [
-    "status"
   ],
-  "title": "AskAnswer",
+  "description": "The two shapes of an answer to a page with fields of its own, for the schema.",
+  "title": "Page",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$defs": {
+    "AskAnswer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Answered"
+        },
+        "reply": {
+          "type": "string",
+          "description": "What the person wrote, word for word. Empty only when they skipped or stopped.",
+          "default": ""
+        },
+        "choice": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The key of the choice, for closed questions.",
+          "default": null
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ItemDecision"
+          },
+          "description": "What the person said about something else than this page.",
+          "default": []
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
     "Answered": {
       "oneOf": [
         {
@@ -45,6 +64,61 @@
           "description": "The person wants to stop the interview and go on with what is known."
         }
       ]
+    },
+    "ItemDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The identifier between square brackets."
+        },
+        "verdict": {
+          "$ref": "#/$defs/Choose"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the person said about this item, word for word.",
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "verdict"
+      ]
+    },
+    "Choose": {
+      "type": "string",
+      "enum": [
+        "approve",
+        "reject",
+        "edit"
+      ]
+    },
+    "Aside": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reply": {
+          "type": "string",
+          "description": "What the person wrote, word for word."
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ItemDecision"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "reply",
+        "decisions"
+      ],
+      "description": "The person did not answer the page and spoke of something else: the page is asked again."
     }
   }
 }
