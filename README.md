@@ -2,7 +2,7 @@
 
 A resume whose every sentence has a source. Your AI agent asks and writes; a local program checks.
 
-> **Status:** in development, no release yet. The engine works from the first document to the PDF; the conversations with real agents are still being tested.
+> **Status:** in development, no release yet. The engine works from the first document to the PDF; whole conversations with Claude Code and Codex end with a checked file.
 
 > **What your agent reads goes to its provider**, under your own plan. Curricle itself has no server, no account and no telemetry, and never calls a model. [Privacy](PRIVACY.md)
 
@@ -11,10 +11,10 @@ A resume whose every sentence has a source. Your AI agent asks and writes; a loc
 You give old resumes, exports and pages to the AI agent that you already use. Curricle tells the agent what to do next, one step at a time, and refuses its answer when the sources do not support it:
 
 ```text
-$ curricle submit t14-compose
-refused: 2 problems, nothing was stored
-  level_too_high  experience[0].bullets[1].text  "guidato" says more than f7: helped
-  number_not_in_facts  experience[0].bullets[2].text  40 is in none of the facts cited
+$ curricle submit t24
+error answer_refused: nothing was stored. Correct the answer file and submit it again (2 attempts left)
+- level_above_facts positions[0].lines[0]: the sentence claims led and the cited facts reach contributed: use a plainer verb
+- number_not_in_facts positions[0].lines[1]: "25" is not in the cited facts with the same unit
 ```
 
 At the end you have a PDF and a DOCX, and for each line the words of the document that support it.
@@ -37,13 +37,13 @@ You need [Rust](https://rustup.rs) 1.92 or later, and Claude Code or Codex.
 cargo install --git https://github.com/MatteoVincenti/curricle curricle
 ```
 
-In the folder where you want to keep your career:
+The first build takes several minutes. In the folder where you want to keep your career:
 
 ```bash
 curricle install
 ```
 
-Then open your agent there and say: *help me with my resume*. The first build takes several minutes. [User guide](docs/user-guide.md)
+Then open your agent there and say: *help me with my resume*. [User guide](docs/user-guide.md)
 
 ## What is guaranteed, and what is not
 
@@ -73,7 +73,7 @@ Curricle does not promise interviews or a passing "ATS score": [how the numbers 
 
 | Agent | State |
 |---|---|
-| Claude Code, Codex | the skill is installed; whole conversations are being tested: [evaluation](docs/evaluation.md) |
+| Claude Code, Codex | whole conversations tested with an invented candidate, in Italian: [results](docs/evaluation.md#conversations-with-real-agents) |
 | GitHub Copilot, Antigravity, Grok Build, OpenCode | the skill is installed where their documents say; not tested |
 
 ## Documents

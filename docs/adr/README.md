@@ -13,5 +13,7 @@ One page for each decision that is hard to reverse: what we knew, what we chose,
 | [7](0007-ranges-not-scores.md) | Ranges, not a score |
 | [8](0008-one-small-skill.md) | One small skill for every agent |
 | [9](0009-own-workflows-for-releases.md) | Our own workflows for releases |
+| [10](0010-what-the-model-leaves-out.md) | What the model leaves out |
+| [11](0011-doubt-goes-to-the-person.md) | Doubt goes to the person |
 
 Start one with `cargo xtask new adr NAME`.

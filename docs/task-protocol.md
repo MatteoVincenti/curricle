@@ -52,7 +52,9 @@ What a task declares, and where:
 
 An answer is a UTF-8 JSON file under 1 MB. A byte order mark is accepted; UTF-16 and lost characters (U+FFFD) are refused with an explanation, because some shells produce them.
 
-It is accepted whole or not at all. Unknown fields are refused. After three refusals the step is `blocked`: the person decides whether to try again.
+It is accepted whole or not at all. Unknown fields are refused. A refusal lists up to 20 problems and says how many more there are. After three refusals the step is `blocked`: the person decides whether to try again. The first six answers that do not have the shape of the schema cost no attempt, because each refusal names one mistake of shape only.
+
+Wherever the person answers, `decisions` may also name something that the page does not show: a fact or a job of before, with `reject`, `edit` or, for one that was refused, `approve`, which asks it again; and `new`, whose `note` is read like a document. A job goes and comes back with its facts, and what the person had refused by itself stays refused. A page that got no answer of its own, only `reply` and at least one of these `decisions`, is asked again. If a text was open and this changes what it may say, it is written again, and its writer receives the text before and the requests. A request that reaches the writer as a change of the text, but says how things were, goes back the same way: `decisions` in the answer to `revise`, with the words of the person.
 
 `reply` and `note` hold the words of the person. The engine stores them and cannot verify who wrote them. In strict mode (`curricle config --strict true`) approvals are accepted only from `curricle approve` in a terminal. That raises the cost of a false approval; it does not exclude it, because an agent with a shell can control a terminal and can edit files.
 

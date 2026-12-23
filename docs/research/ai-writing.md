@@ -80,9 +80,9 @@ On 1,000 Italian student essays (500 human, 500 ChatGPT 3.5): AI had lower sente
 
 ### `emdash`
 
-Em dash presence in medRxiv Discussion sections rose from 4.23% pre-ChatGPT to 11.58% post (20.3% in 2025); the author states it is a population indicator, not a per-document detector. A separate preprint finds model em dash rates vary from 0.0 (Llama) to 9.1 per 1,000 words (GPT-4.1 under suppression).
+Em dash presence in medRxiv Discussion sections rose from 4.23% pre-ChatGPT to 11.58% post (20.3% in 2025); the author states it is a population indicator, not a per-document detector. A separate preprint (Freeburg, arXiv 2603.27006) finds model em dash rates vary from 0.0 (Llama) to 9.1 per 1,000 words (GPT-4.1 under suppression).
 
-- Source: [Czuma, arXiv 2606.29540; Freeburg, arXiv 2603.27006](https://arxiv.org/abs/2606.29540), published 2026-06
+- Source: [Czuma, arXiv 2606.29540](https://arxiv.org/abs/2606.29540); [Freeburg, arXiv 2603.27006](https://arxiv.org/abs/2603.27006), published 2026-06
 - Evidence: preprint, confidence medium
 - Limits: Single-author preprints.
 - Decision: Em dash rule is consistency only, configurable, info.
