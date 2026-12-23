@@ -35,23 +35,22 @@ pub(crate) fn read(bytes: &[u8], limits: &Limits) -> Result<Extracted, Error> {
     if guessed {
         out.notes.push(note(NoteKind::GuessedEncoding, "not UTF-8 or UTF-16; read as Windows-1252"));
     }
-    let postings = job_postings(&document, limits)?;
+    let postings = job_postings(&document, limits, &mut out)?;
     add_metadata(&mut out, &document);
 
-    for (id, text) in hidden_elements(&document) {
-        if let Some(mut node) = document.tree.get_mut(id) {
-            node.detach();
-        }
-        if text.split_whitespace().nth(3).is_some() && out.notes.len() < 100 {
-            out.notes.push(note(NoteKind::HiddenText, &text));
-        }
-    }
+    remove_hidden(&mut document, &mut out);
 
     let body = document.select(&selector("body")?).next().unwrap_or_else(|| document.root_element());
     let whole = markdown::render(body, &mut out.links, limits.max_text)?;
     let mut text = match article(&document, limits)? {
-        // A much shorter article means the finder dropped something, such as a list of duties.
-        Some((found, links)) if found.len() >= 250 && found.len() * 10 >= whole.len() * 3 => {
+        // The finder is for pages with a lot around the text. A resume with a table is not such a page: there
+        // it keeps the table and drops the list beside it.
+        Some((found, links)) if found.len() >= 250 && found.len() * 10 >= core_length(&document) * 9 => {
+            let left_out = whole.split_whitespace().count().saturating_sub(found.split_whitespace().count());
+            if left_out > 0 {
+                let detail = format!("{left_out} words around the main text, such as menus and page footers");
+                out.notes.push(note(NoteKind::LeftOut, &detail));
+            }
             out.links = links;
             match out.metadata.get("title") {
                 Some(title) if !found.contains(title.as_str()) => format!("# {title}\n\n{found}"),
@@ -65,6 +64,18 @@ pub(crate) fn read(bytes: &[u8], limits: &Limits) -> Result<Extracted, Error> {
     }
     out.text = tidy(&text);
     Ok(out)
+}
+
+/// Take out what a browser would not show, and quote the sentences that were there.
+fn remove_hidden(document: &mut Html, out: &mut Extracted) {
+    for (id, text) in hidden_elements(document) {
+        if let Some(mut node) = document.tree.get_mut(id) {
+            node.detach();
+        }
+        if text.split_whitespace().nth(3).is_some() && out.notes.len() < 100 {
+            out.notes.push(note(NoteKind::HiddenText, &text));
+        }
+    }
 }
 
 fn selector(css: &str) -> Result<Selector, Error> {
@@ -90,6 +101,7 @@ fn hides(style: &str) -> bool {
         let value = value.split('!').next().unwrap_or_default().trim().to_ascii_lowercase();
         match property.trim().to_ascii_lowercase().as_str() {
             "display" => value == "none",
+            "opacity" => value.trim_end_matches('%').parse() == Ok(0.0_f32),
             "visibility" => value == "hidden",
             "font-size" => {
                 value.trim_end_matches(|c: char| c.is_ascii_alphabetic() || c == '%').parse() == Ok(0.0_f32)
@@ -130,6 +142,24 @@ fn hidden_elements(document: &Html) -> Vec<(ego_tree::NodeId, String)> {
     found
 }
 
+/// Length of the text that is not in a menu, a side box, a form or the end of the page.
+fn core_length(document: &Html) -> usize {
+    let mut length = 0;
+    let mut pending = vec![document.tree.root()];
+    while let Some(node) = pending.pop() {
+        if let Some(text) = node.value().as_text() {
+            length += text.split_whitespace().map(|word| word.len() + 1).sum::<usize>();
+        }
+        let around = node.value().as_element().is_some_and(|e| {
+            matches!(e.name(), "head" | "nav" | "aside" | "footer" | "form" | "button" | "select")
+        });
+        if !around {
+            pending.extend(node.children());
+        }
+    }
+    length
+}
+
 /// The main content and its links, if the page looks like it has an article.
 fn article(document: &Html, limits: &Limits) -> Result<Option<(String, Vec<String>)>, Error> {
     let deep = document.tree.nodes().any(|n| n.ancestors().nth(MAX_ARTICLE_DEPTH).is_some());
@@ -139,12 +169,16 @@ fn article(document: &Html, limits: &Limits) -> Result<Option<(String, Vec<Strin
     let Ok(mut reader) = Readability::new(document.html(), None, None) else { return Ok(None) };
     let Ok(article) = reader.parse() else { return Ok(None) };
     let fragment = Html::parse_fragment(&article.content);
+    // Rows without their table lose their cells, and the words of two cells become one.
+    if article.content.contains("<td") && fragment.select(&selector("td")?).next().is_none() {
+        return Ok(None);
+    }
     let mut links = Vec::new();
     let text = markdown::render(fragment.root_element(), &mut links, limits.max_text)?;
     Ok(Some((tidy(&text), links)))
 }
 
-fn job_postings(document: &Html, limits: &Limits) -> Result<String, Error> {
+fn job_postings(document: &Html, limits: &Limits, found: &mut Extracted) -> Result<String, Error> {
     let mut out = String::new();
     for script in document.select(&selector("script[type=\"application/ld+json\"]")?) {
         let Ok(value) = serde_json::from_str::<Value>(&script.text().collect::<String>()) else { continue };
@@ -159,7 +193,7 @@ fn job_postings(document: &Html, limits: &Limits) -> Result<String, Error> {
                             .and_then(Value::as_array)
                             .is_some_and(|k| k.iter().any(|k| k == "JobPosting"));
                     if posting {
-                        write_posting(value, &mut out, limits)?;
+                        write_posting(value, &mut out, limits, found)?;
                     } else {
                         pending.extend(map.values());
                     }
@@ -188,7 +222,12 @@ fn strings<'v>(value: &'v Value, path: &[&str], out: &mut Vec<&'v str>) {
     }
 }
 
-fn write_posting(posting: &Value, out: &mut String, limits: &Limits) -> Result<(), Error> {
+fn write_posting(
+    posting: &Value,
+    out: &mut String,
+    limits: &Limits,
+    found: &mut Extracted,
+) -> Result<(), Error> {
     let joined = |paths: &[&[&str]]| {
         let mut found = Vec::new();
         for path in paths {
@@ -219,7 +258,9 @@ fn write_posting(posting: &Value, out: &mut String, limits: &Limits) -> Result<(
     if description.matches('<').count() > MAX_TAGS {
         return Err(Error::LimitExceeded("HTML elements"));
     }
-    let fragment = Html::parse_fragment(&description);
+    // The description is HTML of its own, with its own places to hide text.
+    let mut fragment = Html::parse_fragment(&description);
+    remove_hidden(&mut fragment, found);
     let mut links = Vec::new();
     *out += "\n";
     *out += &markdown::render(fragment.root_element(), &mut links, limits.max_text)?;

@@ -1,6 +1,7 @@
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use super::*;
 
@@ -37,7 +38,7 @@ fn client(port: u16, other: &'static [&'static str]) -> Client {
         let list: &[&str] = if host == "jobs.example" { &["127.0.0.1"] } else { other };
         Ok(list.iter().map(|a| a.parse().unwrap()).collect())
     };
-    Client { lookup: Arc::new(lookup), local_port: Some(port) }
+    Client { lookup: Arc::new(lookup), timeout: TOTAL_TIMEOUT, local_port: Some(port) }
 }
 
 fn get(client: &Client, port: u16) -> Result<Fetched, Error> {
@@ -119,4 +120,56 @@ fn limits_status_type_size_and_redirects() {
     let (port, seen) = serve(vec![redirect("/again"); 7]);
     assert_eq!(get(&client(port, &[]), port).unwrap_err().code(), "limit_exceeded");
     assert_eq!(seen.lock().unwrap().len(), 6);
+}
+
+#[test]
+fn a_server_that_is_slow_or_never_stops_is_given_up() {
+    // A head that promises more than ever comes, then silence.
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let _ = stream.write_all(format!("HTTP/1.1 200 OK\r\n{HTML}Content-Length: 100\r\n\r\nx").as_bytes());
+        std::thread::sleep(Duration::from_secs(10));
+    });
+    let slow = Client { timeout: Duration::from_millis(500), ..client(port, &[]) };
+    let started = Instant::now();
+    assert_eq!(get(&slow, port).unwrap_err().code(), "network");
+    assert!(started.elapsed() < Duration::from_secs(5));
+
+    // A body without a length that would go on for ever.
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let _ = stream.write_all(format!("HTTP/1.1 200 OK\r\n{HTML}Connection: close\r\n\r\n").as_bytes());
+        while stream.write_all(&[b'x'; 4096]).is_ok() {}
+    });
+    let limits = Limits { max_bytes: 1 << 16, ..Limits::default() };
+    let url = format!("http://jobs.example:{port}/");
+    assert_eq!(client(port, &[]).fetch(&url, &limits).unwrap_err().code(), "too_large");
+}
+
+/// Variables can be set safely only for a new process, so this test runs itself again as that process.
+#[test]
+fn proxy_variables_are_ignored() {
+    const PORT: &str = "CURRICLE_TEST_SERVER";
+    if let Ok(port) = std::env::var(PORT) {
+        let port = port.parse().unwrap();
+        assert_eq!(get(&client(port, &[]), port).unwrap().bytes, b"hello");
+        return;
+    }
+    let (port, _) = serve(vec![page(HTML, "hello")]);
+    let proxy = TcpListener::bind("127.0.0.1:0").unwrap();
+    proxy.set_nonblocking(true).unwrap();
+    let address = format!("http://{}", proxy.local_addr().unwrap());
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+    child.args(["web::tests::proxy_variables_are_ignored", "--exact"]).env(PORT, port.to_string());
+    for name in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"] {
+        child.env(name, &address);
+    }
+    child.env_remove("NO_PROXY").env_remove("no_proxy");
+    let output = child.output().unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+    assert!(proxy.accept().is_err(), "the proxy was used");
 }

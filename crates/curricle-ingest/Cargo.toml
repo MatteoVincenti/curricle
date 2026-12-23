@@ -36,3 +36,7 @@ proptest = "1.12.0"
 
 [lints]
 workspace = true
+
+[lib]
+# There are none, and each run of the tests would look for them.
+doctest = false
