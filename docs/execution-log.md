@@ -63,7 +63,7 @@ Both ended with a PDF and a DOCX that passed every check, and both resumes were 
 
 **Done.** Archives for five platforms, npm packages without install scripts, checksums, list of components, attestations, notices of every linked library, a workflow that builds and tries all of it and publishes only with a second yes in a protected environment.
 
-**Run.** The workflow ran on GitHub with publishing off. The first run failed in two places: Windows has no `unzip` in that shell, and no arm64 machine of `macos-26` was free. The second, on `macos-15`, built and tried all five archives, wrote the checksums and the list of components, and installed the npm packages on Linux, Windows and macOS. Nothing was published.
+**Run.** The workflow ran on GitHub with publishing off. The first run failed in two places: Windows has no `unzip` in that shell, and no arm64 machine of `macos-26` was free. The second, on `macos-15`, built and tried all five archives, wrote the checksums and the list of components, and installed the npm packages on Linux, Windows and macOS. On the version of the last review, on 2026-12-23, it built and tried the five archives again and installed the packages on Linux and Windows. GitHub had no arm64 Mac free for the last job, so that job now runs on an Intel Mac. Nothing was published.
 
 ## Phase 6. Last review and measures, 2026-12-22
 
