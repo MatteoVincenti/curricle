@@ -19,6 +19,8 @@ const MEMORY: usize = 768 << 20;
 const DEADLINE: Duration = Duration::from_secs(45);
 /// More than any text that the limits let through, with its layout.
 const MAX_REPLY: u64 = 64 << 20;
+/// How the child ends when a document needs more memory than its budget.
+const OVER_BUDGET: i32 = 9;
 
 /// Counts the bytes in use. `setrlimit` does not bound memory on macOS, so the budget is enforced here.
 struct Budget;
@@ -29,14 +31,20 @@ static LIMIT: AtomicUsize = AtomicUsize::new(usize::MAX);
 #[global_allocator]
 static ALLOCATOR: Budget = Budget;
 
-// SAFETY: every call is forwarded to the system allocator with the same layout. A null pointer is the
-// documented way to refuse an allocation.
+// SAFETY: this is the signature of the C library, and the function only ends the process.
+#[allow(unsafe_code, reason = "the only way out that runs nothing else and needs no memory")]
+unsafe extern "C" {
+    safe fn _exit(code: i32) -> !;
+}
+
+// SAFETY: every call is forwarded to the system allocator with the same layout, or does not return.
 #[allow(unsafe_code, reason = "a global allocator cannot be written without it")]
 unsafe impl GlobalAlloc for Budget {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         if USED.fetch_add(layout.size(), Relaxed).saturating_add(layout.size()) > LIMIT.load(Relaxed) {
-            USED.fetch_sub(layout.size(), Relaxed);
-            return std::ptr::null_mut();
+            // Only a child has a limit. Without memory the standard library would abort, and macOS and Windows
+            // keep a crash report of each process that aborts: one for every document that is refused.
+            _exit(OVER_BUDGET);
         }
         // SAFETY: the caller upholds the contract of `alloc`.
         let block = unsafe { System.alloc(layout) };
@@ -155,10 +163,10 @@ fn exchange<T: DeserializeOwned>(mut command: Command, bytes: &[u8], deadline: D
     match serde_json::from_slice(&reply) {
         Ok(Reply::Done(value)) => Ok(value),
         Ok(Reply::Failed { code, message }) => Err(refuse(&code, &message)),
-        Err(_) if !status.success() => Err(refuse(
-            "limit_exceeded",
-            "the document needs more memory than allowed, or crashes its reader",
-        )),
+        Err(_) if status.code() == Some(OVER_BUDGET) => {
+            Err(refuse("limit_exceeded", "the document needs more memory than allowed"))
+        }
+        Err(_) if !status.success() => Err(refuse("limit_exceeded", "the document crashes its reader")),
         Err(e) => Err(refuse("corrupt", &e.to_string())),
     }
 }
@@ -206,6 +214,14 @@ mod tests {
     fn a_child_over_its_memory_budget_is_refused_and_the_parent_goes_on() {
         let error = exchange::<String>(child("hungry"), b"", DEADLINE).unwrap_err();
         assert_eq!((error.exit, error.code.as_str()), (Exit::Input, "limit_exceeded"), "{}", error.message);
+    }
+
+    #[test]
+    fn a_child_over_its_memory_budget_ends_without_a_crash() {
+        let ended = child("hungry").output().unwrap();
+        // A process that aborts ends with a signal or with a code of the system.
+        assert_eq!(ended.status.code(), Some(OVER_BUDGET));
+        assert!(!String::from_utf8_lossy(&ended.stdout).contains("let it through"));
     }
 
     #[test]
