@@ -38,3 +38,7 @@ zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
 
 [lints]
 workspace = true
+
+[lib]
+# There are none, and each run of the tests would look for them.
+doctest = false

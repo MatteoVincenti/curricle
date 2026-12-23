@@ -58,6 +58,8 @@ fn system_lookup(host: &str, port: u16) -> std::io::Result<Vec<IpAddr>> {
 
 struct Client {
     lookup: Lookup,
+    /// For the whole fetch.
+    timeout: Duration,
     /// Tests serve from a local port; no other build can reach loopback.
     #[cfg(test)]
     local_port: Option<u16>,
@@ -86,6 +88,7 @@ impl Client {
     fn new(lookup: Lookup) -> Self {
         Self {
             lookup,
+            timeout: TOTAL_TIMEOUT,
             #[cfg(test)]
             local_port: None,
         }
@@ -95,7 +98,7 @@ impl Client {
         let started = Instant::now();
         let mut url = parse(url)?;
         for _ in 0..=MAX_REDIRECTS {
-            let left = TOTAL_TIMEOUT.checked_sub(started.elapsed()).filter(|d| !d.is_zero());
+            let left = self.timeout.checked_sub(started.elapsed()).filter(|d| !d.is_zero());
             let left = left.ok_or_else(|| Error::Network("timed out".into()))?;
             match self.hop(url, left, limits)? {
                 Hop::Redirect(next) => url = next,

@@ -175,16 +175,20 @@ impl<'b> Collector<'b> {
     }
 }
 
-/// The right edge of the ink in thousandths of the font size; a guess when there is no outline.
-fn ink_width(glyph: &Glyph<'_>, text: &str) -> f64 {
-    if text.trim().is_empty() {
-        return 250.0;
+/// The room that a letter takes, in thousandths of the font size. The font says it; the edge of the ink would
+/// put a gap after a narrow "1", and "18%" would read "1 8%".
+fn advance(glyph: &Glyph<'_>, text: &str) -> f64 {
+    if let Glyph::Outline(outline) = glyph {
+        let said = outline.advance_width().map_or(0.0, f64::from);
+        if said > 0.0 && said <= 3000.0 {
+            return said;
+        }
+        let ink = outline.outline().bounding_box().x1;
+        if ink > 0.0 && !text.trim().is_empty() {
+            return ink.min(2000.0);
+        }
     }
-    let right = match glyph {
-        Glyph::Outline(outline) => outline.outline().bounding_box().x1,
-        Glyph::Type3(_) => 0.0,
-    };
-    if right > 0.0 { right.min(2000.0) } else { 500.0 }
+    if text.trim().is_empty() { 250.0 } else { 500.0 }
 }
 
 fn font_name(glyph: &Glyph<'_>) -> Option<String> {
@@ -238,7 +242,7 @@ impl<'a> Device<'a> for Collector<'_> {
             if !origin.x.is_finite() || !origin.y.is_finite() || !size.is_finite() {
                 continue;
             }
-            let right = transform * Point::new(ink_width(glyph, &text), 0.0);
+            let right = transform * Point::new(advance(glyph, &text), 0.0);
             let item = Item {
                 x: origin.x as f32,
                 y: origin.y as f32,
