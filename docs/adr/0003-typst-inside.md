@@ -13,6 +13,6 @@ Typst is linked into the program, with two embedded font families and no access 
 ## Consequences
 
 - One file to install, the same bytes for the same input.
-- About 300 dependencies, a long first build and a program of about 40 MB. Seven advisories about unmaintained or old crates are accepted in `deny.toml` with their reason: they read only our own data.
+- About 300 dependencies, a long first build and a program of about 54 MB, 23 MB compressed. Seven advisories about unmaintained or old crates are accepted in `deny.toml` with their reason: they read only our own data.
 - Only `curricle-render` depends on Typst, so the rest builds and tests quickly.
 - The DOCX is checked by our reader and by the text tools of macOS, not by Word itself.
