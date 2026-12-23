@@ -8,7 +8,7 @@ For the maintainer. An agent prepares a version with the skill `release` and sto
 4. **Publish on GitHub.** Run "Release" on the tag with `publish` on, and approve the environment `release`. The job checks the tag, writes attestations and publishes. A published release cannot change: a mistake needs a new version.
 5. **crates.io.** `cargo publish --workspace --exclude xtask` publishes the five crates in order.
 6. **npm.** Download the artifacts `npm-*` of the same run. Publish the five platform packages first, then `curricle`: `npm publish FILE.tgz --access public`. After the first time, set this repository as trusted publisher of each package, so that no token is needed.
-7. **Check.** On a computer without the repository: `cargo install curricle`, `npm install -g curricle`, `gh attestation verify FILE --repo MatteoVincenti/curricle`. Then change the installation in `README.md` and `docs/user-guide.md`.
+7. **Check.** On a computer without the repository: `cargo install curricle`, `npm install -g curricle`, `gh attestation verify FILE --repo MatteoVincenti/curricle`. Then change the installation in `README.md`, `docs/user-guide.md` and the two copies of the skill (`crates/curricle/assets/skill/SKILL.md`, `plugin/skills/curricle-resume/SKILL.md`).
 
 ## What a release contains
 

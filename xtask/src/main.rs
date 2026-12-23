@@ -21,11 +21,13 @@ const HELP: &str = "\
 cargo xtask check [--changed]   format, lints, tests, privacy, documents, generated files
 cargo xtask generate            write docs/map.md, docs/schemas and the plugin again
 cargo xtask new rule|adr NAME   start a writing rule or a decision record
-cargo xtask eval                measure the engine on the fixtures, into docs/evaluation.md
+cargo xtask eval                measure the engine on the fixtures, into docs/evaluation-results.md
 cargo xtask licenses            write the notices of the linked libraries into dist/
 cargo xtask package TARGET      archive and npm package of a program already built
 cargo xtask assemble            npm launcher, bill of materials and checksums
 cargo xtask privacy [--staged]  look for personal data and private paths
+cargo xtask privacy --commits A..B   the same in the files and messages of those commits
+cargo xtask privacy --pushed    the same in the commits that `git push` sends (for the pre-push hook)
 cargo xtask hooks               install the Git hooks of this repository
 cargo xtask release-check       versions, licences, notices and package contents";
 
@@ -45,6 +47,8 @@ fn main() -> ExitCode {
         ["assemble"] => dist::npm().and_then(|()| dist::sbom()).and_then(|()| dist::checksums()),
         ["privacy"] => privacy::run(false),
         ["privacy", "--staged"] => privacy::run(true),
+        ["privacy", "--commits", range] => privacy::range(range),
+        ["privacy", "--pushed"] => privacy::pushed(),
         ["hooks"] => hooks(),
         ["release-check"] => release::run(),
         ["hook", event] => return hook::run(event),

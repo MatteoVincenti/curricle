@@ -4,7 +4,7 @@ Bug reports, writing rules in English and Italian, readers for new formats and c
 
 ## Never use real people
 
-Fixtures, tests, issues, screenshots and commit messages hold only invented people. Use `example.com`, `example.it` or `example.org` for addresses. `cargo xtask privacy` looks for real contacts, home folders and unknown documents, and CI runs it again.
+Fixtures, tests, issues, screenshots and commit messages hold only invented people. Use `example.com`, `example.net` or `example.org` for addresses. `cargo xtask privacy` looks for real contacts, home folders and unknown documents, and CI runs it again.
 
 ## Set up
 
@@ -30,6 +30,16 @@ The first build takes several minutes, because Typst has about 300 dependencies.
 ## Where things are
 
 `docs/map.md` lists the source files. `ARCHITECTURE.md` explains the parts. `docs/rules/` holds the rules of each area in one page. The checklists in `.claude/skills/` work for people too: `add-lint-rule`, `add-task-type`, `add-template`, `add-ingest-adapter`.
+
+## Add an agent
+
+"Agent" here is a program that the person talks to and that reads the skill.
+
+1. `crates/curricle/src/install.rs`: a value of `Agent`. In `folders`, add the name of its program to the list that detects it. Every agent except Claude Code shares `.agents/skills`.
+2. An agent that reads another folder needs more: `folders`, and the check for two copies in `diagnose`. Permission rules (`--allow`) exist for Claude Code only.
+3. `crates/curricle/tests/install.rs`: a case for the new value.
+4. The table of agents in `README.md`, and `ROADMAP.md`. Say "tested" only after a whole conversation.
+5. Check in the documents of the agent where it looks for skills, and add the source to `docs/research/`.
 
 ## Working with an AI agent
 
