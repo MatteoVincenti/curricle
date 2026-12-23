@@ -353,7 +353,7 @@ fn add(map: &mut HashMap<String, Verb>, form: String, base: &str, tense: Tense) 
         .or_insert_with(|| Verb { base: base.to_string(), tense });
 }
 
-fn english_forms(list: &[Vec<String>]) -> HashMap<String, Verb> {
+pub(crate) fn english_forms(list: &[Vec<String>]) -> HashMap<String, Verb> {
     let mut map = HashMap::new();
     for entry in list {
         let Some((base, extra)) = entry.split_first() else { continue };
@@ -381,7 +381,7 @@ fn english_forms(list: &[Vec<String>]) -> HashMap<String, Verb> {
     map
 }
 
-fn italian_forms(list: &[Vec<String>]) -> HashMap<String, Verb> {
+pub(crate) fn italian_forms(list: &[Vec<String>]) -> HashMap<String, Verb> {
     let mut map = HashMap::new();
     for entry in list {
         let Some((base, extra)) = entry.split_first() else { continue };
@@ -779,12 +779,17 @@ fn near_duplicate(scope: &Scope<'_, '_>) -> Vec<Hit> {
     out
 }
 
-/// A word is stuffed when it reaches the threshold and 3% of the resume, or four times in one passage.
+/// A word is stuffed when it reaches the threshold and 3% of the resume, or four times and a tenth of the words
+/// of one passage. A paragraph about one trade names it often: without the share, one Italian text in four was
+/// marked.
 fn keyword_stuffing(scope: &Scope<'_, '_>) -> Vec<Hit> {
     let mut uses: BTreeMap<String, Vec<(usize, Range<usize>)>> = BTreeMap::new();
     let mut total = 0;
+    let mut lengths: BTreeMap<usize, usize> = BTreeMap::new();
     for (i, text) in scope.texts() {
-        total += words(text).len();
+        let length = words(text).len();
+        total += length;
+        lengths.insert(i, length);
         for (stem, span) in stems(text, scope.lang) {
             if text[span.clone()].chars().count() >= 4 && text[span.clone()].chars().any(char::is_alphabetic)
             {
@@ -795,7 +800,10 @@ fn keyword_stuffing(scope: &Scope<'_, '_>) -> Vec<Hit> {
     let mut out = Vec::new();
     for found in uses.values() {
         let everywhere = found.len() >= scope.threshold && found.len() * 100 > total * 3;
-        let crowded = found.windows(4).find(|w| w[0].0 == w[3].0).map(|w| &w[0]);
+        let crowded = found.iter().find(|(i, _)| {
+            let here = found.iter().filter(|(other, _)| other == i).count();
+            here >= 4 && here * 10 >= lengths.get(i).copied().unwrap_or(0)
+        });
         let first = if everywhere { found.first() } else { crowded };
         if let Some((at, span)) = first {
             let others = if everywhere {

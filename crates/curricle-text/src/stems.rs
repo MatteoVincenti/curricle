@@ -63,6 +63,11 @@ pub fn new_words(text: &str, sources: &[&str], lang: Lang) -> (Vec<String>, f32)
     (fresh, f32::from(count) / f32::from(total))
 }
 
+/// How many content words a text has.
+pub fn count(text: &str, lang: Lang) -> usize {
+    content(text, lang).len()
+}
+
 /// The most frequent stems of a text, each shown through its first word.
 pub fn frequent(text: &str, lang: Lang, at_least: usize) -> Vec<(String, usize)> {
     let mut counts: BTreeMap<String, (String, usize)> = BTreeMap::new();

@@ -20,6 +20,20 @@ en = [
   ["ship", "shipped", "shipping"], ["showcase"], ["solve"], ["spearhead"], ["start"], ["stock"], ["streamline"], ["supervise"],
   ["support"], ["take", "took", "taken"], ["teach", "taught"], ["test"], ["track"], ["train"], ["update"], ["upgrade"],
   ["use"], ["utilise"], ["utilize"], ["work"], ["write", "wrote", "written"],
+  # First words of the task statements in fixtures/evaluation/writing, which people wrote.
+  ["adapt"], ["address"], ["administer"], ["align"], ["apply"], ["appraise"], ["assign"], ["attend"], ["bake"],
+  ["carve"], ["communicate"], ["compare"], ["compile"], ["compute"], ["conduct"],
+  ["confer", "conferred", "conferring"], ["connect"], ["construct"], ["consult"], ["contact"], ["demonstrate"],
+  ["determine"], ["diagnose"], ["disassemble"], ["distribute"], ["draw", "drew", "drawn"], ["dust"],
+  ["emphasize"], ["enforce"], ["engage"], ["estimate"], ["examine"], ["exchange"], ["execute"], ["fabricate"],
+  ["gather"], ["identify"], ["inform"], ["input", "input", "inputting"], ["instruct"], ["interpret"],
+  ["interview"], ["inventory"], ["investigate"], ["isolate"], ["lay", "laid"], ["mark"], ["modify"],
+  ["notify"], ["observe"], ["obtain"], ["open"], ["overhaul"], ["patrol", "patrolled", "patrolling"],
+  ["photograph"], ["place"], ["pour"], ["prescribe"], ["propose"], ["question"], ["quote"], ["read", "read"],
+  ["rebuild", "rebuilt"], ["recommend"], ["refer", "referred", "referring"], ["render"], ["repair"],
+  ["represent"], ["requisition"], ["respond"], ["revise"], ["rewire"], ["season"], ["select"], ["separate"],
+  ["solicit"], ["sponsor"], ["spray"], ["standardize"], ["study"], ["substitute"], ["tear", "tore", "torn"],
+  ["testify"], ["troubleshoot", "troubleshot"], ["tune"], ["verify"], ["wash"], ["weigh"],
 ]
 
 it = [

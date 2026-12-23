@@ -32,7 +32,7 @@ pub struct Support {
 }
 
 #[allow(clippy::expect_used, reason = "the patterns are constants covered by the tests of this module")]
-fn rx(pattern: &str) -> Regex {
+pub(crate) fn rx(pattern: &str) -> Regex {
     Regex::new(&format!("(?iu){pattern}")).expect("constant pattern")
 }
 
@@ -43,33 +43,62 @@ static OWNED: LazyLock<Regex> = LazyLock::new(|| {
 });
 static LED: LazyLock<Regex> = LazyLock::new(|| {
     rx(
-        r"\b(led|lead|leads|leading|headed|heads|heading|head of|directed|directs|directing|director|supervis\w+|oversaw|oversee\w*|overseen|spearhead\w*|chaired|architected|masterminded|pioneered|guid(?:o|a|ato|ata|ati|ate|are|avo|ando|ai)|dirett[oaie]|direttore|direttrice|dirig\w+|capitanat\w+|a capo d\w+|capo ?(?:progetto|squadra|team|reparto)|team leader|tech lead|responsabile|ideat[oaie]|coordinator[ei]|coordinatrice)\b",
+        r"\b(led|lead|leads|leading|headed|heads|heading|head of|directed|directs|directing|director|supervis\w+|oversaw|oversee\w*|overseen|spearhead\w*|chaired|architected|masterminded|pioneered|guid(?:o|a|ato|ata|ati|ate|are|avo|ando|ai)|dirett[oaie]|direttore|direttrice|dirig\w+|capitanat\w+|a capo d\w+|capo ?(?:progetto|squadra|team|reparto|turno|cantiere|sala|scout|officina|brigata|partita|area|settore|ufficio)|charge hand|took charge of|under me|(?:ran|runs|running|managed|managing) the (?:whole|entire)|ai miei ordini|sotto di me|(?:condott|condus|conduce)\w+ (?:un|una|il|la) (?:reparto|gruppo|team|squadra)|team leader|tech lead|responsabile|ideat[oaie]|coordinator[ei]|coordinatrice)\b",
+    )
+});
+/// The forms of a bullet with no verb: "Coordinamento di una squadra", "Direzione lavori". "Assistente di
+/// direzione" is no leading, so these stand at the beginning.
+static LED_TASK: LazyLock<Regex> = LazyLock::new(|| {
+    rx(
+        r"(?:^|[.;:,•–—-]\s+|\be )(?:direzione (?:lavori|artistica|tecnica|di|dei|del\w*|dell['’])|regia\b|coordinamento (?:di|dei|del\w*|dell['’])|guida (?:di|del\w*) (?:un|una|squadr\w+|grupp\w+|team)|conduzione (?:di|del\w*) (?:un|una|squadr\w+|grupp\w+|team))",
     )
 });
 /// "Lead time" is not leadership.
 static LED_FALSE: LazyLock<Regex> = LazyLock::new(|| {
     rx(
-        r"\b(lead(?:ing)? (?:time|times|generation|gen|magnet|scoring|to|provider|company|companies)|leads? (?:qualificat\w+|generat\w+)|guida (?:utente|tecnica|rapida|all\w*)|direct(?:ed)? (?:graph|acyclic))\b",
+        r"\b(lead(?:ing)? (?:time|times|generation|gen|magnet|scoring|to|provider|company|companies)|leads? (?:qualificat\w+|generat\w+)|(?:\d+|sales|show|new|inbound|outbound|warm|cold|qualified|web|business|incoming|more|the|of|up|with|from|into|generat\w+|convert\w+|chas\w+|track\w+|manag\w+|follow\w+|qualif\w+) leads|(?:presa|linea|vendita|vendite|esperienza|contatto|rapporto|in|trasmissione) dirett[aoe]|guida (?:utente|tecnica|rapida|all\w*)|direct(?:ed)? (?:graph|acyclic)|(?:without|under|no|senza|sotto) (?:the |la |my |direct |diretta |constant )?supervis\w+)\b",
     )
 });
 static MANAGE: LazyLock<Regex> = LazyLock::new(|| {
     rx(
-        r"\b(manag(?:e|ed|es|ing)|coordinat(?:e|ed|es|ing)|gest(?:ito|ita|iti|ite|ire|isco|ivo|endo)|coordinat[oaie]|coordin(?:o|are|avo|ando))\b(?:\W+\w+){0,4}?\W+(team|teams|people|staff|engineers?|developers?|reports|department|squad|squads|group|persone|risorse umane|collaborator[ei]|sviluppator[ei]|ingegner[ei]|tecnici|reparto|squadr[ae]|gruppo|dipendenti|consulenti|consultants?)\b",
+        r"\b(manag(?:e|ed|es|ing)|coordinat(?:e|ed|es|ing)|gest(?:ito|ita|iti|ite|ire|isco|ivo|endo|ione)|coordinat[oaie]|coordin(?:o|are|avo|ando))\b(?:\W+\w+){0,4}?\W+(team|teams|people|staff|engineers?|developers?|reports|department|squad|squads|group|persone|risorse umane|collaborator[ei]|sviluppator[ei]|ingegner[ei]|tecnici|reparto|squadr[ae]|brigat[ae]|gruppo|dipendenti|consulenti|consultants?|volunteers?|volontari[eo]?)\b",
     )
+});
+/// The same with the people named by their trade. Only a figure or an adjective may stand between: "managed
+/// the rota for 12 nurses" leads nobody.
+static MANAGE_TRADE: LazyLock<Regex> = LazyLock::new(|| {
+    let trades = "nurses teachers cooks chefs waiters waitresses bartenders baristas mechanics drivers workers \
+        technicians assistants interns trainees apprentices employees analysts designers salespeople agents \
+        operators cleaners guards electricians plumbers carpenters welders carers caregivers therapists doctors \
+        physicians midwives paramedics instructors coaches tutors educators researchers scientists testers \
+        accountants supervisors managers colleagues contractors freelancers associates receptionists porters \
+        couriers pickers packers bakers gardeners translators editors writers journalists architects officers \
+        stewards programmers \
+        infermier[ie] insegnanti docenti maestr[ei] cuoch[ie] camerier[ie] baristi meccanic[ih]e? operai[e]? \
+        autisti addett[ie] impiegat[ie] stagist[ie] tirocinanti apprendist[ie] analist[ie] commess[ie] venditor[ie] \
+        magazzinier[ie] elettricist[ie] idraulici muratori saldatori medici ostetriche educator[ie] ricercator[ie] \
+        assistenti receptionist collegh[ie] progettisti grafici redattor[ie] traduttor[ie] operator[ie] \
+        lavorator[ie] programmator[ie] volontarie responsabili";
+    let trades: Vec<&str> = trades.split_whitespace().collect();
+    rx(&format!(
+        r"\b(?:manag(?:e|ed|es|ing)|coordinat(?:e|ed|es|ing)|gest(?:ito|ita|iti|ite|ire|isco|ivo|endo|ione(?: e formazione)? di)|coordinat[oaie]|coordin(?:o|are|avo|ando))\s+(?:(?:the work of|il lavoro d(?:i|ei|egli|elle|ella|el))\s+)?(?:(?:\d+|the|a|an|up|to|over|other|all|new|junior|senior|night|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|i|gli|le|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|oltre|altri|altre|nuovi|nuove|circa|about|some|several|alcuni|alcune)\s+){{0,3}}(?:{})\b",
+        trades.join("|")
+    ))
 });
 static CONTRIBUTED: LazyLock<Regex> = LazyLock::new(|| {
     rx(
-        r"\b(contribut\w+|help(?:ed|ing|s)?|assist(?:ed|ing|s)?|support(?:ed|ing|s)?|participat\w+|took part|part of (?:a|the)|member of|worked (?:with|alongside)|contribui\w+|contribuit\w+|contributo|aiutat\w+|aiutando|aiuto|dato una mano|supportat\w+|supporto|affiancat\w+|affiancamento|partecipat\w+|partecipazione|collaborat\w+|collaborazione|parte del(?:la)? (?:team|squadra|gruppo)|membro)\b",
+        r"\b(contribut\w+|help(?:ed|ing|s)?|assist(?:ed|ing|s)?|support(?:ed|ing|s)?|participat\w+|took part|part of (?:a|the)|member of|worked (?:with|alongside)|contribui\w+|contribuit\w+|contributo|aiutat\w+|aiutando|aiuto|dato una mano|supportat\w+|supporto|affianc\w+|assist(?:o|evo|endo|iamo|evamo)|aiut(?:o|avo|iamo|avamo)|support(?:o|avo|iamo|avamo|ando)|partecipat\w+|partecipazione|collaborat\w+|collaborazione|parte del(?:la)? (?:team|squadra|gruppo)|membro)\b",
     )
 });
-static NEGATION: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static NEGATION: LazyLock<Regex> = LazyLock::new(|| {
     rx(
         r"(\b(?:not|never|no|none|without|neither|nor|cannot|non|mai|senza|nessun\w*|né|neanche|nemmeno)\b|n['’]t\b)",
     )
 });
-static NEGATION_FALSE: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static NEGATION_FALSE: LazyLock<Regex> = LazyLock::new(|| {
     rx(
-        r"(\bnot only\b|\bnon solo\b|\bno[- ](?:code|sql)\b|\bnon[- ]?profit\b|\bnon[- ](?:functional|blocking)\b|\bno\. ?\d)",
+        // A target that was met is no plan.
+        r"(\b(?:superat[oi]|raggiunt[oi]|centrat[oi]|exceed(?:ed|ing)|met|reach(?:ed|ing)|hit|beat(?:ing)?) (?:l['’]obiettivo|gli obiettivi|the (?:goal|target|aim|objective)s?)\b|\bnot only\b|\bnon solo\b|\bno (?:code|sql)\b|\bnon ?profit\b|\bnon (?:functional|blocking)\b|\bnon?-\w+|\bno\. ?\d)",
     )
 });
 static HEDGE: LazyLock<Regex> = LazyLock::new(|| {
@@ -96,6 +125,20 @@ pub fn support(text: &str) -> Support {
     }
 }
 
+/// The words with which a text claims to have led or owned something.
+pub fn responsibility(text: &str) -> Vec<String> {
+    let cleaned = LED_FALSE.replace_all(text, " ");
+    [&*OWNED, &*LED, &*LED_TASK, &*MANAGE, &*MANAGE_TRADE]
+        .iter()
+        .flat_map(|r| r.find_iter(&cleaned).map(|m| m.as_str().to_string()).collect::<Vec<_>>())
+        .collect()
+}
+
+/// How often a text denies something, apart from denials that take nothing back.
+pub fn denials(text: &str) -> usize {
+    NEGATION.find_iter(&crate::denial::harmless(text)).count()
+}
+
 /// The level that a generated sentence claims. Without a word for helping, it claims the work.
 pub fn claimed(text: &str) -> Level {
     let cleaned = LED_FALSE.replace_all(text, " ");
@@ -106,10 +149,21 @@ pub fn claimed(text: &str) -> Level {
     }
 }
 
+/// "Managed 12 doctors", and not "managed 12 doctors' appointments" or "gestivo le assistenti vocali".
+fn manages(text: &str) -> bool {
+    let people = |end: usize| {
+        let after = &text[end..];
+        let thing = after.trim_start().to_lowercase();
+        !after.starts_with(['\'', '’'])
+            && !["vocal", "virtual", "digital", "software"].iter().any(|w| thing.starts_with(w))
+    };
+    MANAGE.find_iter(text).chain(MANAGE_TRADE.find_iter(text)).any(|m| people(m.end()))
+}
+
 fn strongest(text: &str) -> Option<Level> {
     if OWNED.is_match(text) {
         Some(Level::Owned)
-    } else if LED.is_match(text) || MANAGE.is_match(text) {
+    } else if LED.is_match(text) || LED_TASK.is_match(text) || manages(text) {
         Some(Level::Led)
     } else {
         None
@@ -123,7 +177,8 @@ pub fn negated(text: &str) -> bool {
 
 /// True when the sentence speaks of a plan, an attempt or a near miss.
 pub fn hedged(text: &str) -> bool {
-    HEDGE.is_match(text)
+    // "For almost three years" doubts nothing.
+    HEDGE.is_match(&crate::denial::harmless(text))
 }
 
 /// Words that state a degree of skill, lower-cased, in order of appearance.
@@ -180,10 +235,31 @@ mod tests {
     use super::*;
 
     #[test]
+    fn people_led_are_named_also_by_their_trade() {
+        for text in [
+            "I coordinated 4 teachers on the school exchange project",
+            "I managed 3 cooks",
+            "Managed 12 junior nurses",
+            "Ho coordinato 5 meccanici nell'officina",
+            "Ho coordinato 4 infermieri nel turno di notte",
+        ] {
+            assert_eq!(support(text).max, Level::Led, "{text}");
+        }
+        for text in
+            ["Managed the rota for 12 nurses", "Managed 40 servers", "Ho gestito i turni di 12 infermieri"]
+        {
+            assert_eq!(support(text).max, Level::Executed, "{text}");
+        }
+    }
+
+    #[test]
     fn helping_is_not_leading() {
         assert_eq!(support("Ho dato una mano nella migrazione a Kubernetes").max, Level::Contributed);
         assert_eq!(support("Helped the platform team move to Kubernetes").max, Level::Contributed);
         assert_eq!(claimed("Led the migration to Kubernetes"), Level::Led);
+        assert_eq!(claimed("Followed up trade-show leads in HubSpot"), Level::Executed);
+        assert_eq!(claimed("Registrazione in presa diretta con Pro Tools"), Level::Executed);
+        assert_eq!(claimed("She leads a team of 4"), Level::Led);
         assert_eq!(claimed("Spearheaded the migration"), Level::Led);
         assert_eq!(claimed("Ho guidato la migrazione"), Level::Led);
     }

@@ -1,0 +1,314 @@
+# The words with which resumes say plainly what somebody did, had or can do. A sentence in any other form is not
+# refused: the person is asked about it. So a word that is missing here costs one question, and a word that does
+# not belong here can cost a false line. Leave out verbs that also tell of not doing ("left", "watched", "attended",
+# "offered", "missed") and verbs for which the reader must know more.
+
+[en]
+verbs = """
+accept accommodate achieve acquire act activate adapt add address adjust administer adopt advertise advise advocate align
+allocate alter amend analyse analyze animate annotate answer appoint appraise approve arrange articulate assemble assess
+assign assist audit author authorise authorize automate bake balance bandage bathe bill blend block boil book boost brew brief
+bring broker budget butcher calculate calibrate canvass capture care carry carve cast catalogue categorise categorize cater
+certify chair champion change charge chart check choreograph circulate clarify classify clean clear climb close coach code
+collaborate collate collect combine commission communicate compare compile complete comply compose compute conceive condense
+conduct configure connect conserve consolidate construct consult consume contact contract contribute convert convey cook
+cooperate coordinate correct correspond counsel count cover craft create cultivate curate customise customize dance deal
+decorate decrease dedicate define deliver demonstrate deploy design detail detect determine develop devise diagnose
+digitise digitize direct disassemble discharge discover dismantle dispatch dispense display distribute diversify document
+double draft dress drill earn edit educate elevate elicit eliminate embed enable enforce engage engineer enhance enrich
+ensure enter entertain establish estimate evaluate examine exceed excavate execute exhibit expand expedite explain explore
+export extend extract fabricate facilitate feed field file fill film filter finalise finalize finance finish fix fold
+follow forecast formalise formalize formulate forge foster found frame fulfil fulfill fund furnish garden gather generate
+grade graft greet grill groom guard guide halve handle harmonise harvest head heal heat help highlight hire host
+identify illustrate implement import improve improvise incorporate increase index influence initiate innovate inspect
+install instruct insulate integrate interpret interview introduce invent inventory invest investigate invoice iron irrigate
+issue join justify knead label landscape launch learn lecture lengthen levy liaise lift list listen litigate load lower lubricate
+machine mail maintain manage manufacture market marshal massage master maximise maximize measure mediate mentor merge migrate
+milk mill mine minimise minimize mix mobilise mobilize model moderate modernise modernize modify monitor motivate
+mould mount move multiply narrate navigate negotiate network notify nurse nurture obtain operate optimise optimize
+orchestrate order organise organize orient originate outline outperform overhaul package pack paint park pass paste patch
+perform persuade photograph pick pilot pioneer place plant plaster plate play polish pour practise practice prepare
+prescribe present preserve press prevent price print prioritise prioritize process procure produce promote proofread
+prosecute protect prototype provide prune publicise publicize publish pull purchase pursue qualify question raise reach
+receive reclaim recognise recommend reconcile reconstruct record recover recruit recycle redesign redirect reduce
+refactor refine refinish refurbish register regulate rehabilitate rehearse reinforce relocate remodel remove render renew
+renovate reopen reorganise reorganize repackage repair replace replenish reply report represent reproduce rescue research
+reserve reshape resolve respond restock restore restructure retail retain retrain retrieve reupholster review revise
+revitalise revitalize rewire roast roll rotate roof route sail salvage sand save saw schedule score screen season secure
+segment select separate sequence serve service settle sew shape sharpen shelve shorten simplify simulate sketch slice
+solder solve sort source spearhead specialise specialize spray staff stage standardise standardize start steer sterilise
+sterilize stimulate stitch stock store streamline strengthen structure style summarise summarize supervise supply support
+surpass survey sustain synthesise synthesize tailor target teach tend test thread till tour tow trace track trade train
+transcribe transform translate transplant transport treat triage triple troubleshoot tune tutor type uncover unify unload
+unpack update upgrade upholster upload use utilise utilize validate value vary verify visit voice volunteer wait warehouse wash water
+open chase rank adhere assume attract blog bottle centralise centralize clock compete cure cycle debone decommission
+deepen defend dictate dose dye exercise fetch flip harden hoist hoover immunise immunize inform inject insert interact intervene iterate
+judge knit lobby localise localize manoeuvre maneuver mark mend mow partner pasteurise pasteurize peel phase plumb port power probe
+profile prospect prove pump push quadruple rate reassure rectify release request rinse sample sanitise sanitize scale seal seat seed share
+shift sign slash smoke sow spot stabilise stabilize stack subcontract switch tabulate tackle tally tidy tile total transition tweak
+unlock upsell uphold vaccinate vacuum wax whip wipe backup handover stand-in shear slaughter trial wean demo onboard outsource
+relaunch reuse rework recode resell reskill upskill restyle retouch retrofit rezone reconfigure recalibrate reassign redeploy
+containerise containerize cash colour color link confirm confer study rent lease discuss warn requisition copy exchange
+attach bend bolt braze chip clamp coat crush dust etch fasten glue haul loosen mulch nail punch rake rivet sift smooth soak splice stain
+stretch suture tack tape tie tighten unclog vent co-author co-found co-host co-ordinate co-write cross-sell cross-train fine-tune hand-sew kick-start pre-screen proof-read re-engineer
+weigh welcome weld widen win wire work wrap yield
+"""
+# The last letter is written twice before -ed and -ing.
+doubled = """
+plan ship stop map scan program transfer control patrol equip submit debug prep trim strip chop cap plug log tag vet swap
+confer refer defer model travel counsel channel refer wrap format plot pin drum mop rig tap top trap scrub grab skim step retag
+"""
+# Forms that do not follow the rule, the base first.
+irregular = [
+  ["be"], ["become", "became"], ["begin", "began", "begun", "beginning"], ["bring", "brought"], ["build", "built"],
+  ["rebuild", "rebuilt"], ["buy", "bought"], ["cut", "cutting"], ["do", "did", "done", "doing"], ["draw", "drew", "drawn"],
+  ["drive", "drove", "driven"], ["fly", "flew", "flown"], ["give", "gave", "given"], ["grind", "ground"],
+  ["grow", "grew", "grown"], ["hold", "held"], ["keep", "kept"], ["lay", "laid"], ["lead", "led"], ["make", "made"],
+  ["meet", "met"], ["oversee", "oversaw", "overseen", "overseeing"], ["pay", "paid"], ["put", "putting"], ["run", "ran", "running"],
+  ["sell", "sold"], ["resell", "resold"], ["send", "sent"], ["set", "setting"], ["shoot", "shot"], ["sing", "sang", "sung"],
+  ["speak", "spoke", "spoken"], ["spend", "spent"], ["take", "took", "taken"], ["teach", "taught"], ["undertake", "undertook", "undertaken"],
+  ["win", "won", "winning"], ["write", "wrote", "written"], ["rewrite", "rewrote", "rewritten"], ["learn", "learnt"],
+  ["feed", "fed"], ["read"], ["sweep", "swept"], ["split", "splitting"], ["spread"], ["find", "found"],
+  ["fit", "fitted", "fitting"], ["dig", "dug", "digging"], ["ride", "rode", "ridden"], ["spin", "spun", "spinning"], ["hand", "handed"],
+  ["ring", "rang"], ["forecast"], ["light", "lit"], ["reset", "resetting"], ["overhaul", "overhauled"], ["look", "looked"], ["step", "stepped"], ["bind", "bound"], ["deal", "dealt"], ["weave", "wove", "woven"], ["troubleshoot", "troubleshot"],
+]
+# Words that open a line about a task or a skill without a verb.
+nouns = """
+management development maintenance preparation administration responsible accountable supervision coordination planning
+delivery creation operation installation leadership head lead day-to-day daily hands-on experience experienced proficient
+proficiency skilled knowledge competent familiar fluent expert advanced intermediate basic good excellent solid strong
+regular occasional care treatment production implementation automation analysis bookkeeping payroll reporting teaching
+tutoring customer sales technical project data team stock cash night home full end-to-end preventive routine
+"""
+# After these, the verb no longer says that it was done.
+unless = """
+give up|gave up|given up|pass on|passed on|pass up|passed up|pass over|passed over|put off|put aside|put down|take a pass
+took a pass|take against|took against|keep away|kept away|keep clear|kept clear|keep out|kept out|keep off|kept off
+keep putting|kept putting|keep meaning|kept meaning|run out|ran out|run from|ran from|move away|moved away|steer clear
+steered clear|steer away|steered away|set aside|start learning|started learning|begin learning|began learning
+start studying|started studying|do without|did without|work around|worked around|work next|worked next|work beside
+worked beside|work near|worked near|learn about|learned about|learnt about|learn of|learned of|stop short|stopped short
+stop using|stopped using|report to|reported to|wait for|waited for|wait on a|book on|booked on|book a|booked a
+do not|did not|do nothing|did nothing|do no|did no|register for|registered for|be|cover for|covered for|list
+enter for|entered for|cut out|join as|volunteer to|look at|looked at|look for|looked for|look forward|looked forward
+look into|look over|look up|step back|stepped back|step down|stepped down|step aside|stepped aside|hand off|handed off|hand it|handed it
+find out|found out|find it hard|found it hard|stand by|stood by|open to|read about
+"""
+# Words of a plain list of skills, beside the names.
+list = """
+and or with of in for the a an to on at years year months month over plus day daily weekly work working use used using user level
+native mother tongue bilingual fluent advanced intermediate basic elementary professional proficiency proficient
+excellent good very solid strong expert experienced experience knowledge skills skill spoken written read reading writing
+certified certificate exam licence license full clean driving class test tools tool languages language software office suite
+package spreadsheets databases systems cloud frameworks libraries platforms programming scripting testing methods hardware
+management accounting design data web mobile english italian french spanish german portuguese dutch polish romanian arabic
+chinese russian japanese ukrainian albanian greek turkish swedish forklift reach truck pallet jack till email stock
+"""
+
+[it]
+are = """
+abbinare accettare accompagnare accordare acquistare adattare addestrare aggiornare aggiustare aiutare allenare allestire
+amministrare ampliare analizzare animare applicare approvare archiviare armonizzare arredare assegnare assemblare assicurare
+attivare aumentare automatizzare avviare bilanciare calcolare cambiare caricare catalogare certificare classificare coltivare
+collaborare collaudare collegare commercializzare comparare compilare completare comprare comunicare confezionare configurare
+confrontare consegnare consigliare consolidare consultare contabilizzare contattare controllare coordinare correlare
+creare cucinare curare dattilografare decorare depositare diagnosticare digitalizzare dimezzare diminuire disegnare documentare
+educare effettuare elaborare eliminare emanare esaminare esportare evitare fabbricare facilitare fatturare fidelizzare
+finalizzare fissare fondare formare fotografare fresare garantire generare giardinare gestare guadagnare guidare illustrare
+imballare imparare imbiancare impaginare impastare impiantare impiegare implementare impostare incassare incrementare indagare
+individuare informatizzare ingegnerizzare innovare insegnare installare integrare intervistare inventariare inventare inviare irrigare isolare
+lanciare lavare lavorare levigare liquidare lubrificare manovrare mappare massaggiare mediare medicare migliorare migrare misurare
+modellare modernizzare modificare moltiplicare moderare monitorare montare motivare movimentare negoziare noleggiare operare ordinare
+organizzare ospitare ottimizzare pagare partecipare pesare perfezionare pianificare piantare piegare pilotare posare
+potare potenziare praticare preparare presentare presidiare prenotare processare progettare programmare promuovere pubblicare pulire
+quadruplicare raddoppiare razionalizzare realizzare recensire recuperare registrare regolare rendicontare reclutare
+restaurare revisionare riclassificare ricamare ricercare riconciliare rifinanziare rilanciare rilasciare rilevare rimontare rinnovare
+riordinare riorganizzare riparare risparmiare ristrutturare rivedere saldare salvare schedare selezionare segnalare semplificare
+seminare sensibilizzare servire sfornare sistemare smaltire smontare somministrare sorvegliare sostituire specializzare spedire sperimentare
+spiegare stabilizzare stampare standardizzare stimare stipulare stirare stoccare strutturare superare supervisionare
+supportare sviluppare tagliare tarare testare tornire tracciare trasformare trasportare trattare triplicare tutelare
+usare utilizzare valorizzare valutare verificare verniciare viaggiare spalare salare vigilare visionare visitare affiancare
+abbassare accelerare accertare affettare affrescare agevolare alimentare allacciare allungare ammortizzare annaffiare apparecchiare
+arbitrare arrotondare asfaltare aspirare attuare azzerare bonificare brevettare cablare calibrare campionare celebrare centralizzare
+collocare colmare commissionare compensare computerizzare concimare concordare conservare conteggiare conciliare cronometrare delegare
+debuggare determinare dimostrare disinfettare disinstallare dosare edificare editare equipaggiare erogare espletare etichettare filmare filtrare
+finanziare firmare forgiare frullare governare igienizzare imbottigliare immunizzare incentivare incollare indirizzare informare iniettare inscatolare
+instaurare intagliare intercettare intermediare interpretare intonacare legare localizzare manipolare marcare massimizzare mescolare
+minimizzare omologare ormeggiare parcheggiare pelare perforare piallare piastrellare pitturare plasmare portare preventivare procurare profilare
+prolungare protocollare quotare radunare raffinare rafforzare raggruppare rappresentare rasare recapitare recitare regolamentare reimpostare
+relazionare riabilitare riattivare ricaricare ricondizionare ridisegnare rilegare rinforzare ripristinare riprogettare risanare riscaldare
+sbloccare scaricare scavare scontare sfilettare sfruttare sgomberare siglare sincronizzare sollevare spazzare spostare squadrare
+sterilizzare suonare svuotare telefonare tinteggiare tosare trainare trapiantare triturare uniformare vaccinare vagliare velocizzare
+vendemmiare ventilare versare vulcanizzare zappare zincare pattugliare mentorare smistare digitare impiattare
+"""
+ire = """
+allestire ampliare capire contribuire costruire definire digerire distribuire favorire fornire garantire gestire guarnire
+inserire istituire istruire lucidire pulire rifinire rifornire ricostruire restituire riunire sanificare sbrinare servire smaltire
+sostituire spedire stabilire tornire trasferire unire vestire diminuire seguire eseguire acquisire approfondire arricchire chiarire custodire farcire guarire nutrire
+ridefinire riempire snellire reinserire
+"""
+ere = "vendere ricevere accudire battere mietere ripetere rivendere possedere"
+# Every form that does not follow the rule, the imperfect too.
+irregular = [
+  ["fare", "faccio", "facciamo", "facevo", "facevamo", "fatto", "fatta", "fatti", "fatte", "facendo"],
+  ["rifare", "rifatto", "rifatta", "rifatti", "rifatte", "rifacevo"],
+  ["scrivere", "scrivo", "scriviamo", "scrivevo", "scrivevamo", "scritto", "scritta", "scritti", "scritte"],
+  ["riscrivere", "riscritto", "riscritta", "riscritti", "riscritte"],
+  ["dirigere", "dirigo", "dirigevo", "diretto", "diretta", "diretti", "dirette"],
+  ["ridurre", "riduco", "riducevo", "ridotto", "ridotta", "ridotti", "ridotte", "riducendo"],
+  ["introdurre", "introduco", "introdotto", "introdotta", "introdotti", "introdotte"],
+  ["produrre", "produco", "producevo", "prodotto", "prodotta", "prodotti", "prodotte"],
+  ["tradurre", "traduco", "traducevo", "tradotto", "tradotta", "tradotti", "tradotte"],
+  ["condurre", "conduco", "conducevo", "condotto", "condotta", "condotti", "condotte"],
+  ["tenere", "tengo", "teniamo", "tenevo", "tenevamo", "tenuto", "tenuta", "tenuti", "tenute"],
+  ["mantenere", "mantengo", "manteniamo", "mantenevo", "mantenuto", "mantenuta", "mantenuti", "mantenute"],
+  ["ottenere", "ottengo", "ottenuto", "ottenuta", "ottenuti", "ottenute"],
+  ["redigere", "redigo", "redigevo", "redatto", "redatta", "redatti", "redatte"],
+  ["correggere", "correggo", "correggevo", "corretto", "corretta", "corretti", "corrette"],
+  ["raccogliere", "raccolgo", "raccoglievo", "raccolto", "raccolta", "raccolti", "raccolte"],
+  ["accogliere", "accolgo", "accoglievo", "accolto", "accolta", "accolti", "accolte"],
+  ["risolvere", "risolvo", "risolvevo", "risolto", "risolta", "risolti", "risolte"],
+  ["rispondere", "rispondo", "rispondevo", "risposto"],
+  ["chiudere", "chiudo", "chiudevo", "chiuso", "chiusa", "chiusi", "chiuse"],
+  ["aprire", "apro", "aprivo", "aperto", "aperta", "aperti", "aperte"],
+  ["promuovere", "promuovo", "promuovevo", "promosso", "promossa", "promossi", "promosse"],
+  ["cuocere", "cuocio", "cuocevo", "cotto", "cotta", "cotti", "cotte"],
+  ["prendere", "prendo", "prendevo", "preso", "presi"],
+  ["assistere", "assisto", "assistevo", "assistito", "assistita", "assistiti", "assistite"],
+  ["seguire", "seguo", "seguiamo", "seguivo", "seguivamo", "seguito", "seguita", "seguiti", "seguite"],
+  ["eseguire", "eseguo", "eseguivo", "eseguito", "eseguita", "eseguiti", "eseguite"],
+  ["servire", "servo", "serviamo", "servivo", "servivamo", "servito", "servita", "serviti", "servite"],
+  ["vendere", "vendo", "vendiamo", "vendevo", "vendevamo", "venduto", "venduta", "venduti", "vendute"],
+  ["ricevere", "ricevo", "ricevevo", "ricevuto", "ricevuta", "ricevuti", "ricevute"],
+  ["accudire", "accudisco", "accudivo", "accudito", "accudita", "accuditi", "accudite"],
+  ["occuparsi", "occupo", "occupiamo", "occupavo", "occupavamo", "occupato", "occupata", "occupati", "occupate"],
+  ["crescere", "cresciuto", "cresciuta"], ["vincere", "vinto", "vinta", "vinti", "vinte"],
+  ["dare", "diamo", "davo", "davamo", "dato"],
+  ["mettere", "metto", "mettevo", "messo", "messi"],
+  ["trasmettere", "trasmesso", "trasmessa", "trasmessi", "trasmesse"],
+  ["emettere", "emetto", "emettevo", "emesso", "emessa", "emessi", "emesse"],
+  ["concludere", "concludo", "concludevo", "concluso", "conclusa", "conclusi", "concluse"],
+  ["percorrere", "percorro", "percorrevo", "percorso", "percorsa", "percorsi"],
+  ["proporre", "propongo", "proponevo", "proposto", "proposta", "proposti", "proposte"],
+  ["comporre", "compongo", "componevo", "composto", "composta", "composti", "composte"],
+  ["disporre", "dispongo", "disponevo", "disposto", "disposta", "disposti", "disposte"],
+  ["esporre", "espongo", "esponevo", "esposto", "esposta", "esposti", "esposte"],
+  ["convertire", "convertito", "convertita", "convertiti", "convertite"],
+  ["dipingere", "dipingo", "dipingevo", "dipinto", "dipinta", "dipinti"],
+  ["cucire", "cucio", "cucivo", "cucito", "cucita", "cuciti", "cucite"],
+  ["mungere", "mungo", "mungevo", "munto"], ["conoscere", "conosco", "conosciamo"],
+  ["parlare", "parlo", "parlavo", "parlato"], ["raggiungere", "raggiunto", "raggiunta", "raggiunti", "raggiunte"],
+  ["trarre", "tratto"], ["estrarre", "estraggo", "estraevo", "estratto", "estratta", "estratti", "estratte"],
+  ["difendere", "difendo", "difendevo", "difeso", "difesa", "difesi", "difese"], ["rivedere", "rivisto", "rivista", "rivisti", "riviste", "rivedevo"],
+  ["scegliere", "scelgo", "sceglievo", "scelto", "scelta", "scelti", "scelte"], ["fondare", "fondato", "fondata"],
+  ["diffondere", "diffuso", "diffusa"],
+  ["leggere", "leggo", "leggevo", "letto", "letta", "letti", "lette"], ["intervenire", "intervengo", "intervenivo", "intervenuto", "intervenuta"],
+  ["predisporre", "predispongo", "predisponevo", "predisposto", "predisposta", "predisposti", "predisposte"],
+  ["svolgere", "svolgo", "svolgevo", "svolto", "svolta", "svolti", "svolte"], ["proteggere", "proteggo", "proteggevo", "protetto", "protetta"],
+  ["sostenere", "sostengo", "sostenevo", "sostenuto", "sostenuta"], ["rimuovere", "rimuovo", "rimuovevo", "rimosso", "rimossa", "rimossi"],
+  ["riscuotere", "riscuoto", "riscuotevo", "riscosso", "riscossa", "riscossi"], ["stendere", "stendo", "stendevo", "steso", "stesa", "stesi"],
+  ["condividere", "condivido", "condividevo", "condiviso", "condivisa"], ["coprire", "copro", "coprivo", "coperto", "coperta", "coperti"],
+  ["ricoprire", "ricopro", "ricoprivo", "ricoperto", "ricoperta"], ["riaprire", "riaperto", "riaperta"],
+  ["soccorrere", "soccorro", "soccorrevo", "soccorso"], ["espandere", "espanso", "espansa"], ["fondere", "fuso", "fusa", "fondevo"],
+  ["dividere", "divido", "dividevo", "diviso"], ["suddividere", "suddiviso", "suddivisa", "suddividevo"], ["immettere", "immesso"],
+  ["compiere", "compiuto", "compivo"], ["provvedere", "provveduto", "provvedevo", "provvedo"], ["convincere", "convinto"],
+  ["accendere", "acceso"], ["richiedere", "richiesto"], ["aggiungere", "aggiunto", "aggiunta", "aggiungevo"], ["decidere", "deciso", "decidevo"], ["discutere", "discusso", "discussa", "discutevo"],
+]
+nouns = """
+gestione sviluppo coordinamento assistenza preparazione vendita vendite manutenzione realizzazione utilizzo uso supporto
+supervisione pianificazione progettazione organizzazione cura controllo amministrazione redazione creazione installazione
+configurazione analisi responsabile referente addetto addetta incaricato incaricata esperienza esperienze esperto esperta
+ottima ottimo buona buono discreta discreto conoscenza competenza competenze padronanza pratica consegna consegne accoglienza
+pulizia contabilità fatturazione registrazione monitoraggio rilascio somministrazione insegnamento docenza direzione conduzione
+produzione montaggio elaborazione stesura archiviazione ricevimento carico servizio tenuta riparazione stoccaggio
+rifacimento allestimento sorveglianza trasporto lettura misurazione diagnosi terapia laboratorio
+guida capo posa disegno recapito raccolta semina tutela verifica modifica stima ricerca stiratura consulenza sartoria
+collaudo recupero restauro rilascio stand avvio calcolo archivio inventario imballo scarico taglio rendiconto lancio confronto conteggio
+acquisto acquisti catalogo invio massaggio soccorso presidio registro sviluppo controllo rilievi rilievo fotografia grafica regia turni apertura chiusura collaborazione partecipazione affiancamento cablaggio
+"""
+# First person of a verb and name of a thing or of a person. Without "io" or an object after it, it is no verb.
+both = """
+accordo acquisto aiuto alimento arbitro archivio arredo asfalto aumento avvio bilancio bonifico brevetto calcolo cambio capo
+carico catalogo chiaro collaudo compenso completo concilio confronto consiglio contatto conteggio controllo cronometro decoro
+deposito diagnostico documento edito equipaggio filtro fisso fondo gesto guido imballo impasto impianto impiego incasso
+incremento indirizzo individuo integro intermedio intonaco inventario invio lancio lavoro lego liquido lucido marco massaggio
+medico medio modello movimento negozio noleggio ormeggio parcheggio pelo peso pianto porto pratico presidio processo profilo
+progetto protocollo pubblico raso recapito recupero registro regolamento regolo rendiconto restauro ricarico rilancio rilascio
+rinforzo riparo risparmio salo saldo sblocco scarico sconto sgombero smalto stampo supporto sviluppo taglio taro testo trapianto
+trasporto uso vaglio verso viaggio zinco
+"""
+# Words that end like the name of a task ("-zione", "-mento", "-tura", "-aggio") and tell of none.
+never = """
+abbonamento affermazione affidamento ambizione annullamento appartamento apprendimento argomento aspirazione avvenimento avventura
+bocciatura cambiamento cessazione comportamento conclusione condizione conversazione coraggio creatura cultura
+descrizione dimissione dimissioni dipartimento documento elemento esclusione esternalizzazione fallimento fattura figura frattura
+futura indirizzamento informazione informazioni inclinazione intenzione interruzione introduzione iscrizione istituzione istruzione lezione lezioni
+licenziamento linguaggio maggio menzione messaggio momento motivazione natura nazione nozione nozioni opzione osservazione paesaggio
+passaggio pavimento pensionamento personaggio posizione presunzione previsione promozione reazione sensazione separazione sezione
+situazione soluzione sospensione spiegazione stazione strumento struttura tentazione tradizione trasferimento vantaggio vettura viaggio
+villaggio visione vocazione
+"""
+unless = """
+fatto a meno|faccio a meno|facevo a meno|preso le distanze|dato le dimissioni|messo da parte|dato forfait|fatto il colloquio
+fatto un colloquio|fatto domanda|faccio domanda|deciso di|proposto di|scelto di|lavorare|lavoro accanto|lavorato accanto
+lavoravo accanto|partecipato a una demo|partecipa(?:to|zione) (?:a|ad) (?:un |una |un['’])?(?:corso|webinar|seminario|demo|presentazione|riunion[^ ]+|incontr[^ ]+|dimostrazione)|dato una sbirciata|dato un'occhiata|fatto finta|sostituito il|sostituito la
+sostituivo il|sostituivo la|cambiato strada|cambiato idea|cambiato lavoro|preso un altro|preso altri|imparato a memoria|evitato|evito|evitavo
+"""
+list = """
+e ed o con di del della dei delle degli in per il la lo le i gli un una su al alla da dal anni anno mesi mese oltre più livello
+madrelingua bilingue fluente avanzato avanzata intermedio intermedia base elementare professionale ottimo ottima buono buona
+discreto discreta scolastico scolastica conoscenza conoscenze esperienza competenza competenze uso utilizzo utente quotidiano
+quotidianamente parlato scritto letto lettura scrittura certificato certificata esame patente strumenti strumento lingue lingua
+linguaggi linguaggio programmi programma pacchetto fogli calcolo sistemi informatica database librerie piattaforme programmazione
+gestionale gestionali contabilità grafica dati web cloud software hardware italiano inglese francese spagnolo tedesco
+portoghese olandese polacco rumeno romeno arabo cinese russo giapponese ucraino albanese greco turco svedese catalano
+carrello carrelli elevatore elevatori frontale retrattile transpallet muletto cassa resi posta elettronica magazzino
+inventario inventari lettore codici barre
+"""
+
+# What may stand around the title of a study, a certificate or an award in a line that says plainly that it was had.
+[had]
+en = """
+and or the a an of in at by from with on for to as among out obtained earned received completed passed achieved awarded granted issued
+graduated certified qualified held hold holder valid until expires expiry renewed won winner named elected voted chosen selected given presented
+honours honors hons first upper lower second class division merit distinction grade mark score gpa cum laude summa magna degree
+diploma certificate certification certifications course exam licence license card badge level programme program major minor specialisation
+specialization speciality thesis dissertation hours hour days online full-time part-time award awards prize title company
+university college school institute academy polytechnic department faculty customers colleagues employees
+staff guests patients management board jury people i my have has was
+every each year years annually yearly times time two three four five final project training refresher band overall academic general
+place team teams national regional local annual check update updated module modules full equivalent international european professional
+no-expiry secondary higher evening distance weekend via incl including consecutive semesters semester day days refreshed current service first-aid
+attempt attempts internal pass passes finished learning yr yrs hr hrs exp centre center test assessed through families family client clients retraining taught both day release evening evenings intensive month months hours part time
+"""
+it = """
+e ed o il lo la i gli le un una di del dello della dei degli delle a al allo alla ai agli alle da dal dallo dalla dai in nel nella con su
+per tra fra ottenuto ottenuta conseguito conseguita ricevuto ricevuta completato completata superato superata assegnato assegnata
+rilasciato rilasciata laureato laureata diplomato diplomata diplomatosi certificato certificata abilitato abilitata valido valida fino scadenza
+scade rinnovato rinnovata vinto vinta vincitore vincitrice premiato premiata eletto eletta votato votata scelto scelta nominata nominato
+voto votazione lode punti laurea diploma corso esame attestato patentino patente certificazione certificazioni qualifica
+abilitazione triennale magistrale specialistica livello indirizzo tesi titolo ore giorni online premio riconoscimento università ateneo istituto
+scuola liceo accademia politecnico facoltà dipartimento clienti colleghi dipendenti ospiti pazienti azienda direzione
+giuria ho mi sono stato stata
+ogni anno anni volte volta due tre quattro cinque finale progetto stage aggiornamento primo prima posto classificato classificata
+concorso provinciale regionale nazionale locale annuale squadre generale maturità serale europea internazionale professionale
+aziendale rischio basso medio alto base avanzato presso preso presa ciclo unico vecchio nuovo ordinamento biennio triennio rinnovo ente
+formatore idoneità tecnica privatista indetto indetta organizzato organizzata finito finita chiuso chiusa tutti moduli all dell nell dall sull scad uso adulto adulta test center validità retraining modulo famiglie aggiornato aggiornata liv sezione edizione tirocinio preparazione merci acque interne piscina
+"""
+# Words that come before the title and say that it was had.
+[held]
+job = """
+(?:i |we )?(?:have )?(?:also )?(?:work(?:ed|ing)?|employed|hired|served|serving|acted|started(?: out| off)?|began|joined|(?:got |was )?taken on) as(?: an?| the)?(?: full-time| part-time)?
+(?:i )?(?:was |got |been )?(?:promoted|appointed) (?:to|as)(?: the)?|(?:i )?became(?: an?| the)?|(?:i )?(?:am|was)(?: an?| the)?|i['’]m(?: an?| the)?|as an?
+(?:my )?(?:role|position|title|job|job title|occupation|(?:first|last|latest|main|current|previous) (?:role|position|job|post))(?: is| was| was as)?:?|(?:i |we )?(?:have |had |got |took |landed )(?:a |the )?(?:job|post|position|role) as(?: an?| the)?
+(?:io )?(?:ho )?(?:anche )?lavor(?:o|ato|avo) (?:come|da)|(?:sono )?(?:stat[oa] )?(?:assunt[oa]|impiegat[oa]) (?:come|da)|(?:sono )?(?:stat[oa] )?promoss[oa] a|(?:io )?(?:ho )?(?:fatto|faccio|facevo) (?:il|la|lo|l['’])|(?:il )?(?:mio )?(?:primo|ultimo|attuale) (?:impiego|lavoro|ruolo)(?: vero)?(?: è stato| è| era)(?: quello di| da| come)?|(?:sono )?diventat[oa]
+(?:io )?(?:sono|ero|sono stat[oa])(?: un| una| il| la)?|come|in qualità di|(?:il mio )?(?:ruolo|posizione|qualifica|mansione|incarico|titolo)(?: è| era)?:?|posizione ricoperta:?
+"""
+study = """
+(?:i )?(?:have |was |hold |am )?(?:also )?(?:obtained|earned|received|completed|passed|achieved|awarded|graduated(?: with| in| from)?|hold|have|won|named|got|gained|elected|voted|chosen as|selected as|certified(?: in| as)?|qualified(?: in| as)?)(?: an?| the| my)?
+(?:i )?(?:['’]ve |have )(?:also )?(?:got )?(?:an?|the|my)|(?:i )?hold (?:an? |the |my )?(?:current|valid|full)|(?:i['’]m |i am )?(?:currently )?(?:studying(?: for)?|enrolled (?:in|on)|taking|working towards?)(?: an?| the| my)?|(?:they )?(?:actually )?(?:gave me|awarded me|(?:i )?was (?:given|awarded))(?: an?| the)?
+(?:degree|degrees|diploma|certificate|certification|certifications|qualification|licen[cs]e|course|exam|award|awards|prize|education|study|studies|area|name|title|winner)(?: in| of)?:?
+(?:io )?(?:ho |sono |mi sono )?(?:stat[oa] )?(?:anche )?(?:ottenuto|conseguito|ricevuto|completato|superato|preso|vinto|laureat[oa](?: in| con)?|diplomat[oa](?: in| con)?|certificat[oa](?: in)?|abilitat[oa](?: a| in)?|premiat[oa](?: come| con)?|elett[oa]|votat[oa]|nominat[oa])(?: il| la| lo| l['’]| un| una)?
+(?:io )?ho (?:anche )?(?:il|la|lo|l['’]|un|una)|(?:io )?sono|(?:io )?(?:ho )?(?:finito|concluso|terminato|possiedo)(?: anche)? (?:il|la|lo|l['’]|un|una)|(?:mi )?(?:hanno|ha) (?:nominat[oa]|elett[oa]|votat[oa])|(?:mi )?(?:hanno|ha) (?:dato|assegnato|rilasciato|consegnato) (?:il|la|lo|l['’]|un|una)|(?:io )?(?:sto )?(?:frequent(?:o|ando)|segu(?:o|endo)) (?:il|la|lo|l['’]|un|una)|iscritt[oa] (?:al|alla|allo|a)(?: [^ ]+ anno (?:di|del|della))?
+(?:titolo|laurea|diploma|certificazione|certificazioni|certificato|attestato|qualifica|patente|patentino|corso|esame|premio|premi|riconoscimento|formazione|istruzione|studi|vincitore|vincitrice)(?: di| in| del| della| dello)?:?
+"""

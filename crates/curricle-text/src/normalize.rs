@@ -43,6 +43,11 @@ pub fn inspect(text: &str) -> CharReport {
     normalize(text).report
 }
 
+/// The same text with each accent in its letter. Nothing else changes.
+pub fn composed(text: &str) -> String {
+    text.nfc().collect()
+}
+
 /// Normalise text for storage: NFC, LF, plain spaces, no invisible characters, at most one blank line.
 pub fn normalize(raw: &str) -> Normalized {
     let mut report = CharReport::default();

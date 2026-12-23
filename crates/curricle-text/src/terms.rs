@@ -113,13 +113,16 @@ fn boundary(text: &str, span: &Range<usize>) -> bool {
     !glued_before && !glued_after
 }
 
+/// English writes the days with a capital, and they name nothing that a fact must hold.
+const DAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
 /// Tokens that a reader takes for names: capitalised inside a sentence, mixed case, or letters with digits.
 ///
 /// The first word of a sentence is skipped unless its shape already marks it as a name.
 pub fn proper_names(text: &str) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     for unit in sentence::units(text) {
-        let mut first = true;
+        let (mut first, mut before) = (true, String::new());
         for token in text[unit].split(|c: char| {
             c.is_whitespace() || matches!(c, ',' | ';' | ':' | '(' | ')' | '"' | '«' | '»' | '“' | '”' | '/')
         }) {
@@ -137,7 +140,11 @@ pub fn proper_names(text: &str) -> BTreeSet<String> {
                 || (token.chars().any(|c| c.is_ascii_digit()) && upper > 0)
                 || token.contains(['+', '#']);
             let capital = token.chars().next().is_some_and(char::is_uppercase);
-            if mixed || (capital && !starts && token.chars().count() > 1) {
+            // "In Monday" and "with Monday" are about the program.
+            let before = std::mem::replace(&mut before, token.to_lowercase());
+            let day = DAYS.contains(&token.trim_end_matches('s'))
+                && !["in", "with", "using", "via", "through", "su", "con"].contains(&before.as_str());
+            if mixed || (capital && !starts && !day && token.chars().count() > 1) {
                 out.insert(token.to_string());
             }
         }
@@ -151,6 +158,13 @@ mod tests {
 
     fn names(text: &str) -> Vec<String> {
         dictionary().find(text).into_iter().map(|f| f.canonical).collect()
+    }
+
+    #[test]
+    fn a_day_of_the_week_is_no_name() {
+        let found = proper_names("Counted stock with Fourth on Fridays and every Monday in Leeds");
+        assert_eq!(found.into_iter().collect::<Vec<_>>(), ["Fourth", "Leeds"]);
+        assert!(proper_names("Ran the sprint board in Monday for the team").contains("Monday"));
     }
 
     #[test]
