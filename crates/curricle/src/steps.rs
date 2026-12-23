@@ -1,16 +1,21 @@
 //! `next` and `submit`: the loop between the engine and the agent.
 
 use std::fmt::Write as _;
+use std::io::Read as _;
 use std::path::Path;
 
 use curricle_core::flow::{self, Step};
-use curricle_core::model::{Channel, Decision, Effect, VoiceMode};
+use curricle_core::ledger::Issue;
+use curricle_core::model::{Career, Channel, Decision, Effect, Question, VoiceMode};
 use curricle_core::tasks::{self, ATTEMPTS, Context, Mode, PROTOCOL, Task, TaskKind};
 use schemars::JsonSchema;
 use serde::Serialize;
 
 use crate::out::{Exit, Failure, Out, Result};
 use crate::workspace::{Workspace, shown, write};
+
+/// Reasons listed for one refused answer: enough to see what is wrong, few enough to be read.
+const SHOWN: usize = 20;
 
 /// A packet up to this size travels with the step and needs no reading of files.
 const INLINE: usize = 7_000;
@@ -60,7 +65,7 @@ pub(crate) struct TaskInfo {
     pub submit: Vec<String>,
     /// Why the last answer was refused.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub issues: Vec<curricle_core::ledger::Issue>,
+    pub issues: Vec<Issue>,
 }
 
 fn name(mode: Mode) -> &'static str {
@@ -147,8 +152,15 @@ fn open(ws: &mut Workspace, kind: &TaskKind) {
     }
     let input = tasks::input_hash(&ws.career, kind);
     let id = ws.career.new_id("t");
-    ws.career.task =
-        Some(Task { id, kind: kind.clone(), input, refused: 0, created: ws.now.clone(), issues: vec![] });
+    ws.career.task = Some(Task {
+        id,
+        kind: kind.clone(),
+        input,
+        refused: 0,
+        malformed: 0,
+        created: ws.now.clone(),
+        issues: vec![],
+    });
 }
 
 fn packet(ws: &Workspace, task: &Task) -> Result<TaskInfo> {
@@ -212,9 +224,12 @@ impl Envelope {
         if let Some(argv) = &self.argv {
             let _ = writeln!(out, "command: {}", argv.join(" "));
         }
-        let Some(t) = self.task.as_ref().filter(|_| self.step != "blocked") else { return out };
+        let Some(t) = &self.task else { return out };
         for i in &t.issues {
             let _ = writeln!(out, "refused: {} {}: {}", i.code, i.path, i.message);
+        }
+        if self.step == "blocked" {
+            return out;
         }
         if t.packet.is_none() {
             let _ = writeln!(out, "folder: {}", t.folder);
@@ -246,6 +261,15 @@ struct Accepted {
 /// `curricle submit`.
 pub(crate) fn submit(mut ws: Workspace, id: &str, file: Option<&Path>, out: Out) -> Result {
     let Some(task) = ws.career.task.clone().filter(|t| t.id == id) else {
+        // The history names the task of every accepted answer, and nothing else starts with `t`.
+        let answered = id.starts_with('t') && ws.career.events.iter().any(|e| e.items == [id]);
+        if answered {
+            return Err(Failure::new(
+                Exit::Stale,
+                "duplicate_submit",
+                format!("{id} was already answered: run `curricle next`"),
+            ));
+        }
         return Err(Failure::new(
             Exit::Stale,
             "stale_task",
@@ -259,9 +283,12 @@ pub(crate) fn submit(mut ws: Workspace, id: &str, file: Option<&Path>, out: Out)
             "the person decides whether to try again: `curricle task retry`",
         ));
     }
-    let path = file.map_or_else(|| ws.task_folder(id).join("answer.json"), Path::to_path_buf);
+    let folder = ws.task_folder(id);
+    let path = file.map_or_else(|| folder.join("answer.json"), Path::to_path_buf);
     let json = answer(&path)?;
-    match hand_in(&mut ws, &json, Channel::Relayed) {
+    // `--file` can name any file of the computer: its content must not come back in the error.
+    let quoting = if file.is_none_or(|f| inside(f, &folder)) { Quoting::Allowed } else { Quoting::Withheld };
+    match hand_in(&mut ws, &json, Channel::Relayed, quoting) {
         Ok(message) => {
             let next = current(&mut ws)?;
             let text = format!("accepted {id}: {message}\n\n{}", next.text());
@@ -271,8 +298,38 @@ pub(crate) fn submit(mut ws: Workspace, id: &str, file: Option<&Path>, out: Out)
     }
 }
 
+/// Whether the file, with every link on the way resolved, is in the folder.
+fn inside(file: &Path, folder: &Path) -> bool {
+    let real = |p: &Path| std::fs::canonicalize(p).ok();
+    matches!((real(file), real(folder)), (Some(file), Some(folder)) if file.starts_with(&folder))
+}
+
+/// Whether the reasons of a refusal may repeat words of the answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Quoting {
+    Allowed,
+    Withheld,
+}
+
+/// A refusal without anything that was read: the code, the place, and the type that was expected.
+fn withheld(issue: Issue) -> Issue {
+    let text = issue.message.as_str();
+    let (path, message) = if issue.code != "schema_invalid" {
+        (issue.path, "this value is not accepted".to_string())
+    } else if text.starts_with("missing field ") {
+        (issue.path, text.to_string())
+    } else {
+        // The path of an unknown field ends with its name, which is a word of the file.
+        let path = if text.starts_with("unknown field ") { String::new() } else { issue.path };
+        let expected = text.rfind(", expected ").map(|at| text[at + 2..].to_string());
+        (path, expected.unwrap_or_else(|| "this does not match the schema".into()))
+    };
+    let message = format!("{message} (the file is outside the folder of the task, so it is not quoted)");
+    Issue { path, message, ..issue }
+}
+
 /// Give an answer to the open task and store the outcome, also when it is refused.
-pub(crate) fn hand_in(ws: &mut Workspace, json: &str, channel: Channel) -> Result<String> {
+pub(crate) fn hand_in(ws: &mut Workspace, json: &str, channel: Channel, quoting: Quoting) -> Result<String> {
     let cx = Context { now: ws.now.clone(), today: ws.today, channel };
     match tasks::submit(&mut ws.career, &mut ws.texts, json, &cx) {
         Ok(message) => {
@@ -280,7 +337,7 @@ pub(crate) fn hand_in(ws: &mut Workspace, json: &str, channel: Channel) -> Resul
             ws.drop_packets(None);
             Ok(message)
         }
-        Err(issues) => {
+        Err(mut issues) => {
             let first = issues.first().map(|i| i.code.clone()).unwrap_or_default();
             let (exit, code) = match first.as_str() {
                 "stale_task" | "duplicate_submit" => (Exit::Stale, first.as_str()),
@@ -288,6 +345,13 @@ pub(crate) fn hand_in(ws: &mut Workspace, json: &str, channel: Channel) -> Resul
                 _ => (Exit::Refused, "answer_refused"),
             };
             if exit == Exit::Refused {
+                if quoting == Quoting::Withheld {
+                    // The open task keeps the reasons and `next` prints them again.
+                    issues = issues.into_iter().map(withheld).collect();
+                    if let Some(task) = &mut ws.career.task {
+                        task.issues = std::mem::take(&mut task.issues).into_iter().map(withheld).collect();
+                    }
+                }
                 ws.save("", vec![])?;
             }
             let left = ws.career.task.as_ref().map_or(0, |t| ATTEMPTS.saturating_sub(t.refused));
@@ -297,7 +361,13 @@ pub(crate) fn hand_in(ws: &mut Workspace, json: &str, channel: Channel) -> Resul
                 ),
                 _ => issues.first().map(|i| i.message.clone()).unwrap_or_default(),
             };
-            Err(Failure::issues(exit, code, message, issues.into_iter().take(20).collect()))
+            let hidden = issues.len().saturating_sub(SHOWN);
+            let message = if hidden > 0 {
+                format!("{message}. The first {SHOWN} places are listed, {hidden} more are not")
+            } else {
+                message
+            };
+            Err(Failure::issues(exit, code, message, issues.into_iter().take(SHOWN).collect()))
         }
     }
 }
@@ -305,12 +375,22 @@ pub(crate) fn hand_in(ws: &mut Workspace, json: &str, channel: Channel) -> Resul
 /// Read an answer. Windows tools like to add a byte order mark, or to write UTF-16.
 fn answer(path: &Path) -> Result<String> {
     let refuse = |message: String| Failure::new(Exit::Refused, "answer_unreadable", message);
-    let size = std::fs::metadata(path).map_err(|e| refuse(format!("{}: {e}", path.display())))?.len();
-    if size > MAX_ANSWER {
+    let unreadable = |e: std::io::Error| refuse(format!("{}: {e}", path.display()));
+    // A device or a pipe reports no size and never ends.
+    if !std::fs::metadata(path).map_err(unreadable)?.is_file() {
+        return Err(refuse(format!("{} is not a file", path.display())));
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .map_err(unreadable)?
+        .take(MAX_ANSWER + 1)
+        .read_to_end(&mut bytes)
+        .map_err(unreadable)?;
+    if bytes.len() as u64 > MAX_ANSWER {
         return Err(refuse("the answer is larger than 1 MB".into()));
     }
-    let bytes = std::fs::read(path)?;
-    if bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) {
+    // JSON holds no zero byte: UTF-16 without a mark is full of them.
+    if bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) || bytes.contains(&0) {
         return Err(refuse("the file is UTF-16: write it again as UTF-8".into()));
     }
     let text = String::from_utf8(bytes)
@@ -328,6 +408,7 @@ fn answer(path: &Path) -> Result<String> {
 pub(crate) fn retry(mut ws: Workspace, out: Out) -> Result {
     if let Some(task) = &mut ws.career.task {
         task.refused = 0;
+        task.malformed = 0;
         task.issues.clear();
     }
     ws.save("retry", vec![])?;
@@ -351,9 +432,50 @@ pub(crate) enum Wish {
 
 /// Change the state so that the next step is the one that the person wants.
 pub(crate) fn wish(mut ws: Workspace, wish: Wish, out: Out) -> Result {
+    let before = ws.career.clone();
+    let redone = redone(&before, &wish);
     let what = apply_wish(&mut ws, wish)?;
+    // What was approved is not thrown away for a step that has to wait behind another one.
+    if let Some(kind) = redone {
+        let mut after = ws.career.clone();
+        flow::prepare(&mut after);
+        // Also the steps that only the person can answer, which `flow::next` hides in strict mode.
+        let first = match flow::pending(&after, ws.today) {
+            Step::Wait { message, .. } => {
+                let message = format!("nothing was changed, because something is missing first. {message}");
+                return Err(Failure::new(Exit::Refused, "step_first", message));
+            }
+            Step::Task(TaskKind::Ask { question }) if kind == "voice" => {
+                let about_voice = |q: &&Question| q.id == question && q.effect == Effect::VoiceMode;
+                after.questions.iter().find(about_voice).is_none().then_some("ask")
+            }
+            Step::Task(first) => (first.name() != kind).then(|| first.name()),
+            Step::Run { .. } | Step::Done { .. } => Some("render"),
+        };
+        if let Some(first) = first {
+            return Err(Failure::new(
+                Exit::Refused,
+                "step_first",
+                format!(
+                    "`{first}` comes first, so nothing was changed: finish it with `curricle next`, then ask again"
+                ),
+            ));
+        }
+    }
     ws.save(what, vec![])?;
     next(ws, out)
+}
+
+/// The task that does again what is already there, when the wish starts by dropping it.
+fn redone(career: &Career, wish: &Wish) -> Option<&'static str> {
+    let app = career.application();
+    match wish {
+        Wish::Analyze => app?.profile.is_some().then_some("analyze-job"),
+        Wish::Match => app?.mapping.is_some().then_some("match"),
+        Wish::Layout => app?.layout_decision.approval.is_some().then_some("choose-layout"),
+        Wish::Voice => career.voice.decision.approval.is_some().then_some("voice"),
+        _ => None,
+    }
 }
 
 fn apply_wish(ws: &mut Workspace, wish: Wish) -> Result<&'static str> {

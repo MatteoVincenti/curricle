@@ -17,7 +17,9 @@ const NAME: &str = "curricle-resume";
 const MANIFEST: &str = ".curricle-install.json";
 const FILES: [(&str, &str); 1] = [("SKILL.md", include_str!("../assets/skill/SKILL.md"))];
 
-/// What an agent may do without asking. It never covers approvals, deletions or the import of files.
+/// What an agent may do without asking. Approvals travel through `submit`, so these rules let Claude Code
+/// record them without a question: only `curricle config --strict true` keeps approvals in the terminal of
+/// the person. They do not cover deletions, the import of files, or `export --replace`, `--to` and the like.
 #[cfg(not(windows))]
 const RULES: [&str; 7] = [
     "Bash(curricle next)",
@@ -39,6 +41,11 @@ const RULES: [&str; 7] = [
     "Edit(/.career/state/tasks/**)",
 ];
 
+/// Said whenever the rules are written, because the person would expect approvals to stay theirs.
+const UNASKED: &str = "These rules include `curricle submit`, and approvals travel through it: Claude Code \
+                       can record them in your name without asking you. Only `curricle config --strict true` \
+                       keeps approvals in your terminal.";
+
 /// Agents that read the skill. Only Claude Code uses a folder of its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub(crate) enum Agent {
@@ -52,7 +59,7 @@ pub(crate) enum Agent {
     All,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Default, Serialize, Deserialize)]
 struct Manifest {
     engine: String,
     protocol: u32,
@@ -61,6 +68,12 @@ struct Manifest {
     /// Permission rules added to `.claude/settings.local.json`.
     #[serde(default)]
     rules: Vec<String>,
+    /// What `install` had to create in the settings, so that `uninstall` can take it away again.
+    #[serde(default)]
+    made: Vec<String>,
+    /// How many of the skill folder, `skills` and the agent's folder did not exist before.
+    #[serde(default)]
+    folders: usize,
 }
 
 fn home() -> Result<PathBuf> {
@@ -117,7 +130,8 @@ fn foreign(folder: &Path) -> Vec<String> {
     FILES.iter().filter_map(changed).collect()
 }
 
-fn put(folder: &Path, rules: Vec<String>) -> Result {
+/// Write the skill, keeping what `old` remembers about the first installation.
+fn put(folder: &Path, old: Manifest) -> Result {
     for (name, text) in FILES {
         write(&folder.join(name), text.as_bytes())?;
     }
@@ -126,14 +140,26 @@ fn put(folder: &Path, rules: Vec<String>) -> Result {
         engine: env!("CARGO_PKG_VERSION").into(),
         protocol: PROTOCOL,
         files,
-        rules,
+        rules: old.rules,
+        made: old.made,
+        folders: old.folders,
     })?;
     json.push(b'\n');
     write(&folder.join(MANIFEST), &json)
 }
 
+/// A link anywhere on the way would take the writes and the removals somewhere else.
 fn linked(folder: &Path) -> bool {
-    folder.ancestors().take(3).any(|p| fs::symlink_metadata(p).is_ok_and(|m| m.is_symlink()))
+    let files = FILES.iter().map(|(name, _)| *name).chain([MANIFEST]).map(|name| folder.join(name));
+    files.chain(folder.ancestors().take(3).map(Path::to_path_buf)).any(|p| is_link(&p))
+}
+
+fn is_link(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|m| m.is_symlink())
+}
+
+fn settings_of(base: &Path) -> PathBuf {
+    base.join(".claude").join("settings.local.json")
 }
 
 /// `curricle install`.
@@ -162,6 +188,13 @@ pub(crate) fn install(
                 format!("{} goes through a symbolic link: install where the real folder is", shown(folder)),
             ));
         }
+        if let Some(file) = folder.ancestors().take(3).find(|p| p.exists() && !p.is_dir()) {
+            return Err(Failure::new(
+                Exit::Refused,
+                "not_a_folder",
+                format!("{} is a file, and the skill needs a folder there. Nothing was written", shown(file)),
+            ));
+        }
         let foreign = foreign(folder);
         if !foreign.is_empty() && !force {
             return Err(Failure::new(
@@ -176,22 +209,32 @@ pub(crate) fn install(
         }
         lines.push(shown(folder));
     }
-    let settings = base.join(".claude").join("settings.local.json");
+    let settings = settings_of(&base);
     let grant = allow && folders.iter().any(|f| f.starts_with(base.join(".claude")));
+    let wanted = RULES.map(String::from);
     if grant {
+        // Read now, so that settings that cannot be changed stop everything before the first write.
+        edit_rules(&settings, &wanted, Change::Check)?;
         lines.push(format!("{} (permission for: {})", shown(&settings), RULES.join(", ")));
+        lines.push(UNASKED.into());
+    } else if allow {
+        lines.push("No permission added: --allow applies to Claude Code, which was not chosen.".into());
     }
-    let value = json!({ "folders": folders.iter().map(|f| shown(f)).collect::<Vec<_>>(), "rules": if grant { RULES.to_vec() } else { vec![] }, "dry_run": dry });
+    let value = json!({ "folders": folders.iter().map(|f| shown(f)).collect::<Vec<_>>(), "rules": if grant { RULES.to_vec() } else { vec![] }, "warning": grant.then_some(UNASKED), "dry_run": dry });
     if dry {
         return out.result(format!("Would write:\n{}", lines.join("\n")), &value);
     }
     for folder in &folders {
         let claude = folder.starts_with(base.join(".claude"));
-        let mut rules = manifest(folder).map(|m| m.rules).unwrap_or_default();
+        let mut memory = manifest(folder).unwrap_or_default();
+        let new = folder.ancestors().take(3).take_while(|p| !p.exists()).count();
+        memory.folders = memory.folders.max(new);
         if claude && grant {
-            rules.extend(edit_rules(&settings, &RULES.map(String::from), true)?);
+            let done = edit_rules(&settings, &wanted, Change::Add)?;
+            memory.rules.extend(done.rules);
+            memory.made.extend(done.made);
         }
-        put(folder, rules)?;
+        put(folder, memory)?;
     }
     out.result(
         format!(
@@ -202,46 +245,98 @@ pub(crate) fn install(
     )
 }
 
-/// Add or remove permission rules and return those that changed. Everything else in the file stays as it is.
-fn edit_rules(path: &Path, rules: &[String], add: bool) -> Result<Vec<String>> {
+#[derive(Clone, Copy)]
+enum Change<'a> {
+    /// Only find out whether the file can be changed.
+    Check,
+    Add,
+    /// With the parts that `install` created, which go too if nothing else is in them.
+    Remove(&'a [String]),
+}
+
+#[derive(Default)]
+struct Edited {
+    rules: Vec<String>,
+    made: Vec<String>,
+}
+
+/// Add or remove permission rules and return what changed. Everything else in the file stays as it is.
+fn edit_rules(path: &Path, rules: &[String], change: Change<'_>) -> Result<Edited> {
     let refuse = |why: &str| {
         Failure::new(
             Exit::Refused,
             "settings_unreadable",
-            format!("{}: {why}. Nothing was changed there", shown(path)),
+            format!("{}: {why}. Nothing was changed", shown(path)),
         )
     };
-    let mut settings: Value = match fs::read(path) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| refuse(&e.to_string()))?,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound && add => json!({}),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+    if is_link(path) || path.parent().is_some_and(is_link) {
+        return Err(refuse("it goes through a symbolic link"));
+    }
+    let mut done = Edited::default();
+    let (mut settings, mode): (Value, _) = match fs::read(path) {
+        Ok(bytes) => (
+            serde_json::from_slice(&bytes).map_err(|e| refuse(&e.to_string()))?,
+            Some(fs::metadata(path)?.permissions()),
+        ),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            if matches!(change, Change::Remove(_)) {
+                return Ok(done);
+            }
+            done.made.push("file".into());
+            (json!({}), None)
+        }
         Err(e) => return Err(e.into()),
     };
     let root = settings.as_object_mut().ok_or_else(|| refuse("it is not an object"))?;
-    let permissions = root.entry("permissions").or_insert_with(|| json!({}));
-    let allow = permissions
+    if !root.contains_key("permissions") {
+        done.made.push("permissions".into());
+    }
+    let permissions = root
+        .entry("permissions")
+        .or_insert_with(|| json!({}))
         .as_object_mut()
-        .ok_or_else(|| refuse("`permissions` is not an object"))?
+        .ok_or_else(|| refuse("`permissions` is not an object"))?;
+    if !permissions.contains_key("allow") {
+        done.made.push("allow".into());
+    }
+    let allow = permissions
         .entry("allow")
-        .or_insert_with(|| json!([]));
-    let allow = allow.as_array_mut().ok_or_else(|| refuse("`permissions.allow` is not a list"))?;
-    let mut changed = Vec::new();
+        .or_insert_with(|| json!([]))
+        .as_array_mut()
+        .ok_or_else(|| refuse("`permissions.allow` is not a list"))?;
     for rule in rules {
         let present = allow.iter().any(|v| v == rule);
-        if add && !present {
-            allow.push(rule.clone().into());
-            changed.push(rule.clone());
-        } else if !add && present {
-            allow.retain(|v| v != rule);
-            changed.push(rule.clone());
+        match change {
+            Change::Add if !present => allow.push(rule.clone().into()),
+            Change::Remove(_) if present => allow.retain(|v| v != rule),
+            _ => continue,
+        }
+        done.rules.push(rule.clone());
+    }
+    if matches!(change, Change::Check) || done.rules.is_empty() {
+        return Ok(Edited::default());
+    }
+    if let Change::Remove(made) = change {
+        let made = |part: &str| made.iter().any(|m| m == part);
+        if made("allow") && allow.is_empty() {
+            permissions.shift_remove("allow");
+        }
+        if made("permissions") && permissions.is_empty() {
+            root.shift_remove("permissions");
+        }
+        if made("file") && root.is_empty() {
+            fs::remove_file(path)?;
+            return Ok(done);
         }
     }
-    if !changed.is_empty() {
-        let mut json = serde_json::to_vec_pretty(&settings)?;
-        json.push(b'\n');
-        write(path, &json)?;
+    let mut json = serde_json::to_vec_pretty(&settings)?;
+    json.push(b'\n');
+    write(path, &json)?;
+    // `write` makes files private; a file that was here before keeps the permissions that it had.
+    if let Some(mode) = mode {
+        fs::set_permissions(path, mode)?;
     }
-    Ok(changed)
+    Ok(done)
 }
 
 /// Every place where Curricle may have installed the skill, from this folder.
@@ -251,7 +346,7 @@ fn installed() -> Result<Vec<(PathBuf, Manifest)>> {
     let mut found: Vec<(PathBuf, Manifest)> = Vec::new();
     for folder in all {
         if let Some(m) = manifest(&folder)
-            && !found.iter().any(|(f, _)| *f == folder)
+            && !found.iter().any(|(f, _)| same(f, &folder))
         {
             found.push((folder, m));
         }
@@ -259,10 +354,18 @@ fn installed() -> Result<Vec<(PathBuf, Manifest)>> {
     Ok(found)
 }
 
+fn same(a: &Path, b: &Path) -> bool {
+    a == b || matches!((fs::canonicalize(a), fs::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
+}
+
 /// `curricle update`: bring the installed skills to the version of this engine.
 pub(crate) fn update(dry: bool, out: Out) -> Result {
     let mut lines = Vec::new();
     for (folder, m) in installed()? {
+        if linked(&folder) {
+            lines.push(format!("{}: left as it is, because it goes through a symbolic link", shown(&folder)));
+            continue;
+        }
         let edited = foreign(&folder);
         if !edited.is_empty() {
             lines.push(format!(
@@ -274,7 +377,7 @@ pub(crate) fn update(dry: bool, out: Out) -> Result {
         }
         lines.push(format!("{}: {} → {}", shown(&folder), m.engine, env!("CARGO_PKG_VERSION")));
         if !dry {
-            put(&folder, m.rules)?;
+            put(&folder, m)?;
         }
     }
     if lines.is_empty() {
@@ -290,15 +393,32 @@ pub(crate) fn update(dry: bool, out: Out) -> Result {
 /// `curricle uninstall`: remove what `install` wrote and nothing else.
 pub(crate) fn uninstall(global: bool, dry: bool, out: Out) -> Result {
     let base = if global { home()? } else { std::env::current_dir()? };
+    let settings = settings_of(&base);
     let mut lines = Vec::new();
+    let mut found = Vec::new();
     for folder in folders(&base, &[Agent::All]) {
-        let Some(m) = manifest(&folder) else { continue };
+        let Some(mut m) = manifest(&folder) else { continue };
+        if linked(&folder) {
+            lines.push(format!("left {}, which goes through a symbolic link", shown(&folder)));
+            continue;
+        }
+        // The manifest is a file that anyone can edit: only the rules that Curricle adds are its own.
+        m.rules.retain(|rule| RULES.contains(&rule.as_str()));
+        if !m.rules.is_empty() {
+            // As in `install`: settings that cannot be changed stop everything before the first removal.
+            edit_rules(&settings, &m.rules, Change::Check)?;
+        }
+        found.push((folder, m));
+    }
+    for (folder, m) in found {
         for (name, hash) in &m.files {
-            // The manifest is a file that anyone can edit: a name in it must not lead out of the folder.
-            let plain = Path::new(name).components().all(|c| matches!(c, std::path::Component::Normal(_)));
+            // Likewise for names: nothing but the files of the skill, so that none leads out of the folder.
+            if !FILES.iter().any(|(own, _)| own == name) {
+                continue;
+            }
             let path = folder.join(name);
             match fs::read(&path) {
-                Ok(bytes) if plain && sha256(&bytes) == *hash => {
+                Ok(bytes) if sha256(&bytes) == *hash => {
                     lines.push(format!("removed {}", shown(&path)));
                     if !dry {
                         fs::remove_file(&path)?;
@@ -310,17 +430,20 @@ pub(crate) fn uninstall(global: bool, dry: bool, out: Out) -> Result {
         }
         if !dry {
             if !m.rules.is_empty() {
-                let rules = edit_rules(&base.join(".claude").join("settings.local.json"), &m.rules, false)?;
-                lines.push(format!("removed {} permission rules", rules.len()));
+                let done = edit_rules(&settings, &m.rules, Change::Remove(&m.made))?;
+                lines.push(format!("removed {} permission rules", done.rules.len()));
             }
             fs::remove_file(folder.join(MANIFEST))?;
-            // Only empty folders go: `remove_dir` refuses the others.
-            for f in folder.ancestors().take(3) {
+            // Only folders that `install` made, and only empty ones: `remove_dir` refuses the others.
+            for f in folder.ancestors().take(m.folders.min(3)) {
                 let _ = fs::remove_dir(f);
             }
         }
     }
-    let text = if lines.is_empty() { "Nothing installed here.".into() } else { lines.join("\n") };
+    let mut text = if lines.is_empty() { "Nothing installed here.".into() } else { lines.join("\n") };
+    if dry && !lines.is_empty() {
+        text = format!("Nothing was changed. Without --dry-run:\n{text}");
+    }
     out.result(
         format!("{text}\nWorkspaces are not touched: `curricle delete` removes one."),
         &json!({ "dry_run": dry, "changes": lines }),
@@ -332,9 +455,26 @@ pub(crate) fn diagnose() -> Result<Vec<(&'static str, bool, String)>> {
     let found = installed()?;
     let mut out = Vec::new();
     for (folder, m) in &found {
+        let missing = FILES.iter().any(|(name, _)| !folder.join(name).is_file());
         let fresh = m.engine == env!("CARGO_PKG_VERSION") && foreign(folder).is_empty();
-        let detail = if fresh { "up to date" } else { "older, or changed by hand: `curricle update`" };
-        out.push(("skill", fresh || m.protocol == PROTOCOL, format!("{}: {detail}", shown(folder))));
+        let (ok, detail) = if missing {
+            (false, "a file of the skill is missing: `curricle update`")
+        } else if fresh {
+            (true, "up to date")
+        } else {
+            (m.protocol == PROTOCOL, "older, or changed by hand: `curricle update`")
+        };
+        out.push(("skill", ok, format!("{}: {detail}", shown(folder))));
+    }
+    for agent in [".claude", ".agents"] {
+        let of_agent = |f: &Path| f.ancestors().nth(2).and_then(Path::file_name).is_some_and(|n| n == agent);
+        if found.iter().filter(|(f, _)| of_agent(f)).count() > 1 {
+            out.push((
+                "duplicate",
+                false,
+                format!("the skill is in {agent} of this folder and of the home folder: keep one"),
+            ));
+        }
     }
     if found.is_empty() {
         out.push(("skill", true, "not installed: `curricle install`".into()));

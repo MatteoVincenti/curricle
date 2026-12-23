@@ -1,5 +1,5 @@
-//! Documents are parsed in a child process with a memory budget and a deadline, because a hostile file can
-//! exhaust the memory or the stack, and no library can catch that from inside.
+//! Documents are parsed in a child process with a memory budget and a deadline. A hostile file can exhaust the
+//! memory or the stack, and no library can catch that from inside.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::io::{Read, Write};
@@ -59,15 +59,21 @@ enum Reply<T> {
     Failed { code: String, message: String },
 }
 
+/// Allow this many more bytes in this process than are in use now.
+fn budget(more: usize) {
+    LIMIT.store(USED.load(Relaxed).saturating_add(more), Relaxed);
+}
+
 /// The child's side: read a document from stdin and answer on stdout. `None` in every other process.
 pub(crate) fn serve() -> Option<ExitCode> {
-    let mut args = std::env::args().skip(1);
+    // `args` would panic on an argument that is not Unicode, before `clap` can refuse it.
+    let mut args = std::env::args_os().skip(1);
     if args.next()? != COMMAND {
         return None;
     }
-    let mode = args.next().unwrap_or_default();
-    let name = args.next().unwrap_or_default();
-    LIMIT.store(MEMORY, Relaxed);
+    let mut text = || args.next().unwrap_or_default().to_string_lossy().into_owned();
+    let (mode, name) = (text(), text());
+    budget(MEMORY);
     let limits = Limits::default();
     let mut bytes = Vec::new();
     let read = std::io::stdin().lock().take(limits.max_bytes as u64 + 1).read_to_end(&mut bytes);
@@ -99,7 +105,6 @@ pub(crate) fn second(bytes: &[u8]) -> Result<String> {
 }
 
 fn ask<T: DeserializeOwned>(mode: &str, name: &str, bytes: &[u8]) -> Result<T> {
-    let refuse = |code: &str, message: &str| Failure::new(Exit::Input, code, message);
     let mut command = Command::new(std::env::current_exe()?);
     command
         .args([COMMAND, mode, name])
@@ -110,6 +115,12 @@ fn ask<T: DeserializeOwned>(mode: &str, name: &str, bytes: &[u8]) -> Result<T> {
     if let Some(root) = std::env::var_os("SystemRoot") {
         command.env("SystemRoot", root);
     }
+    exchange(command, bytes, DEADLINE)
+}
+
+/// Run a child, give it the bytes and take its answer, unless it dies or takes too long.
+fn exchange<T: DeserializeOwned>(mut command: Command, bytes: &[u8], deadline: Duration) -> Result<T> {
+    let refuse = |code: &str, message: &str| Failure::new(Exit::Input, code, message);
     let mut child = command.spawn()?;
     let (stdin, stdout) = (child.stdin.take(), child.stdout.take());
     let (reply, status) = std::thread::scope(|scope| {
@@ -126,11 +137,11 @@ fn ask<T: DeserializeOwned>(mode: &str, name: &str, bytes: &[u8]) -> Result<T> {
         let status = loop {
             match child.try_wait() {
                 Ok(Some(status)) => break Some(status),
-                Ok(None) if started.elapsed() < DEADLINE && !reader.is_finished() => {
+                Ok(None) if started.elapsed() < deadline && !reader.is_finished() => {
                     std::thread::sleep(Duration::from_millis(5))
                 }
                 // The reply is complete, or the time is over.
-                Ok(None) if reader.is_finished() && started.elapsed() < DEADLINE => break child.wait().ok(),
+                Ok(None) if reader.is_finished() && started.elapsed() < deadline => break child.wait().ok(),
                 _ => {
                     let _ = child.kill();
                     let _ = child.wait();
@@ -149,5 +160,59 @@ fn ask<T: DeserializeOwned>(mode: &str, name: &str, bytes: &[u8]) -> Result<T> {
             "the document needs more memory than allowed, or crashes its reader",
         )),
         Err(e) => Err(refuse("corrupt", &e.to_string())),
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::print_stdout, reason = "test code")]
+mod tests {
+    use super::*;
+
+    /// Set only for the child of a test, so that the helpers below do nothing in a normal run.
+    const ROLE: &str = "CURRICLE_TEST_CHILD";
+
+    fn playing(role: &str) -> bool {
+        std::env::var(ROLE).is_ok_and(|r| r == role)
+    }
+
+    /// This test binary again, running one helper as if it were the child.
+    fn child(helper: &str) -> Command {
+        let mut c = Command::new(std::env::current_exe().unwrap());
+        c.args([&format!("child::tests::{helper}"), "--exact", "--nocapture"])
+            .env(ROLE, helper)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        c
+    }
+
+    #[test]
+    fn hungry() {
+        if playing("hungry") {
+            budget(16 << 20);
+            std::hint::black_box(vec![1u8; 64 << 20]);
+            println!("the budget let it through");
+        }
+    }
+
+    #[test]
+    fn sleeping() {
+        if playing("sleeping") {
+            std::thread::sleep(Duration::from_secs(20));
+        }
+    }
+
+    #[test]
+    fn a_child_over_its_memory_budget_is_refused_and_the_parent_goes_on() {
+        let error = exchange::<String>(child("hungry"), b"", DEADLINE).unwrap_err();
+        assert_eq!((error.exit, error.code.as_str()), (Exit::Input, "limit_exceeded"), "{}", error.message);
+    }
+
+    #[test]
+    fn a_child_over_its_deadline_is_killed() {
+        let started = Instant::now();
+        let error = exchange::<String>(child("sleeping"), b"", Duration::from_millis(300)).unwrap_err();
+        assert_eq!((error.exit, error.code.as_str()), (Exit::Input, "timeout"), "{}", error.message);
+        assert!(started.elapsed() < Duration::from_secs(10));
     }
 }

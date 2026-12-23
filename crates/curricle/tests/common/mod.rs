@@ -14,13 +14,30 @@ use std::process::{Command, Output, Stdio};
 
 use serde_json::Value;
 
+/// Folders of invented people, each with `scenario.json` and the recorded `steps.json`.
+pub fn scenarios() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/scenarios")
+}
+
+/// The scenario that most tests start from.
 pub fn scenario() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/scenarios/backend-it")
+    scenarios().join("backend-it")
+}
+
+/// What `scenario.json` of a folder says.
+pub fn settings(name: &str) -> Value {
+    let path = scenarios().join(name).join("scenario.json");
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap_or_else(|e| panic!("{name}: {e}"))
+}
+
+pub fn strings(value: &Value) -> Vec<&str> {
+    value.as_array().map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default()
 }
 
 /// A folder with its own home, so that no test touches the computer it runs on.
 pub struct Place {
     pub dir: tempfile::TempDir,
+    scenario: String,
 }
 
 pub struct Run {
@@ -56,7 +73,7 @@ impl Place {
         let dir = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(dir.path().join("home")).unwrap();
         std::fs::create_dir_all(dir.path().join("work")).unwrap();
-        Self { dir }
+        Self { dir, scenario: "backend-it".into() }
     }
 
     pub fn work(&self) -> PathBuf {
@@ -81,12 +98,42 @@ impl Place {
 
     /// Copy the documents of the scenario and create a workspace.
     pub fn started() -> Self {
-        let place = Self::new();
-        for file in ["cv.md", "site.html", "posting.txt"] {
-            std::fs::copy(scenario().join(file), place.work().join(file)).unwrap();
+        Self::of("backend-it")
+    }
+
+    /// A workspace set up as `scenario.json` says, with its documents beside it and nothing imported yet.
+    pub fn of(name: &str) -> Self {
+        let mut place = Self::new();
+        place.scenario = name.into();
+        for entry in std::fs::read_dir(scenarios().join(name)).unwrap() {
+            let path = entry.unwrap().path();
+            let file = path.file_name().unwrap().to_str().unwrap();
+            if file != "scenario.json" && file != "steps.json" {
+                std::fs::copy(&path, place.work().join(file)).unwrap();
+            }
         }
-        place.run(&["init", "--lang", "it"]).ok();
+        let settings = settings(name);
+        place.run(&["init", "--lang", settings["language"].as_str().unwrap()]).ok();
+        if let Some(reviews) = settings["config"]["reviews"].as_str() {
+            place.run(&["config", "--reviews", reviews]).ok();
+        }
+        if settings["config"]["strict"] == true {
+            place.run(&["config", "--strict", "true"]).ok();
+        }
         place
+    }
+
+    /// Import the documents that `scenario.json` lists, in its order.
+    pub fn import(&self) -> String {
+        let mut said = String::new();
+        for file in settings(&self.scenario)["files"].as_array().unwrap() {
+            let name = file["name"].as_str().unwrap();
+            let kind = file["kind"].as_str().map(|k| format!("--{k}"));
+            let mut args = vec!["ingest", name];
+            args.extend(kind.as_deref());
+            said += &self.run(&args).ok().out;
+        }
+        said
     }
 
     pub fn write(&self, name: &str, text: &str) -> PathBuf {
@@ -97,8 +144,9 @@ impl Place {
 
     /// Replay the recorded answers of the scenario until `stop` says so.
     pub fn replay(&self, stop: impl Fn(&str) -> bool) {
-        let steps: Vec<Value> =
-            serde_json::from_str(&std::fs::read_to_string(scenario().join("steps.json")).unwrap()).unwrap();
+        let path = scenarios().join(&self.scenario).join("steps.json");
+        let steps: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let scenario = &self.scenario;
         let mut step = self.run(&["next", "--json"]).ok().json();
         for (i, recorded) in steps.iter().enumerate() {
             let expected = recorded["expect"].as_str().unwrap();
@@ -111,7 +159,7 @@ impl Place {
                 .or(step["step"].as_str())
                 .unwrap()
                 .to_string();
-            assert_eq!(name, expected, "step {i}: {step:#}");
+            assert_eq!(name, expected, "{scenario} step {i}: {step:#}");
             step = if let Some(answer) = recorded.get("answer") {
                 std::fs::write(
                     self.work().join(step["task"]["answer"].as_str().unwrap()),
@@ -119,16 +167,21 @@ impl Place {
                 )
                 .unwrap();
                 let run = self.run(&["submit", step["task"]["id"].as_str().unwrap(), "--json"]);
-                assert_eq!(run.code, 0, "step {i} ({expected}): {}", run.out);
+                assert_eq!(run.code, 0, "{scenario} step {i} ({expected}): {}", run.out);
                 run.json()["next"].clone()
             } else if let Some(argv) = recorded.get("run") {
                 let argv: Vec<&str> = argv.as_array().unwrap().iter().map(|a| a.as_str().unwrap()).collect();
                 if step["step"] == "run" {
                     let asked: Vec<&str> =
                         step["argv"].as_array().unwrap().iter().map(|a| a.as_str().unwrap()).collect();
-                    assert_eq!(asked[1..], argv[..], "step {i}");
+                    assert_eq!(asked[1..], argv[..], "{scenario} step {i}");
                 }
-                self.run(&argv).ok();
+                let said = self.run(&argv).ok().out;
+                if argv == ["compare"] {
+                    for wanted in strings(&settings(scenario)["compare"]) {
+                        assert!(said.contains(wanted), "{scenario}: {wanted} is not compared: {said}");
+                    }
+                }
                 self.run(&["next", "--json"]).ok().json()
             } else {
                 return;

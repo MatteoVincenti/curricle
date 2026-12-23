@@ -10,7 +10,7 @@ use curricle_text::Lang;
 use serde_json::{Value, json};
 
 use crate::out::{Exit, Failure, Out, Result, prompt};
-use crate::steps;
+use crate::steps::{self, Quoting};
 use crate::workspace::Workspace;
 
 fn terminal() -> Result {
@@ -37,7 +37,7 @@ pub(crate) fn approve(mut ws: Workspace, out: Out) -> Result {
     }
     let packet = tasks::packet(&ws.career, &ws.texts, &kind, ws.today);
     for (_, text) in packet.files.iter().filter(|(name, _)| name.starts_with("SHOW")) {
-        out.note(text);
+        out.show(text);
     }
     let answer = match &kind {
         TaskKind::Ask { question } => ask(&ws, question)?,
@@ -46,8 +46,9 @@ pub(crate) fn approve(mut ws: Workspace, out: Out) -> Result {
     };
     let id = ws.career.new_id("t");
     let input = tasks::input_hash(&ws.career, &kind);
-    ws.career.task = Some(Task { id, kind, input, refused: 0, created: ws.now.clone(), issues: vec![] });
-    let message = steps::hand_in(&mut ws, &answer.to_string(), Channel::Terminal)?;
+    ws.career.task =
+        Some(Task { id, kind, input, refused: 0, malformed: 0, created: ws.now.clone(), issues: vec![] });
+    let message = steps::hand_in(&mut ws, &answer.to_string(), Channel::Terminal, Quoting::Allowed)?;
     out.result(&message, &json!({ "message": message }))
 }
 
@@ -118,7 +119,7 @@ fn identity(ws: &Workspace) -> Result<Value> {
         }
     }
     Ok(
-        json!({ "reply": "typed in the terminal", "name": name, "location": (place != "-").then_some(place), "use": chosen }),
+        json!({ "reply": format!("typed in the terminal: {name}, {place}"), "name": name, "location": (place != "-").then_some(place), "use": chosen }),
     )
 }
 

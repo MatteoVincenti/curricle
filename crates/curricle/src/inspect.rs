@@ -1,20 +1,22 @@
 //! Commands that only read: where the work stands, what is known, what the engine can do.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
 use curricle_core::flow::{self, Step};
-use curricle_core::model::{Career, SCHEMA, SourceKind, Status};
+use curricle_core::model::{Application, Career, SCHEMA, SourceKind, Status};
 use curricle_core::print::Template;
 use curricle_core::resume::Stage;
 use curricle_core::tasks::{PROTOCOL, TaskKind, VARIANTS};
-use curricle_core::{report, view};
+use curricle_core::{contacts, report, resume, view};
 use curricle_text::{Lang, lint};
+use serde::Serialize;
 use serde_json::{Value, json};
 
 use crate::out::{Exit, Failure, Out, Result};
 use crate::workspace::{Workspace, shown};
-use crate::{files, import, install, steps};
+use crate::{files, import, install, markdown, steps};
 
 /// `curricle status`.
 pub(crate) fn status(ws: &Workspace, out: Out) -> Result {
@@ -96,7 +98,7 @@ fn stages(ws: &Workspace) -> Vec<(&'static str, bool, String)> {
         out.push(("text", false, "not written yet".into()));
         return out;
     };
-    let approved = draft.decision.approved(&draft.resume.hash());
+    let approved = draft.decision.approved(&curricle_core::resume::seen_hash(c, app, &draft.resume));
     out.push((
         "text",
         approved,
@@ -134,10 +136,25 @@ pub(crate) fn history(ws: &Workspace, out: Out) -> Result {
     out.result(lines.join("\n"), &())
 }
 
+/// The same value with the contacts hidden in every text: an agent reads the output of these commands.
+fn masked(value: &impl Serialize) -> Result<Value> {
+    fn hide(value: &mut Value) {
+        match value {
+            Value::String(text) => *text = contacts::mask(text),
+            Value::Array(items) => items.iter_mut().for_each(hide),
+            Value::Object(fields) => fields.values_mut().for_each(hide),
+            _ => {}
+        }
+    }
+    let mut value = serde_json::to_value(value)?;
+    hide(&mut value);
+    Ok(value)
+}
+
 /// `curricle profile`.
 pub(crate) fn profile(ws: &Workspace, out: Out) -> Result {
     let c = &ws.career;
-    out.result(view::knowledge(c, false), &json!({ "entries": c.entries, "facts": c.facts }))
+    out.result(view::knowledge(c, false), &masked(&json!({ "entries": c.entries, "facts": c.facts }))?)
 }
 
 /// `curricle evidence`: from a fact, an entry or a line back to the words of a source.
@@ -146,9 +163,9 @@ pub(crate) fn evidence(ws: &Workspace, id: Option<&str>, out: Out) -> Result {
     let origin = |e: &curricle_core::model::Evidence| {
         let source = c
             .source(&e.source)
-            .map(|s| format!("{} ({:?})", s.name, s.channel).to_lowercase())
+            .map(|s| format!("{} ({:?})", contacts::mask(&s.name), s.channel).to_lowercase())
             .unwrap_or_default();
-        format!("  «{}»\n  {} {source}, characters {}–{}", e.quote, e.source, e.start, e.end)
+        format!("  «{}»\n  {} {source}, characters {}–{}", contacts::mask(&e.quote), e.source, e.start, e.end)
     };
     let Some(id) = id else {
         let (app, draft) = files::current(ws)?;
@@ -162,27 +179,35 @@ pub(crate) fn evidence(ws: &Workspace, id: Option<&str>, out: Out) -> Result {
                     t.text,
                     t.facts
                         .iter()
-                        .map(|f| format!("  {} «{}» ({})", f.id, f.quote, f.source))
+                        .map(|f| format!("  {} «{}» ({})", f.id, contacts::mask(&f.quote), f.source))
                         .collect::<Vec<_>>()
                         .join("\n")
                 )
             })
             .collect();
-        return out.result(text.join("\n"), &traced);
+        return out.result(text.join("\n"), &masked(&traced)?);
     };
     if let Some(f) = c.fact(id) {
         let approval = f
             .decision
             .approval
             .as_ref()
-            .map(|a| format!("\n  {:?} by «{}» ({:?}, {})", f.decision.status, a.reply, a.channel, a.at))
+            .map(|a| {
+                let did = match f.decision.status {
+                    Status::Superseded => "Corrected",
+                    Status::Rejected => "Refused",
+                    _ => "Approved",
+                };
+                format!("\n  {did} with «{}» ({:?}, {})", view::said(&a.reply), a.channel, a.at)
+            })
             .unwrap_or_default();
-        return out.result(format!("{} {}\n{}{approval}", f.id, f.statement, origin(&f.evidence)), f);
+        let text = format!("{} {}\n{}{approval}", f.id, f.statement, origin(&f.evidence));
+        return out.result(text, &masked(f)?);
     }
     if let Some(e) = c.entry(id) {
         let quotes: Vec<_> = e.evidence.iter().map(origin).collect();
-        return out
-            .result(format!("{} {}\n{}", e.id, view::heading(e, c.settings.language), quotes.join("\n")), e);
+        let text = format!("{} {}\n{}", e.id, view::heading(e, c.settings.language), quotes.join("\n"));
+        return out.result(text, &masked(e)?);
     }
     Err(Failure::new(Exit::Refused, "unknown_item", format!("there is no {id}")))
 }
@@ -222,6 +247,25 @@ pub(crate) fn compare(ws: &Workspace, out: Out) -> Result {
     out.result(&page, &json!({ "page": page }))
 }
 
+/// Findings on any file. Each one names the line of the file where its passage begins.
+fn lint_file(file: &str, lang: Option<Lang>, rules: &lint::Config) -> Result<Vec<lint::Finding>> {
+    let (name, _, bytes) = import::fetch(file)?;
+    let lower = name.to_ascii_lowercase();
+    let is_markdown = lower.ends_with(".md") || lower.ends_with(".markdown");
+    // Markdown is read as plain text, so that every line keeps its number: the reader of Markdown takes
+    // comments out, and the lines inside them with them.
+    let text = crate::child::read(if is_markdown { "lint.txt" } else { &name }, &bytes)?.text;
+    let lang = lang.or_else(|| Lang::detect(&text)).unwrap_or(Lang::En);
+    let blocks = if is_markdown { markdown::blocks(&text) } else { markdown::lines(&text) };
+    let names: Vec<_> = blocks.iter().map(|b| (b.line.to_string(), b.section.to_string())).collect();
+    let passages: Vec<_> = blocks
+        .iter()
+        .zip(&names)
+        .map(|(b, (id, group))| lint::Passage { id, role: b.role, group, text: &b.text })
+        .collect();
+    Ok(lint::lint(&passages, lang, rules))
+}
+
 /// `curricle lint`: the current resume, or any text.
 pub(crate) fn lint(
     open: impl FnOnce() -> Result<Workspace>,
@@ -230,20 +274,13 @@ pub(crate) fn lint(
     out: Out,
 ) -> Result {
     let findings = if let Some(file) = file {
-        let (name, _, bytes) = import::fetch(file)?;
-        let text = crate::child::read(&name, &bytes)?.text;
-        let lang = lang.or_else(|| Lang::detect(&text)).unwrap_or(Lang::En);
-        let lines: Vec<(String, &str)> = text
-            .lines()
-            .filter(|l| !l.trim().is_empty())
-            .enumerate()
-            .map(|(i, l)| (format!("{}", i + 1), l.trim_start_matches(['-', '*', '•', ' '])))
-            .collect();
-        let passages: Vec<_> = lines
-            .iter()
-            .map(|(id, text)| lint::Passage { id, role: lint::Role::Bullet, group: "", text })
-            .collect();
-        lint::lint(&passages, lang, &lint::Config::default())
+        // The words that the person forbade or allowed hold for any text; outside a workspace there are none.
+        let rules = match open() {
+            Ok(ws) => resume::voice_rules(&ws.career),
+            Err(f) if f.code == "no_workspace" => lint::Config::default(),
+            Err(f) => return Err(f),
+        };
+        lint_file(file, lang, &rules)?
     } else {
         let ws = open()?;
         let (app, draft) = files::current(&ws)?;
@@ -255,7 +292,7 @@ pub(crate) fn lint(
         .collect();
     out.result(if lines.is_empty() { "No findings.".into() } else { lines.join("\n") }, &findings)?;
     if findings.iter().any(|f| f.severity == lint::Severity::Error) {
-        Err(Failure::new(Exit::Check, "lint_errors", "some findings are errors"))
+        Err(Failure::after_report("lint_errors", "some findings are errors"))
     } else {
         Ok(())
     }
@@ -302,7 +339,7 @@ pub(crate) fn doctor(open: impl FnOnce() -> Result<Workspace>, out: Out) -> Resu
     if checks.iter().all(|(_, ok, _)| *ok) {
         Ok(())
     } else {
-        Err(Failure::new(Exit::Check, "doctor", "something needs attention"))
+        Err(Failure::after_report("doctor", "something needs attention"))
     }
 }
 
@@ -348,7 +385,7 @@ pub(crate) fn validate(ws: &Workspace, out: Out) -> Result {
     if problems.is_empty() {
         Ok(())
     } else {
-        Err(Failure::new(Exit::Check, "invalid", "the workspace has problems"))
+        Err(Failure::after_report("invalid", "the workspace has problems"))
     }
 }
 
@@ -369,9 +406,13 @@ pub(crate) fn schema(name: Option<&str>, out: Out) -> Result {
 
 /// `curricle capabilities`: what an agent or a program can count on.
 pub(crate) fn capabilities(out: Out) -> Result {
-    let templates: Vec<_> =
-        [Template::Classic, Template::Technical, Template::Executive].map(curricle_render::profile).to_vec();
-    let rules: Vec<_> = lint::rules().iter().map(|r| json!({ "id": r.id, "severity": r.severity })).collect();
+    let templates: Vec<_> = Template::ALL.map(curricle_render::profile).to_vec();
+    // Most rules exist once for each language, under the same name.
+    let rules: BTreeMap<&str, Value> = lint::rules()
+        .iter()
+        .map(|r| (r.id.as_ref(), json!({ "id": r.id, "severity": r.severity })))
+        .collect();
+    let rules: Vec<_> = rules.into_values().collect();
     let value = json!({
         "engine": env!("CARGO_PKG_VERSION"),
         "protocol": PROTOCOL,
@@ -392,7 +433,13 @@ pub(crate) fn capabilities(out: Out) -> Result {
         templates.iter().map(|t| t.name).collect::<Vec<_>>().join(" "),
         VARIANTS.iter().map(|(n, _)| *n).collect::<Vec<_>>().join(" "),
         flow::ROLES.join(" "),
-        lint::rules().iter().map(|r| r.id.as_ref()).collect::<Vec<&str>>().join(" "),
+        lint::rules()
+            .iter()
+            .map(|r| r.id.as_ref())
+            .collect::<BTreeSet<&str>>()
+            .into_iter()
+            .collect::<Vec<_>>()
+            .join(" "),
     );
     out.result(text, &value)
 }
@@ -400,7 +447,8 @@ pub(crate) fn capabilities(out: Out) -> Result {
 /// `curricle job list` and `curricle job use`.
 pub(crate) fn jobs(ws: &Workspace, out: Out) -> Result {
     let active = ws.career.active.as_deref();
-    let line = |a: &curricle_core::model::Application| {
+    let exported = |a: &Application| a.drafts.iter().rev().find_map(|d| d.exported.clone());
+    let line = |a: &Application| {
         let versions: Vec<_> = a
             .drafts
             .iter()
@@ -409,18 +457,24 @@ pub(crate) fn jobs(ws: &Workspace, out: Out) -> Result {
             .into_iter()
             .collect();
         format!(
-            "{} {} {} [{}]",
+            "{} {} {} [{}] {}",
             if active == Some(&a.id) { "*" } else { " " },
             a.id,
             a.profile.as_ref().map_or(a.slug.as_str(), |p| &p.title),
-            versions.join(" ")
+            versions.join(" "),
+            exported(a).map_or_else(|| "not exported".into(), |folder| format!("exported to {folder}"))
         )
     };
     let list: Vec<_> = ws
         .career
         .applications
         .iter()
-        .map(|a| json!({ "id": a.id, "slug": a.slug, "created": a.created, "active": active == Some(&a.id) }))
+        .map(|a| {
+            json!({
+                "id": a.id, "slug": a.slug, "created": a.created, "active": active == Some(&a.id),
+                "exported": exported(a),
+            })
+        })
         .collect();
     out.result(ws.career.applications.iter().map(line).collect::<Vec<_>>().join("\n"), &list)
 }

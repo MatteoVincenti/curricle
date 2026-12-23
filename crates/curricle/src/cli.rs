@@ -1,6 +1,6 @@
 //! The commands. `docs/cli-contract.md` is their contract.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Args, CommandFactory as _, Parser, Subcommand, ValueEnum};
@@ -9,12 +9,14 @@ use curricle_core::model::{ContactField, ReviewDepth, SourceKind};
 use curricle_core::print::Template;
 use curricle_core::tasks::PROTOCOL;
 use curricle_text::Lang;
+use serde_json::json;
 
+use crate::folder::Choice;
 use crate::install::{self, Agent};
 use crate::out::{Exit, Failure, Out, Result};
 use crate::person::{self, Changes};
 use crate::steps::{self, Wish};
-use crate::workspace::Workspace;
+use crate::workspace::{FOLDER, Workspace};
 use crate::{files, import, inspect, package};
 
 /// Local, evidence-first resume engine. It guides the AI agent you already use, checks its answers and makes the files.
@@ -92,9 +94,8 @@ struct Deletion {
 enum Command {
     /// Create a private workspace in this folder.
     Init {
-        /// Folder for the workspace.
-        #[arg(default_value = ".")]
-        folder: PathBuf,
+        /// Folder for the workspace: this one, or the one of `--workspace`.
+        folder: Option<PathBuf>,
         /// Language in which the person is spoken to.
         #[arg(long, value_enum, default_value = "en")]
         lang: Language,
@@ -121,7 +122,7 @@ enum Command {
 
     /// Import documents, public pages or writing samples.
     Ingest {
-        /// Files, https addresses, or - for text on stdin.
+        /// Files, folders, https addresses, or - for text on stdin.
         #[arg(required_unless_present = "done")]
         targets: Vec<String>,
         /// Texts that show how the person writes. They prove nothing.
@@ -133,8 +134,14 @@ enum Command {
         /// The file holds text that the person pasted in the chat.
         #[arg(long)]
         pasted: bool,
+        /// Read the subfolders of a folder too.
+        #[arg(long)]
+        recursive: bool,
+        /// Leave out a file or a folder of this name. It can repeat.
+        #[arg(long, value_name = "NAME")]
+        exclude: Vec<String>,
         /// There are no more documents.
-        #[arg(long, conflicts_with_all = ["targets", "voice", "third_party", "pasted"])]
+        #[arg(long, conflicts_with_all = ["targets", "voice", "third_party", "pasted", "recursive", "exclude"])]
         done: bool,
         /// Read and report, without storing.
         #[arg(long)]
@@ -258,6 +265,9 @@ enum Command {
         /// Folder of the package.
         #[arg(long, value_name = "FOLDER")]
         to: Option<PathBuf>,
+        /// Overwrite files in the folder that Curricle did not write, or that changed since.
+        #[arg(long)]
+        replace: bool,
         #[arg(long)]
         dry_run: bool,
     },
@@ -266,8 +276,9 @@ enum Command {
     Status,
     /// What happened, in order.
     History,
-    /// Delete a source with everything that rests on it.
+    /// Delete a source with everything that rests on it, or take back one approved fact.
     Forget {
+        /// `s2` for a source, `f7` for a fact.
         source: String,
         #[command(flatten)]
         deletion: Deletion,
@@ -288,6 +299,9 @@ enum Command {
         #[arg(long)]
         global: bool,
         /// Let Claude Code run the loop commands in this folder without asking each time.
+        ///
+        /// These include `submit`, through which approvals travel: Claude Code can then record them
+        /// without asking you. Only `curricle config --strict true` keeps approvals in your terminal.
         #[arg(long)]
         allow: bool,
         /// Replace files that were changed by hand.
@@ -368,9 +382,19 @@ pub(crate) fn run() -> ExitCode {
         Ok(cli) => cli,
         Err(e) => {
             // Help and version are results, not errors.
-            let code = if e.use_stderr() { ExitCode::from(Exit::Usage as u8) } else { ExitCode::SUCCESS };
-            let _ = e.print();
-            return code;
+            if !e.use_stderr() {
+                let _ = e.print();
+                return ExitCode::SUCCESS;
+            }
+            // The options could not be parsed, so `--json` is looked for by hand.
+            let json = std::env::args_os().skip(1).take_while(|a| a != "--").any(|a| a == "--json");
+            let message = e.to_string();
+            let out = Out { json, quiet: false, verbose: false };
+            if json {
+                return out.failure(&Failure::usage(message.trim_end()));
+            }
+            out.show(message.trim_end());
+            return ExitCode::from(Exit::Usage as u8);
         }
     };
     let out = Out { json: cli.json, quiet: cli.quiet, verbose: cli.verbose };
@@ -379,17 +403,9 @@ pub(crate) fn run() -> ExitCode {
     out.debug(format!("{} ms", started.elapsed().as_millis()));
     match result {
         Ok(()) => ExitCode::SUCCESS,
-        // The command already printed its report as JSON: a second document would break the reader.
-        Err(f) if out.json && f.exit == Exit::Check && f.issues.is_empty() && reported(&f.code) => {
-            ExitCode::from(f.exit as u8)
-        }
+        Err(f) if out.json && f.reported => ExitCode::from(f.exit as u8),
         Err(f) => out.failure(&f),
     }
-}
-
-/// Failures that follow a complete report on stdout.
-fn reported(code: &str) -> bool {
-    matches!(code, "file_check_failed" | "lint_errors" | "doctor" | "invalid" | "audit_failed")
 }
 
 fn execute(cli: Cli, out: Out) -> Result {
@@ -397,7 +413,10 @@ fn execute(cli: Cli, out: Out) -> Result {
     let open = || Workspace::open(place.as_deref());
     let wish = |w: Wish| steps::wish(open()?, w, out);
     match cli.command {
-        Command::Init { folder, lang } => inspect::init(&folder, lang.into(), out),
+        Command::Init { folder, lang } => {
+            let folder = folder.or_else(|| place.as_deref().map(holder)).unwrap_or_else(|| ".".into());
+            inspect::init(&folder, lang.into(), out)
+        }
         Command::Next { protocol } if protocol != PROTOCOL => Err(Failure::new(
             Exit::Refused,
             "protocol_version_mismatch",
@@ -411,7 +430,7 @@ fn execute(cli: Cli, out: Out) -> Result {
         Command::Approve => person::approve(open()?, out),
 
         Command::Ingest { done: true, .. } => import::done(open()?, out),
-        Command::Ingest { targets, voice, third_party, pasted, dry_run, .. } => {
+        Command::Ingest { targets, recursive, exclude, voice, third_party, pasted, dry_run, .. } => {
             let kind = if voice {
                 SourceKind::Voice
             } else if third_party {
@@ -419,7 +438,8 @@ fn execute(cli: Cli, out: Out) -> Result {
             } else {
                 SourceKind::Own
             };
-            import::ingest(open, &targets, kind, pasted, dry_run, out)
+            let choice = Choice { recursive, exclude: &exclude };
+            import::ingest(open, &targets, choice, kind, pasted, dry_run, out)
         }
         Command::Normalize { target } => import::normalized(&target, out),
         Command::Extract { source } => wish(Wish::Extract(source)),
@@ -487,7 +507,9 @@ fn execute(cli: Cli, out: Out) -> Result {
         Command::Compare => inspect::compare(&open()?, out),
         Command::Validate => inspect::validate(&open()?, out),
         Command::Audit => package::audit(&open()?, out),
-        Command::Export { to, dry_run } => package::export(open()?, to.as_deref(), dry_run, out),
+        Command::Export { to, replace, dry_run } => {
+            package::export(open()?, to.as_deref(), replace, dry_run, out)
+        }
 
         Command::Status => inspect::status(&open()?, out),
         Command::History => inspect::history(&open()?, out),
@@ -495,8 +517,15 @@ fn execute(cli: Cli, out: Out) -> Result {
             package::forget(open()?, &source, deletion.yes, deletion.dry_run, out)
         }
         Command::Backup { folder } => package::backup(&open()?, &folder, out),
-        Command::Restore { backup } => package::restore(&backup, &std::env::current_dir()?, out),
-        Command::Delete(deletion) => package::delete(open()?, deletion.yes, deletion.dry_run, out),
+        Command::Restore { backup } => {
+            let into = match &place {
+                Some(place) => holder(place),
+                None => std::env::current_dir()?,
+            };
+            package::restore(&backup, &into, out)
+        }
+        // Not opened: a workspace that does not load can still be deleted.
+        Command::Delete(deletion) => package::delete(place.as_deref(), deletion.yes, deletion.dry_run, out),
 
         Command::Install { agent, global, allow, force, dry_run } => {
             install::install(&agent, global, allow, force, dry_run, out)
@@ -509,7 +538,16 @@ fn execute(cli: Cli, out: Out) -> Result {
         Command::Completions { shell } => {
             let mut text = Vec::new();
             clap_complete::generate(shell, &mut Cli::command(), "curricle", &mut text);
-            out.result(String::from_utf8_lossy(&text), &())
+            let script = String::from_utf8_lossy(&text);
+            out.result(&script, &json!({ "shell": shell.to_string(), "script": script }))
         }
     }
+}
+
+/// The folder that holds the workspace that `--workspace` names.
+fn holder(place: &Path) -> PathBuf {
+    if !place.ends_with(FOLDER) {
+        return place.to_path_buf();
+    }
+    place.parent().filter(|p| !p.as_os_str().is_empty()).map_or_else(|| ".".into(), Path::to_path_buf)
 }
